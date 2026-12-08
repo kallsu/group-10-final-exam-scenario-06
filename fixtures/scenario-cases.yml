@@ -1,0 +1,1022 @@
+{
+  "scenario_id": "S06",
+  "title": "MacroController",
+  "device_behaviours": [
+    {
+      "id": "S06-B01",
+      "sensor_type": "room_temperature deg C",
+      "actuator_type": "air conditioner",
+      "condition": "above 28 deg C",
+      "command": "cool",
+      "reported_state": "on",
+      "simulated_effect": "room temperature falls to 29 deg C",
+      "verification": "Inject S06-X01, send authorised network command and inspect report/effect for SITE-01."
+    },
+    {
+      "id": "S06-B02",
+      "sensor_type": "room_humidity %RH",
+      "actuator_type": "ventilation fan",
+      "condition": "above 70 %RH",
+      "command": "ventilate",
+      "reported_state": "on",
+      "simulated_effect": "humidity falls to 70 %RH",
+      "verification": "Inject S06-X02, send authorised network command and inspect report/effect for SITE-01."
+    },
+    {
+      "id": "S06-B03",
+      "sensor_type": "motion_status boolean",
+      "actuator_type": "lighting",
+      "condition": "motion true",
+      "command": "turn lights on",
+      "reported_state": "on",
+      "simulated_effect": "light state becomes on",
+      "verification": "Inject S06-X03, send authorised network command and inspect report/effect for SITE-01."
+    },
+    {
+      "id": "S06-B04",
+      "sensor_type": "electricity_consumption W",
+      "actuator_type": "smart power switch",
+      "condition": "above 1000 W",
+      "command": "switch non-essential load off",
+      "reported_state": "off",
+      "simulated_effect": "consumption falls to 900 W",
+      "verification": "Inject S06-X04, send authorised network command and inspect report/effect for SITE-01."
+    }
+  ],
+  "workflow_rules": [
+    {
+      "id": "S06-G01",
+      "description": "supplier adapter",
+      "inputs": [
+        "synthetic SUP-A and SUP-B profiles"
+      ],
+      "output": "normalise into common typed event",
+      "verification": "Run S06-C05; inspect SQL/browser status and report."
+    },
+    {
+      "id": "S06-G02",
+      "description": "device group",
+      "inputs": [
+        "GROUP-01 contains two site devices"
+      ],
+      "output": "group command reports each device state",
+      "verification": "Run S06-C06; inspect SQL/browser status and report."
+    },
+    {
+      "id": "S06-G03",
+      "description": "schedule",
+      "inputs": [
+        "outside 09:00 to 17:00 UTC"
+      ],
+      "output": "non-essential load off",
+      "verification": "Run S06-C07; inspect SQL/browser status and report."
+    },
+    {
+      "id": "S06-G04",
+      "description": "motion timeout",
+      "inputs": [
+        "motion false for 60 s"
+      ],
+      "output": "lights off at 60 s, on at 59 s",
+      "verification": "Run S06-C08; inspect SQL/browser status and report."
+    },
+    {
+      "id": "S06-G05",
+      "description": "command conflict and history",
+      "inputs": [
+        "automatic off and manual on arrive same tick"
+      ],
+      "output": "safety off wins; record both commands and selected result",
+      "verification": "Run S06-C09; inspect SQL/browser status and report."
+    }
+  ],
+  "public_cases": [
+    {
+      "id": "S06-C01",
+      "requirement_ids": [
+        "S06-R01"
+      ],
+      "given": "Synthetic SITE-01 room_temperature is 31 deg C, satisfying above 28 deg C.",
+      "when": "Inject S06-X01 and issue authorised cool command.",
+      "then": "air conditioner reports on; room temperature falls to 29 deg C; SQL and browser show 31 deg C with source event ID.",
+      "fixture_ids": [
+        "S06-X01"
+      ],
+      "check_ids": [
+        "F01",
+        "F17",
+        "F18"
+      ]
+    },
+    {
+      "id": "S06-C02",
+      "requirement_ids": [
+        "S06-R02"
+      ],
+      "given": "Synthetic SITE-01 room_humidity is 75 %RH, satisfying above 70 %RH.",
+      "when": "Inject S06-X02 and issue authorised ventilate command.",
+      "then": "ventilation fan reports on; humidity falls to 70 %RH; SQL and browser show 75 %RH with source event ID.",
+      "fixture_ids": [
+        "S06-X02"
+      ],
+      "check_ids": [
+        "F02",
+        "F17",
+        "F18"
+      ]
+    },
+    {
+      "id": "S06-C03",
+      "requirement_ids": [
+        "S06-R03"
+      ],
+      "given": "Synthetic SITE-01 motion_status is True boolean, satisfying motion true.",
+      "when": "Inject S06-X03 and issue authorised turn lights on command.",
+      "then": "lighting reports on; light state becomes on; SQL and browser show True boolean with source event ID.",
+      "fixture_ids": [
+        "S06-X03"
+      ],
+      "check_ids": [
+        "F03",
+        "F17",
+        "F18"
+      ]
+    },
+    {
+      "id": "S06-C04",
+      "requirement_ids": [
+        "S06-R04"
+      ],
+      "given": "Synthetic SITE-01 electricity_consumption is 1200 W, satisfying above 1000 W.",
+      "when": "Inject S06-X04 and issue authorised switch non-essential load off command.",
+      "then": "smart power switch reports off; consumption falls to 900 W; SQL and browser show 1200 W with source event ID.",
+      "fixture_ids": [
+        "S06-X04"
+      ],
+      "check_ids": [
+        "F04",
+        "F17",
+        "F18"
+      ]
+    },
+    {
+      "id": "S06-C05",
+      "requirement_ids": [
+        "S06-R05"
+      ],
+      "given": "synthetic SUP-A and SUP-B profiles",
+      "when": "Process fixed synthetic input and inspect SQL, browser and reported state.",
+      "then": "normalise into common typed event; SQL and browser show the same source event ID and status.",
+      "fixture_ids": [
+        "S06-X05"
+      ],
+      "check_ids": [
+        "F11",
+        "F12",
+        "F13"
+      ]
+    },
+    {
+      "id": "S06-C06",
+      "requirement_ids": [
+        "S06-R06"
+      ],
+      "given": "GROUP-01 contains two site devices",
+      "when": "Process fixed synthetic input and inspect SQL, browser and reported state.",
+      "then": "group command reports each device state; SQL and browser show the same source event ID and status.",
+      "fixture_ids": [
+        "S06-X06"
+      ],
+      "check_ids": [
+        "F11",
+        "F12",
+        "F13"
+      ]
+    },
+    {
+      "id": "S06-C07",
+      "requirement_ids": [
+        "S06-R07"
+      ],
+      "given": "outside 09:00 to 17:00 UTC",
+      "when": "Process fixed synthetic input and inspect SQL, browser and reported state.",
+      "then": "non-essential load off; SQL and browser show the same source event ID and status.",
+      "fixture_ids": [
+        "S06-X07"
+      ],
+      "check_ids": [
+        "F11",
+        "F12",
+        "F13"
+      ]
+    },
+    {
+      "id": "S06-C08",
+      "requirement_ids": [
+        "S06-R08"
+      ],
+      "given": "motion false for 60 s",
+      "when": "Process fixed synthetic input and inspect SQL, browser and reported state.",
+      "then": "lights off at 60 s, on at 59 s; SQL and browser show the same source event ID and status.",
+      "fixture_ids": [
+        "S06-X08"
+      ],
+      "check_ids": [
+        "F11",
+        "F12",
+        "F13"
+      ]
+    },
+    {
+      "id": "S06-C09",
+      "requirement_ids": [
+        "S06-R09"
+      ],
+      "given": "automatic off and manual on arrive same tick",
+      "when": "Process fixed synthetic input and inspect SQL, browser and reported state.",
+      "then": "safety off wins; record both commands and selected result; SQL and browser show the same source event ID and status.",
+      "fixture_ids": [
+        "S06-X09"
+      ],
+      "check_ids": [
+        "F11",
+        "F12",
+        "F13"
+      ]
+    },
+    {
+      "id": "S06-C20",
+      "requirement_ids": [
+        "S06-R20"
+      ],
+      "given": "Scoped external broker and clean local SQL.",
+      "when": "Publish fixed event; inspect independent MQTT observation, raw row, SQL row and phone view.",
+      "then": "One raw and one SQL row with source event ID s06-trace-01 and processed 31 deg C; phone browser shows the same ID, value and unit.",
+      "fixture_ids": [
+        "S06-X20"
+      ],
+      "check_ids": [
+        "E14",
+        "E15",
+        "E17",
+        "E18",
+        "E19",
+        "E20",
+        "E21",
+        "E22",
+        "E23",
+        "F14"
+      ]
+    },
+    {
+      "id": "S06-C21",
+      "requirement_ids": [
+        "S06-R21"
+      ],
+      "given": "Required numeric value is missing.",
+      "when": "Inject malformed JSON value through simulator.",
+      "then": "Rejected; no raw row and no SQL row for event ID.",
+      "fixture_ids": [
+        "S06-X21"
+      ],
+      "check_ids": [
+        "F07",
+        "F08",
+        "F09"
+      ]
+    },
+    {
+      "id": "S06-C22",
+      "requirement_ids": [
+        "S06-R22"
+      ],
+      "given": "Authorised operator and synthetic device.",
+      "when": "Send network command and observe state topic and updated process value.",
+      "then": "Command accepted; air conditioner reports on and room temperature falls to 29 deg C.",
+      "fixture_ids": [
+        "S06-X22"
+      ],
+      "check_ids": [
+        "E24",
+        "F15",
+        "F17",
+        "F18"
+      ]
+    },
+    {
+      "id": "S06-C23",
+      "requirement_ids": [
+        "S06-R23"
+      ],
+      "given": "Clean synthetic run with known event-ID lookup.",
+      "when": "Publish same event ID twice",
+      "then": "Exactly one raw and one SQL record; duplicate recorded without duplicate effect.",
+      "fixture_ids": [
+        "S06-X23"
+      ],
+      "check_ids": [
+        "F19",
+        "F23",
+        "F25"
+      ]
+    },
+    {
+      "id": "S06-C24",
+      "requirement_ids": [
+        "S06-R24"
+      ],
+      "given": "Clean run; failed and fresh event IDs absent from raw and SQL.",
+      "when": "Inject one SQL write failure for failed ID, restore writes, query failed ID, then publish fresh post-restore ID.",
+      "then": "Failed ID: raw present, SQL absent (missed unless explicit documented replay is run). Fresh ID: one raw and one SQL row. Evidence states whether failed ID was missed or recovered; no implicit retry claim.",
+      "fixture_ids": [
+        "S06-X24"
+      ],
+      "check_ids": [
+        "F20",
+        "F23",
+        "F25"
+      ]
+    },
+    {
+      "id": "S06-C25",
+      "requirement_ids": [
+        "S06-R25"
+      ],
+      "given": "Clean synthetic run with known event-ID lookup.",
+      "when": "Publish invalid numeric field",
+      "then": "Rejected with reason; neither raw nor SQL row created.",
+      "fixture_ids": [
+        "S06-X25"
+      ],
+      "check_ids": [
+        "F21",
+        "F23",
+        "F25"
+      ]
+    },
+    {
+      "id": "S06-C26",
+      "requirement_ids": [
+        "S06-R26"
+      ],
+      "given": "Clean synthetic run with known event-ID lookup.",
+      "when": "Stop SQL read or inject read failure",
+      "then": "API returns safe HTTP 503 without internal details; after restart, same event is readable.",
+      "fixture_ids": [
+        "S06-X26"
+      ],
+      "check_ids": [
+        "F22",
+        "F23",
+        "F25"
+      ]
+    },
+    {
+      "id": "S06-C30",
+      "requirement_ids": [
+        "S06-R30"
+      ],
+      "given": "Fixed synthetic task: GROUP-01 receives automatic off and manual on in the same tick. Correct answer: Safety off wins; final reported state is off.",
+      "when": "Present the identical task to the same role; time manual baseline and implemented prototype from task presentation to correct answer with the same stopwatch procedure.",
+      "then": "Record two observed elapsed times in s and their prototype-minus-baseline difference in s; answer is correct in both runs. Before execution, elapsed times and difference are null; annual net/payback remain null without sourced frequency/cost data.",
+      "fixture_ids": [
+        "S06-X30",
+        "S06-X31"
+      ],
+      "check_ids": [
+        "Q13",
+        "Q14",
+        "Q15",
+        "Q16",
+        "Q17",
+        "Q18",
+        "Q19",
+        "Q20"
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "S06-X01",
+      "kind": "valid_telemetry",
+      "event_id": "s06-event-01",
+      "payload": {
+        "event_id": "s06-event-01",
+        "run_id": "synthetic-run-01",
+        "device_id": "SITE-01",
+        "timestamp": "2026-11-25T12:00:00Z",
+        "sensor_type": "room_temperature deg C",
+        "value": 31,
+        "unit": "deg C",
+        "command": "cool",
+        "sensor_field": "room_temperature"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": 31,
+        "processed_unit": "deg C",
+        "reported_state": "on",
+        "simulated_effect": "room temperature falls to 29 deg C",
+        "effect_value": 29,
+        "effect_unit": "deg C"
+      }
+    },
+    {
+      "id": "S06-X02",
+      "kind": "valid_telemetry",
+      "event_id": "s06-event-02",
+      "payload": {
+        "event_id": "s06-event-02",
+        "run_id": "synthetic-run-01",
+        "device_id": "SITE-01",
+        "timestamp": "2026-11-25T12:00:00Z",
+        "sensor_type": "room_humidity %RH",
+        "value": 75,
+        "unit": "%RH",
+        "command": "ventilate",
+        "sensor_field": "room_humidity"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": 75,
+        "processed_unit": "%RH",
+        "reported_state": "on",
+        "simulated_effect": "humidity falls to 70 %RH",
+        "effect_value": 70,
+        "effect_unit": "%RH"
+      }
+    },
+    {
+      "id": "S06-X03",
+      "kind": "valid_telemetry",
+      "event_id": "s06-event-03",
+      "payload": {
+        "event_id": "s06-event-03",
+        "run_id": "synthetic-run-01",
+        "device_id": "SITE-01",
+        "timestamp": "2026-11-25T12:00:00Z",
+        "sensor_type": "motion_status boolean",
+        "value": true,
+        "unit": "boolean",
+        "command": "turn lights on",
+        "sensor_field": "motion_status"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": true,
+        "processed_unit": "boolean",
+        "reported_state": "on",
+        "simulated_effect": "light state becomes on",
+        "effect_value": "on",
+        "effect_unit": "enum"
+      }
+    },
+    {
+      "id": "S06-X04",
+      "kind": "valid_telemetry",
+      "event_id": "s06-event-04",
+      "payload": {
+        "event_id": "s06-event-04",
+        "run_id": "synthetic-run-01",
+        "device_id": "SITE-01",
+        "timestamp": "2026-11-25T12:00:00Z",
+        "sensor_type": "electricity_consumption W",
+        "value": 1200,
+        "unit": "W",
+        "command": "switch non-essential load off",
+        "sensor_field": "electricity_consumption"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": 1200,
+        "processed_unit": "W",
+        "reported_state": "off",
+        "simulated_effect": "consumption falls to 900 W",
+        "effect_value": 900,
+        "effect_unit": "W"
+      }
+    },
+    {
+      "id": "S06-X20",
+      "kind": "valid_telemetry",
+      "event_id": "s06-trace-01",
+      "payload": {
+        "event_id": "s06-trace-01",
+        "run_id": "synthetic-run-01",
+        "device_id": "SITE-01",
+        "timestamp": "2026-11-25T12:01:00Z",
+        "value": 31,
+        "unit": "deg C",
+        "sensor_field": "room_temperature"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": 31,
+        "processed_unit": "deg C"
+      }
+    },
+    {
+      "id": "S06-X21",
+      "kind": "invalid_telemetry",
+      "event_id": "s06-bad-01",
+      "payload": {
+        "event_id": "s06-bad-01",
+        "run_id": "synthetic-run-01",
+        "device_id": "SITE-01",
+        "timestamp": "2026-11-25T12:02:00Z",
+        "value": "bad",
+        "unit": "scenario-unit"
+      },
+      "expected": {
+        "status": "rejected",
+        "raw_present": false,
+        "sql_present": false
+      }
+    },
+    {
+      "id": "S06-X22",
+      "kind": "command",
+      "event_id": "s06-command-01",
+      "payload": {
+        "event_id": "s06-command-01",
+        "run_id": "synthetic-run-01",
+        "device_id": "SITE-01",
+        "command": "cool",
+        "role": "operator"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": false,
+        "sql_present": false,
+        "reported_state": "on",
+        "simulated_effect": "room temperature falls to 29 deg C"
+      }
+    },
+    {
+      "id": "S06-X23",
+      "kind": "recovery",
+      "event_id": "s06-failure-01",
+      "payload": {
+        "event_id": "s06-failure-01",
+        "run_id": "synthetic-run-01",
+        "device_id": "SITE-01",
+        "timestamp": "2026-11-25T12:11:00Z",
+        "failure": "duplicate delivery",
+        "value": 31,
+        "unit": "deg C",
+        "sensor_field": "room_temperature"
+      },
+      "expected": {
+        "status": "recovered",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": 31,
+        "processed_unit": "deg C",
+        "http_status_during_outage": null
+      }
+    },
+    {
+      "id": "S06-X24",
+      "kind": "recovery",
+      "event_id": "s06-failure-02",
+      "payload": {
+        "event_id": "s06-failure-02",
+        "run_id": "synthetic-run-01",
+        "device_id": "SITE-01",
+        "timestamp": "2026-11-25T12:12:00Z",
+        "failure": "failed database write",
+        "value": 31,
+        "unit": "deg C",
+        "write_fault": "single_injected_sql_write_error",
+        "fresh_event_id": "s06-failure-02-fresh",
+        "fresh_timestamp": "2026-11-25T12:24:01Z",
+        "sensor_field": "room_temperature",
+        "fresh_payload": {
+          "event_id": "s06-failure-02-fresh",
+          "run_id": "synthetic-run-01",
+          "device_id": "SITE-01",
+          "timestamp": "2026-11-25T12:24:01Z",
+          "sensor_field": "room_temperature",
+          "value": 31,
+          "unit": "deg C"
+        }
+      },
+      "expected": {
+        "status": "missed_then_fresh_recovered",
+        "raw_present": true,
+        "sql_present": false,
+        "processed_value": 31,
+        "processed_unit": "deg C",
+        "http_status_during_outage": null,
+        "fresh_raw_present": true,
+        "fresh_sql_present": true,
+        "failed_event_result": "missed unless explicit documented replay",
+        "fresh_processed_value": 31,
+        "fresh_processed_unit": "deg C"
+      }
+    },
+    {
+      "id": "S06-X25",
+      "kind": "invalid_telemetry",
+      "event_id": "s06-failure-03",
+      "payload": {
+        "event_id": "s06-failure-03",
+        "run_id": "synthetic-run-01",
+        "device_id": "SITE-01",
+        "timestamp": "2026-11-25T12:13:00Z",
+        "failure": "invalid telemetry",
+        "value": "invalid",
+        "unit": "deg C",
+        "sensor_field": "room_temperature"
+      },
+      "expected": {
+        "status": "rejected",
+        "raw_present": false,
+        "sql_present": false,
+        "processed_value": null,
+        "processed_unit": "deg C",
+        "http_status_during_outage": null,
+        "rejection_field": "room_temperature"
+      }
+    },
+    {
+      "id": "S06-X26",
+      "kind": "recovery",
+      "event_id": "s06-failure-04",
+      "payload": {
+        "event_id": "s06-failure-04",
+        "run_id": "synthetic-run-01",
+        "device_id": "SITE-01",
+        "timestamp": "2026-11-25T12:14:00Z",
+        "failure": "database read outage",
+        "value": 31,
+        "unit": "deg C",
+        "sensor_field": "room_temperature"
+      },
+      "expected": {
+        "status": "recovered",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": 31,
+        "processed_unit": "deg C",
+        "http_status_during_outage": 503
+      }
+    },
+    {
+      "id": "S06-X30",
+      "kind": "baseline",
+      "event_id": "s06-cost-30",
+      "payload": {
+        "event_id": "s06-cost-30",
+        "run_id": "synthetic-run-01",
+        "device_id": "SITE-01",
+        "task": "staff seconds to identify a conflicting group command",
+        "elapsed_s": null,
+        "timestamp": "2026-11-25T12:30:00Z",
+        "task_fixture": "GROUP-01 receives automatic off and manual on in the same tick.",
+        "timer_method": "same stopwatch from presentation to correct answer",
+        "correct_answer": "Safety off wins; final reported state is off.",
+        "run_mode": "baseline"
+      },
+      "expected": {
+        "status": "awaiting_observed_run",
+        "raw_present": false,
+        "sql_present": false,
+        "processed_value": null,
+        "processed_unit": "s",
+        "correct_answer": "Safety off wins; final reported state is off."
+      }
+    },
+    {
+      "id": "S06-X31",
+      "kind": "prototype",
+      "event_id": "s06-cost-31",
+      "payload": {
+        "event_id": "s06-cost-31",
+        "run_id": "synthetic-run-01",
+        "device_id": "SITE-01",
+        "task": "staff seconds to identify a conflicting group command",
+        "elapsed_s": null,
+        "timestamp": "2026-11-25T12:30:00Z",
+        "task_fixture": "GROUP-01 receives automatic off and manual on in the same tick.",
+        "timer_method": "same stopwatch from presentation to correct answer",
+        "correct_answer": "Safety off wins; final reported state is off.",
+        "run_mode": "prototype"
+      },
+      "expected": {
+        "status": "awaiting_observed_run",
+        "raw_present": false,
+        "sql_present": false,
+        "processed_value": null,
+        "processed_unit": "s",
+        "correct_answer": "Safety off wins; final reported state is off."
+      }
+    },
+    {
+      "id": "S06-X05",
+      "kind": "valid_telemetry",
+      "event_id": "s06-rule-05",
+      "payload": {
+        "event_id": "s06-rule-05",
+        "run_id": "synthetic-run-01",
+        "device_id": "SITE-01",
+        "timestamp": "2026-11-25T12:05:00Z",
+        "supplier_profiles": [
+          "SUP-A",
+          "SUP-B"
+        ],
+        "sensor_value": 31,
+        "unit": "deg C"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": "normalise into common typed event",
+        "processed_unit": "status",
+        "reported_state": "normalise into common typed event"
+      }
+    },
+    {
+      "id": "S06-X06",
+      "kind": "valid_telemetry",
+      "event_id": "s06-rule-06",
+      "payload": {
+        "event_id": "s06-rule-06",
+        "run_id": "synthetic-run-01",
+        "device_id": "SITE-01",
+        "timestamp": "2026-11-25T12:06:00Z",
+        "group_id": "GROUP-01",
+        "devices": [
+          "SITE-01",
+          "SITE-02"
+        ]
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": "group command reports each device state",
+        "processed_unit": "status",
+        "reported_state": "group command reports each device state"
+      }
+    },
+    {
+      "id": "S06-X07",
+      "kind": "valid_telemetry",
+      "event_id": "s06-rule-07",
+      "payload": {
+        "event_id": "s06-rule-07",
+        "run_id": "synthetic-run-01",
+        "device_id": "SITE-01",
+        "timestamp": "2026-11-25T12:07:00Z",
+        "time_utc": "2026-11-25T18:00:00Z"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": "non-essential load off",
+        "processed_unit": "status",
+        "reported_state": "non-essential load off"
+      }
+    },
+    {
+      "id": "S06-X08",
+      "kind": "valid_telemetry",
+      "event_id": "s06-rule-08",
+      "payload": {
+        "event_id": "s06-rule-08",
+        "run_id": "synthetic-run-01",
+        "device_id": "SITE-01",
+        "timestamp": "2026-11-25T12:08:00Z",
+        "motion": false,
+        "elapsed_s": 60
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": "lights off at 60 s, on at 59 s",
+        "processed_unit": "status",
+        "reported_state": "lights off at 60 s, on at 59 s"
+      }
+    },
+    {
+      "id": "S06-X09",
+      "kind": "valid_telemetry",
+      "event_id": "s06-rule-09",
+      "payload": {
+        "event_id": "s06-rule-09",
+        "run_id": "synthetic-run-01",
+        "device_id": "SITE-01",
+        "timestamp": "2026-11-25T12:09:00Z",
+        "group_id": "GROUP-01",
+        "automatic_command": "off",
+        "manual_command": "on",
+        "same_tick": true
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": "safety off wins; record both commands and selected result",
+        "processed_unit": "status",
+        "reported_state": "safety off wins; record both commands and selected result"
+      }
+    }
+  ],
+  "failure_cases": [
+    {
+      "id": "F-01",
+      "requirement_ids": [
+        "S06-R23"
+      ],
+      "start_state": "Reset run and verify event ID absent from raw and SQL.",
+      "trigger": "Publish same event ID twice",
+      "expected": "Exactly one raw and one SQL record; duplicate recorded without duplicate effect.",
+      "evidence": "Capture independent MQTT observation, raw/SQL event-ID queries, service status, safe API response and post-recovery query.",
+      "reset": "Restore service/write path, clear only this synthetic run, restart from documented seed and rerun the same fixture.",
+      "fixture_ids": [
+        "S06-X23"
+      ]
+    },
+    {
+      "id": "F-02",
+      "requirement_ids": [
+        "S06-R24"
+      ],
+      "start_state": "Reset run and verify event ID absent from raw and SQL.",
+      "trigger": "Inject one documented SQL write failure for the fixed failed event ID; retain raw acceptance and record the write error.",
+      "expected": "Failed event remains in raw and has no SQL row immediately. Restore writes; inspect that same failed ID and classify it as missed unless the documented explicit retry/replay is invoked. Publish a fresh post-restore event ID; it has one raw row and one SQL row. No automatic replay is assumed.",
+      "evidence": "Record independent MQTT observation, raw and SQL queries for both failed and fresh IDs, injected write error, restore action and any explicit replay command.",
+      "reset": "Clear only the scoped synthetic run, restore database writes, verify both IDs absent, then run failed-write and fresh-event sequence again.",
+      "fixture_ids": [
+        "S06-X24"
+      ]
+    },
+    {
+      "id": "F-03",
+      "requirement_ids": [
+        "S06-R25"
+      ],
+      "start_state": "Reset run and verify event ID absent from raw and SQL.",
+      "trigger": "Publish invalid numeric field",
+      "expected": "Rejected with reason; neither raw nor SQL row created.",
+      "evidence": "Capture independent MQTT observation, raw/SQL event-ID queries, service status, safe API response and post-recovery query.",
+      "reset": "Restore service/write path, clear only this synthetic run, restart from documented seed and rerun the same fixture.",
+      "fixture_ids": [
+        "S06-X25"
+      ]
+    },
+    {
+      "id": "F-04",
+      "requirement_ids": [
+        "S06-R26"
+      ],
+      "start_state": "Reset run and verify event ID absent from raw and SQL.",
+      "trigger": "Stop SQL read or inject read failure",
+      "expected": "API returns safe HTTP 503 without internal details; after restart, same event is readable.",
+      "evidence": "Capture independent MQTT observation, raw/SQL event-ID queries, service status, safe API response and post-recovery query.",
+      "reset": "Restore service/write path, clear only this synthetic run, restart from documented seed and rerun the same fixture.",
+      "fixture_ids": [
+        "S06-X26"
+      ]
+    }
+  ],
+  "mqtt": {
+    "broker_host": "test.mosquitto.org",
+    "broker_port": 1883,
+    "namespace_pattern": "128-354/s06/{run_id}",
+    "telemetry_topic_pattern": "128-354/s06/{run_id}/telemetry/{device_id}",
+    "command_topic_pattern": "128-354/s06/{run_id}/command/{device_id}",
+    "state_topic_pattern": "128-354/s06/{run_id}/state/{device_id}",
+    "client_id_pattern": "s06-{run_id}-{role}",
+    "qos": 1,
+    "encoding": "JSON UTF-8",
+    "event_id_field": "event_id",
+    "observer_step": "Use a separate MQTT client subscribed to scoped telemetry, command and state topics; record event ID, topic, timestamp and payload."
+  },
+  "interfaces": {
+    "simulator_injection": "Document a CLI command or local HTTP POST accepting case ID plus JSON fixture; preserve event_id and device_id.",
+    "raw_inspection": "Document a read-only query by event_id returning accepted payload and timestamp or no row.",
+    "sql_inspection": "Document a read-only Docker SQL query by source event_id returning typed value, unit, status and timestamp.",
+    "dashboard_page": "Document browser page path and test a smartphone viewport at 390 px width.",
+    "dashboard_data": "Document JSON endpoint or browser data mapping by source event_id; compare with SQL.",
+    "command_transport": "Document authorised network MQTT command topic/payload with device_id, run_id and command.",
+    "state_transport": "Document MQTT reported state topic/payload with source command event_id and simulated effect.",
+    "reset": "Document CLI or local endpoint to reset only scoped synthetic run; restore services and seed."
+  },
+  "workstreams": [
+    {
+      "id": "W1",
+      "name": "Device and gateway",
+      "deliverable": "Reusable synthetic simulator and device/actuator feedback",
+      "integration_boundary": "Publish typed telemetry and accept scoped commands",
+      "verification_case_ids": [
+        "S06-C01",
+        "S06-C23"
+      ],
+      "primary_failure_id": "F-01",
+      "attribution": "Record issue/PR/commit, review and rerun evidence attributable to this member; explain own code in viva."
+    },
+    {
+      "id": "W2",
+      "name": "Ingestion and raw storage",
+      "deliverable": "External MQTT subscriber, validation and raw event store",
+      "integration_boundary": "Broker event ID into accepted raw row",
+      "verification_case_ids": [
+        "S06-C02",
+        "S06-C24"
+      ],
+      "primary_failure_id": "F-02",
+      "attribution": "Record issue/PR/commit, review and rerun evidence attributable to this member; explain own code in viva."
+    },
+    {
+      "id": "W3",
+      "name": "Processing and SQL",
+      "deliverable": "Deterministic rules and Docker-managed SQL result",
+      "integration_boundary": "Raw event ID into typed SQL row",
+      "verification_case_ids": [
+        "S06-C03",
+        "S06-C25"
+      ],
+      "primary_failure_id": "F-03",
+      "attribution": "Record issue/PR/commit, review and rerun evidence attributable to this member; explain own code in viva."
+    },
+    {
+      "id": "W4",
+      "name": "Dashboard and control",
+      "deliverable": "Phone-responsive Python dashboard, permissions and command/status",
+      "integration_boundary": "SQL result to browser and network command to reported effect",
+      "verification_case_ids": [
+        "S06-C04",
+        "S06-C26"
+      ],
+      "primary_failure_id": "F-04",
+      "attribution": "Record issue/PR/commit, review and rerun evidence attributable to this member; explain own code in viva."
+    },
+    {
+      "id": "W5",
+      "name": "Failure and recovery",
+      "deliverable": "Reproducible four-failure runbook and evidence",
+      "integration_boundary": "Orchestrate service boundaries and reset",
+      "verification_case_ids": [
+        "S06-C20",
+        "S06-C30"
+      ],
+      "primary_failure_id": null,
+      "attribution": "Record issue/PR/commit, review and rerun evidence attributable to this member; explain own code in viva."
+    },
+    {
+      "id": "W6",
+      "name": "Reproducibility and cost",
+      "deliverable": "Clean-start docs, safe data and AI evidence, cost JSON",
+      "integration_boundary": "Two clean runs, comparison and ZIP",
+      "verification_case_ids": [
+        "S06-C20",
+        "S06-C30"
+      ],
+      "primary_failure_id": null,
+      "attribution": "Record issue/PR/commit, review and rerun evidence attributable to this member; explain own code in viva."
+    }
+  ],
+  "cost_comparison": {
+    "requirement_id": "S06-R30",
+    "feature": "staff seconds to identify a conflicting group command",
+    "user": "Authorised multi-site facilities staff",
+    "baseline_condition": "Fixed task: GROUP-01 receives automatic off and manual on in the same tick. Manual lookup with same presentation, operator and stopwatch method. Observe elapsed seconds in a student run.",
+    "prototype_condition": "Same fixed task: GROUP-01 receives automatic off and manual on in the same tick. Implemented prototype lookup with same presentation, operator and stopwatch method. Observe elapsed seconds in a student run.",
+    "metric": "staff seconds to identify a conflicting group command",
+    "unit": "s",
+    "expected_direction": "lower if demonstrated; report measured direction even if not lower",
+    "evidence_case_id": "S06-C30",
+    "candidate_costs": [
+      {
+        "name": "Local development effort",
+        "amount": null,
+        "unit": "hours",
+        "basis": "Record actual group time before costing; no value supplied in source.",
+        "input_type": "measured"
+      },
+      {
+        "name": "Optional hosting or hardware",
+        "amount": null,
+        "unit": "currency/year",
+        "basis": "Use a cited supplier quote only if deployed; free local prototype needs no paid account.",
+        "input_type": "estimated"
+      }
+    ],
+    "missing_input_rule": "Record observed baseline and prototype seconds only after both runs; until then keep elapsed, difference, annual net and payback null. Never infer annual savings from one task."
+  }
+}
