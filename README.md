@@ -76,6 +76,7 @@ Document the prototype injection, raw and processed lookups, 390 px browser view
 
 - [Student guide](STUDENT-GUIDE.md), [scenario stories](SCENARIO.md), [synthetic cases](fixtures/scenario-cases.yml) and [rubric](RUBRIC.md)
 - [Runtime foundation](docs/runtime-foundation.md): service boundaries, shared configuration and SQL readiness checks
+- [Device and gateway](docs/device-gateway.md): S06 sites, devices and GROUP-01, SUP-A/SUP-B adapters, MQTT topics and QoS, injection and observer commands
 - [AI evidence guide](AI-EVIDENCE.md) and [YAML schemas and examples](template/)
 - [GitHub Actions guide](GITHUB-ACTIONS.md), [PR workflow](.github/workflows/check-project.yml) and [merge workflow](.github/workflows/build-submission.yml)
 - [Device dependencies](requirements.txt), [API dependencies](backend-api/requirements.txt), [ingestion dependencies](ingestion/requirements.txt), [CI dependencies](requirements-ci.txt) and [baseline tests](tests/)
