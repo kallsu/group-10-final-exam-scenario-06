@@ -5,18 +5,22 @@ from decimal import Decimal
 import unittest
 from fastapi.testclient import TestClient
 from dashboard.app import create_app
-from dashboard.fixtures import fixture_readings
+from ingestion.s06_fixtures import typed_fixtures
+from test_dashboard_monitoring import MemoryStore
+
+def fixture_readings():
+    return tuple(item.reading for item in typed_fixtures())
 from dashboard.monitoring import reading_view
 
 
 class DashboardTests(unittest.TestCase):
     def test_routes_and_fixtures(self):
-        with TestClient(create_app()) as client:
+        with TestClient(create_app(MemoryStore(), run_id='synthetic-run-01')) as client:
             response = client.get('/', follow_redirects=False)
             self.assertEqual((response.status_code, response.headers['location']), (303, '/monitoring'))
             page = client.get('/monitoring')
             self.assertEqual(page.status_code, 200)
-            self.assertIn('Temporary fixture preview — not live data', page.text)
+            self.assertNotIn('Temporary fixture preview', page.text)
             self.assertEqual(page.text.count('<article class="reading-card">'), 5)
             for reading in fixture_readings():
                 self.assertIn(reading.event_id, page.text)
@@ -43,15 +47,15 @@ class DashboardTests(unittest.TestCase):
 
     def test_metadata_escaping(self):
         reading = replace(fixture_readings()[0], source_id='<script>alert(1)</script>')
-        with TestClient(create_app(lambda: (reading,))) as client:
+        with TestClient(create_app(MemoryStore([reading]), run_id='synthetic-run-01')) as client:
             html = client.get('/monitoring').text
         self.assertNotIn('<script>', html)
         self.assertIn('&lt;script&gt;', html)
 
     def test_empty_provider(self):
-        with TestClient(create_app(lambda: ())) as client:
+        with TestClient(create_app(MemoryStore([]), run_id='synthetic-run-01')) as client:
             html = client.get('/monitoring').text
-        self.assertIn('No fixture readings', html)
+        self.assertIn('No matching readings', html)
         self.assertNotIn('<article class="reading-card">', html)
 
     def test_fresh_fixture_records(self):
