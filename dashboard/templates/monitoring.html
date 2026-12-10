@@ -1,12 +1,20 @@
 {% extends "base.html" %}
-{% from "components.html" import notice, reading_card, empty_state %}
+{% from "components.html" import reading_card, empty_state %}
 {% block content %}
 <div class="page-heading"><p class="eyebrow">Facilities workspace</p><h1>Monitoring</h1><p>Original sensor readings and their source details.</p></div>
-{{ notice("Temporary fixture preview — not live data", "These readings come from S06-X01–X04 and S06-X20. Live monitoring follows in PR 06.") }}
-<section aria-labelledby="readings-title">
-  <div class="section-heading"><h2 id="readings-title">Fixture readings</h2><span>{{ readings|length }} records</span></div>
-  <p class="section-note">Telemetry acceptance is separate from device state. Simulated effects and device reports are not shown.</p>
-  {% if readings %}<div class="readings-grid">{% for reading in readings %}{{ reading_card(reading) }}{% endfor %}</div>
-  {% else %}{{ empty_state("No fixture readings", "The temporary display provider returned no records.") }}{% endif %}
-</section>
+<form class="filters" method="get" action="{{ url_for('monitoring') }}" aria-label="Reading filters">
+<label>Run ID<input name="run_id" value="{{ run_id }}" required pattern="[A-Za-z0-9-]{1,64}" maxlength="64"></label>
+<label>Device / site<select name="device_id"><option value="">All sites</option>{% for id in devices %}<option value="{{ id }}" {% if device_id == id %}selected{% endif %}>{{ id }}</option>{% endfor %}</select></label>
+<label>Sensor field<select name="sensor_field"><option value="">All fields</option>{% for id, label in fields.items() %}<option value="{{ id }}" {% if sensor_field == id %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label>Event ID (optional)<input name="event_id" value="{{ event_id }}"></label>
+<button type="submit">Retrieve readings</button><p id="loading" role="status" hidden>Retrieving readings…</p>
+</form>
+{% if error %}<div class="read-error" role="alert"><h2>Readings unavailable</h2><p>{{ error }}</p><a class="retry" href="{{ request.url.path }}?{{ request.url.query }}">Retry same request</a></div>
+{% else %}<section aria-labelledby="readings-title">
+<div class="section-heading"><h2 id="readings-title">{% if event_id %}Event lookup{% else %}Recent readings{% endif %}</h2><span>{{ readings|length }} record{% if readings|length != 1 %}s{% endif %}</span></div>
+<p class="section-note">{% if not event_id %}Up to 100 records, newest observation first. {% endif %}Telemetry acceptance is separate from device state.</p>
+{% if readings %}<div class="readings-grid">{% for reading in readings %}{{ reading_card(reading) }}{% endfor %}</div>
+{% else %}{{ empty_state("No matching readings", "No record matches this run and the selected filters.") }}{% endif %}
+</section>{% endif %}
+<script src="{{ url_for('static', path='/monitoring.js') }}" defer></script>
 {% endblock %}

@@ -1,17 +1,20 @@
 """Standalone dashboard entry point; shared runtime wiring belongs to infrastructure."""
 from pathlib import Path
+import os
 from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from dashboard.monitoring import router
-from dashboard.fixtures import fixture_readings
+from dashboard.sql_reader import PostgreSQLReader
 
 ROOT = Path(__file__).resolve().parent
 
-def create_app(provider=None):
+def create_app(store=None, *, run_id=None, database_url=None):
     app = FastAPI(title="S06 MacroController dashboard", docs_url=None, redoc_url=None)
-    app.state.readings_provider = provider if provider is not None else fixture_readings
+    url = database_url if database_url is not None else os.getenv('DATABASE_URL')
+    app.state.readings_store = store if store is not None else (PostgreSQLReader(url) if url else None)
+    app.state.run_id = run_id if run_id is not None else os.getenv('S06_RUN_ID', '')
     app.state.templates = Jinja2Templates(directory=str(ROOT / "templates"))
     app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
     app.include_router(router)
