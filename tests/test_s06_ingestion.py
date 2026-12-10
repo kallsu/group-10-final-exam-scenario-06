@@ -1,6 +1,7 @@
 """PR 05 parsing, C21, durable acceptance, SQL and MQTT boundary tests."""
 
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 import copy
 import json
 import os
@@ -140,7 +141,7 @@ class DurablePipelineTests(_PipelineTestCase):
                 self.assertIn('reason=', logs.output[0])
                 self.assertIsNone(self.raw.get(RUN, payload['event_id']))
         self.sink.write.assert_not_called()
-        with sqlite3.connect(self.path) as connection:
+        with closing(sqlite3.connect(self.path)) as connection:
             self.assertEqual(connection.execute('SELECT count(*) FROM raw_events').fetchone()[0], 0)
         raw_spy = Mock()
         pipe = IngestionPipeline(RUN, raw_spy, self.sink)
