@@ -73,6 +73,22 @@ class SupplierAdapterTests(unittest.TestCase):
         self.assertEqual((event_a["value"], event_a["unit"]), (31, "deg C"))
         self.assertEqual(event_a["timestamp"], TIME)
 
+    def test_sup_a_preserves_fractional_reading_times_in_utc(self):
+        cases = (
+            ("2026-11-25T12:05:00.875Z", "2026-11-25T12:05:00.875000Z"),
+            ("2026-11-25T19:05:00.123456+07:00", "2026-11-25T12:05:00.123456Z"),
+            ("2026-11-25T12:05:00Z", "2026-11-25T12:05:00Z"),
+        )
+        for source_time, expected in cases:
+            with self.subTest(source_time=source_time):
+                raw = suppliers.sup_a_sample("SITE-01", "room_temperature", 31, TIME)
+                raw["read_at"] = source_time
+                event = suppliers.normalise("SUP-A", raw, event_id="e", run_id="run1")
+                self.assertEqual(event["timestamp"], expected)
+                self.assertEqual(event["source_payload"]["read_at"], source_time)
+                sample = suppliers.sup_a_sample("SITE-01", "room_temperature", 31, source_time)
+                self.assertEqual(sample["read_at"], expected)
+
     def test_source_id_and_original_message_are_kept(self):
         raw_a, raw_b, event_a, event_b = both_suppliers()
         self.assertEqual((event_a["supplier"], event_a["source_id"]), ("SUP-A", "SUPA-SITE-01-TEMP"))

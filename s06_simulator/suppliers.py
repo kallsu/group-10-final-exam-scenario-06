@@ -36,8 +36,8 @@ SUP_B_UNIT_CODES = {unit: code for code, unit in SUP_B_UNITS.items()}
 
 
 def iso_utc(moment: datetime) -> str:
-    """Format a timezone-aware time as 2026-11-25T12:05:00Z."""
-    return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    """Format a timezone-aware time in UTC, preserving fractional seconds."""
+    return moment.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
 def parse_iso_utc(text: object) -> datetime:
