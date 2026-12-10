@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "components.html" import notice, reading_card, empty_state %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">Facilities workspace</p><h1>Monitoring</h1><p>Original sensor readings and their source details.</p></div>
+{{ notice("Temporary fixture preview — not live data", "These readings come from S06-X01–X04 and S06-X20. Live monitoring follows in PR 06.") }}
+<section aria-labelledby="readings-title">
+  <div class="section-heading"><h2 id="readings-title">Fixture readings</h2><span>{{ readings|length }} records</span></div>
+  <p class="section-note">Telemetry acceptance is separate from device state. Simulated effects and device reports are not shown.</p>
+  {% if readings %}<div class="readings-grid">{% for reading in readings %}{{ reading_card(reading) }}{% endfor %}</div>
+  {% else %}{{ empty_state("No fixture readings", "The temporary display provider returned no records.") }}{% endif %}
+</section>
+{% endblock %}

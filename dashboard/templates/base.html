@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="S06 shared dashboard foundation with temporary fixture readings.">
+  <title>{{ title }} · MacroController</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/styles.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to readings</a>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('monitoring') }}"><span class="brand-mark" aria-hidden="true">M</span> MacroController</a>
+    <span class="project-label">S06 / Facilities</span>
+  </header>
+  <div class="shell">
+    <nav aria-label="Main navigation">
+      <p class="nav-label">Workspace</p>
+      <a href="{{ url_for('monitoring') }}" {% if active_page == 'monitoring' %}aria-current="page"{% endif %}>Monitoring</a>
+      <span class="nav-future">Control <small>Planned</small></span>
+    </nav>
+    <main id="main" tabindex="-1">
+      {% block content %}{% endblock %}
+      <footer>Fictional teaching data · S06 MacroController</footer>
+    </main>
+  </div>
+</body>
+</html>

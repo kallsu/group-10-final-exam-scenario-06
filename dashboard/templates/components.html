@@ -1,0 +1,24 @@
+{% macro notice(title, detail) -%}
+<aside class="notice" aria-label="Data source"><strong>{{ title }}</strong><p>{{ detail }}</p></aside>
+{%- endmacro %}
+
+{% macro badge(status) -%}
+<span class="badge">Telemetry {{ status }}</span>
+{%- endmacro %}
+
+{% macro metadata(items) -%}
+<dl class="metadata">{% for label, value in items %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+{%- endmacro %}
+
+{% macro reading_card(reading) -%}
+<article class="reading-card">
+  <div class="card-heading"><h3>{{ reading.label }}</h3>{{ badge(reading.status) }}</div>
+  <p class="reading-value"><span>{{ reading.value }}</span> <small>{{ reading.unit }}</small></p>
+  <p class="value-label">Original reading</p>
+  {{ metadata(reading.metadata) }}
+</article>
+{%- endmacro %}
+
+{% macro empty_state(title, detail) -%}
+<div class="empty-state"><h3>{{ title }}</h3><p>{{ detail }}</p></div>
+{%- endmacro %}
