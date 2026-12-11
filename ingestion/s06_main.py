@@ -5,6 +5,7 @@ import logging
 import os
 import signal
 import sqlite3
+from typing import Protocol
 
 import paho.mqtt.client as mqtt
 
@@ -16,13 +17,17 @@ from s06_simulator import transport
 LOGGER = logging.getLogger('s06.ingestion')
 
 
+class MessageHandler(Protocol):
+    def handle(self, payload: bytes, topic: str) -> str: ...
+
+
 class TelemetrySubscriber:
-    def __init__(self, run_id: str, pipeline: IngestionPipeline):
+    def __init__(self, run_id: str, pipeline: MessageHandler, *, role: str = 'ingestion'):
         self.run_id = transport.check_run_id(run_id)
         self.pipeline = pipeline
         self.failed = False
         self.client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2,
-                                  client_id=transport.client_id(run_id, 'ingestion'),
+                                  client_id=transport.client_id(run_id, role),
                                   clean_session=False, manual_ack=True)
         self.client.reconnect_delay_set(transport.RETRY_MIN_DELAY, transport.RETRY_MAX_DELAY)
         self.client.on_connect = self.on_connect
@@ -55,7 +60,7 @@ class TelemetrySubscriber:
             LOGGER.warning('rejected run=%s reason=qos_1_required', self.run_id)
             return
         outcome = self.pipeline.handle(message.payload, message.topic)
-        if outcome == 'raw_failed':
+        if outcome in ('raw_failed', 'storage_failed'):
             # Do not acknowledge undurable data. Exit; restarting with this
             # persistent client ID lets the broker redeliver the QoS 1 packet.
             self.failed = True
