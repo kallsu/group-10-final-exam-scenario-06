@@ -30,6 +30,8 @@ python -m ingestion.s06_state_main
 
 The device and state subscriber can also run in the backend container with `docker compose exec backend ...`. Keep the two processes on their own MQTT client roles.
 
+The controller starts its existing asynchronous MQTT connection without waiting for a broker handshake. Broker downtime does not prevent API startup or baseline endpoint access: dispatch is `unconfirmed` until the connection is ready. The connection retries in the background and can recover without restarting the API. A synchronous broker-start failure is logged without private details, and transport cleanup still runs on shutdown or failed startup. Invalid configuration remains a startup error.
+
 ## API
 
 Send the `Authorization: Bearer <demo-credential>` header. A valid actor must also be allowlisted for the target group.

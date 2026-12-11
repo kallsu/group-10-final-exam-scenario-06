@@ -82,17 +82,22 @@ class Application:
                     time.sleep(0.25 * (attempt + 1))
         if self._upgrade_personal_schema:
             self.personal_service.repository.ensure_schema()
-        if self._start_mqtt:
-            self.actuator_service.start()
-        if self._start_s06_control:
-            self.s06_control_transport.start()
         try:
+            if self._start_mqtt:
+                self.actuator_service.start()
+            if self._start_s06_control:
+                try:
+                    self.s06_control_transport.start()
+                except (ConnectionError, OSError):
+                    logging.warning("S06 broker unavailable; command dispatch remains unconfirmed.")
             yield
         finally:
-            if self._start_s06_control:
-                self.s06_control_transport.stop()
-            if self._start_mqtt:
-                self.actuator_service.stop()
+            try:
+                if self._start_s06_control:
+                    self.s06_control_transport.stop()
+            finally:
+                if self._start_mqtt:
+                    self.actuator_service.stop()
 
     async def registration_error(self, request, exc):
         return JSONResponse(status_code=exc.status, content={"error": {"code": exc.code, "message": exc.message}})

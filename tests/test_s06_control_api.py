@@ -108,7 +108,7 @@ class S06ControlApiTests(unittest.TestCase):
         self.assertEqual([row["dispatch_status"] for row in result["devices"]], ["acknowledged", "acknowledged"])
         self.assertEqual([row["payload"]["event_id"] for row in self.repository.commands],
                          [str(COMMAND_ID), str(COMMAND_ID)])
-        self.assertEqual([row["payload"]["device_id"] for row in self.publisher.published],
+        self.assertEqual([row["device_id"] for row in self.publisher.published],
                          ["SITE-01", "SITE-02"])
         self.assertTrue(all(row["metadata"]["actor_id"] == str(AUTHORIZED)
                             for row in self.repository.commands))
@@ -187,6 +187,93 @@ class S06ControlApiTests(unittest.TestCase):
             f"/api/v1/s06/control/groups/GROUP-01/commands/{sent['command_event_id']}", headers=self.headers())
         self.assertEqual(response.status_code, 503)
         self.assertNotIn("SQL details", response.text)
+
+
+class S06ControlLifecycleTests(unittest.TestCase):
+    def application(self, transport):
+        from unittest.mock import Mock
+        from app.application import Application
+        identity = Identity()
+        identity.repository = Mock()
+        actuator = Mock()
+        app = Application(repository=Mock(), actuator_service=actuator,
+            personal_service=identity, s06_control_repository=Repository(),
+            s06_control_transport=transport, s06_run_id="run-control-09",
+            s06_control_group_actors={"GROUP-01": frozenset({AUTHORIZED})})
+        return app.app, actuator
+
+    def test_broker_failure_keeps_api_available_and_dispatch_unconfirmed(self):
+        from unittest.mock import Mock
+        transport = Mock()
+        transport.start.side_effect = ConnectionError("private broker details")
+        transport.publish.return_value = False
+        app, actuator = self.application(transport)
+        with TestClient(app) as client:
+            self.assertEqual(client.get("/api/v1/health").status_code, 200)
+            response = client.post("/api/v1/s06/control/devices/SITE-01/commands",
+                headers={"Authorization": "Bearer authorized"}, json={"command": "cool"})
+            self.assertEqual(response.status_code, 202)
+            self.assertEqual(response.json()["devices"][0]["dispatch_status"], "unconfirmed")
+            self.assertNotIn("private broker details", response.text)
+        transport.stop.assert_called_once()
+        actuator.stop.assert_called_once()
+
+    def test_other_services_are_stopped_when_s06_shutdown_raises(self):
+        from unittest.mock import Mock
+        transport = Mock()
+        transport.stop.side_effect = RuntimeError("stop failed")
+        app, actuator = self.application(transport)
+        with self.assertRaises(RuntimeError):
+            with TestClient(app) as client:
+                self.assertEqual(client.get("/api/v1/health").status_code, 200)
+        actuator.stop.assert_called_once()
+
+    def test_fatal_startup_failure_still_cleans_up_started_services(self):
+        from unittest.mock import Mock
+        transport = Mock()
+        transport.start.side_effect = ValueError("invalid configuration")
+        app, actuator = self.application(transport)
+        with self.assertRaises(ValueError):
+            with TestClient(app):
+                pass
+        actuator.stop.assert_called_once()
+        transport.stop.assert_called_once()
+
+    def test_connection_starts_without_waiting_and_recovers_on_connect(self):
+        from threading import Event
+        from unittest.mock import Mock, patch
+        from app.data.s06_control_mqtt import S06ControlMqtt
+        connection = Mock()
+        connection.connected = Event()
+        with patch("app.data.s06_control_mqtt.MqttConnection", return_value=connection) as factory, \
+                patch("app.data.s06_control_mqtt.transport.connect", side_effect=AssertionError("blocking connection")), \
+                patch("app.data.s06_control_mqtt.transport.publish") as publish:
+            mqtt = S06ControlMqtt("run-control-09")
+            mqtt.start()
+            mqtt.start()
+            connection.start.assert_called_once()
+            factory.assert_called_once()
+            payload = {"device_id": "SITE-01", "event_id": "cmd", "command": "cool"}
+            self.assertFalse(mqtt.publish(payload))
+            publish.assert_not_called()
+            connection.connected.set()
+            self.assertTrue(mqtt.publish(payload))
+            publish.assert_called_once_with(connection, "128-354/s06/run-control-09/command/SITE-01", payload)
+            mqtt.stop()
+            mqtt.stop()
+            connection.stop.assert_called_once()
+
+    def test_partial_connection_start_is_cleaned_up(self):
+        from unittest.mock import Mock, patch
+        from app.data.s06_control_mqtt import S06ControlMqtt
+        connection = Mock()
+        connection.start.side_effect = OSError("startup failed")
+        with patch("app.data.s06_control_mqtt.MqttConnection", return_value=connection):
+            mqtt = S06ControlMqtt("run-control-09")
+            with self.assertRaises(OSError):
+                mqtt.start()
+            self.assertIsNone(mqtt.connection)
+            connection.stop.assert_called_once()
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 """QoS 1 publisher for server-authorized S06 commands."""
 from s06_simulator import transport
+from mqtt_connection import MqttConnection
 
 
 class S06ControlMqtt:
@@ -8,9 +9,20 @@ class S06ControlMqtt:
         self.connection = None
 
     def start(self):
-        if self.run_id is None:
+        if self.run_id is None or self.connection is not None:
             return
-        self.connection = transport.connect(self.run_id, "controller")
+        # Use the existing async connection lifecycle. A broker outage must not
+        # hold API startup for the blocking transport.connect handshake timeout.
+        host, port = transport.broker()
+        self.connection = MqttConnection(transport.client_id(self.run_id, "controller"),
+                                         host=host, port=port)
+        self.connection.client.reconnect_delay_set(transport.RETRY_MIN_DELAY,
+                                                    transport.RETRY_MAX_DELAY)
+        try:
+            self.connection.start()
+        except Exception:
+            self.stop()
+            raise
 
     def stop(self):
         connection, self.connection = self.connection, None
