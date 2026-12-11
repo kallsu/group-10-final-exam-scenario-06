@@ -301,6 +301,25 @@ class SQLStateTests(_SQLStateCase):
         self.assertEqual(self.client.get('/api/v1/s06/reports', params={'run_id': RUN}).json()['reports'][0]['correlation_status'], 'matched')
 
 
+def stop_test_process(process):
+    """Stop the whole Windows launcher tree before deleting child log files."""
+    if process.poll() is None:
+        if sys.platform == 'win32':
+            # A Windows virtual-environment launcher may own a Python child.
+            # terminate() alone can return while that child still holds stdout.
+            result = subprocess.run(['taskkill', '/PID', str(process.pid), '/T', '/F'],
+                                    capture_output=True, timeout=10)
+            if result.returncode and process.poll() is None:
+                raise RuntimeError('Could not stop test subprocess tree')
+        else:
+            process.terminate()
+    try:
+        process.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait(timeout=5)
+
+
 @unittest.skipUnless(os.getenv('S06_STATE_TEST_DATABASE_URL') and os.getenv('S06_STATE_MQTT_TEST') == '1',
                      'requires isolated SQL and S06_STATE_MQTT_TEST=1')
 class MQTTStateTests(_SQLStateCase):
@@ -312,19 +331,12 @@ class MQTTStateTests(_SQLStateCase):
         processes = []
         for module in ('ingestion.s06_state_main', 's06_simulator.device'):
             log = Path(temp.name) / (module + '.log')
-            stream = log.open('w')
-            process = subprocess.Popen([sys.executable, '-m', module], cwd=ROOT, env=env,
-                                       stdout=stream, stderr=subprocess.STDOUT)
-            def stop(p=process, output=stream):
-                if p.poll() is None:
-                    p.terminate()
-                    try:
-                        p.wait(timeout=10)
-                    except subprocess.TimeoutExpired:
-                        p.kill()
-                        p.wait(timeout=5)
-                output.close()
-            self.addCleanup(stop)
+            # Popen duplicates the handle; close the parent's copy immediately,
+            # including when starting the child fails.
+            with log.open('w') as stream:
+                process = subprocess.Popen([sys.executable, '-m', module], cwd=ROOT, env=env,
+                                           stdout=stream, stderr=subprocess.STDOUT)
+            self.addCleanup(stop_test_process, process)
             deadline = time.monotonic() + 75
             while 'subscribed' not in log.read_text():
                 if process.poll() is not None or time.monotonic() >= deadline:
