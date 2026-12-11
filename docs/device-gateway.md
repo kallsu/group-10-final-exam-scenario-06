@@ -1,10 +1,9 @@
 # Device and gateway (W1)
 
-Planned PR 02. Owner: Ryuu (Thu Ya Aung). This document is the proposed contract between the device simulator (Ryuu), ingestion (James) and the controller (Ponha). Please review it, especially the points in the last section.
+Planned PR 02 and PR 07. Owner: Ryuu (Thu Ya Aung). This document is the contract between the device simulator (Ryuu), ingestion (James), the controller (Ponha) and the dashboards (Kai, Kass). Please review it, especially the points in the last section.
 
-PR 02 adds the fictional registry, the SUP-A and SUP-B adapters, the S06 MQTT transport, a fixture injection command and an independent observer. It does not change any Lesson 11 starter file, Compose, the Dockerfile or `group.yml`. Later W1 work:
+PR 02 added the fictional registry, the SUP-A and SUP-B adapters, the S06 MQTT transport, a fixture injection command and an independent observer. PR 07 adds the simulated devices: command subscription, the four device effects, separate state reports and duplicate command protection. Neither changes a Lesson 11 starter file, Compose, the Dockerfile or `group.yml`. Later W1 work:
 
-- PR 07: command subscription, the four device effects, separate state reports and duplicate command protection.
 - PR 12: repeatable fixture runner, scoped resets and observation tooling.
 - PR 14: F-01 duplicate investigation (S06-C23).
 
@@ -17,7 +16,9 @@ PR 02 adds the fictional registry, the SUP-A and SUP-B adapters, the S06 MQTT tr
 | `s06_simulator/transport.py` | Broker, run namespace, topics, client IDs, QoS 1 and UTF-8 JSON |
 | `s06_simulator/inject.py` | Command that injects a case or fixture as telemetry |
 | `s06_simulator/observe.py` | Independent subscriber that records what the broker delivers |
-| `tests/test_s06_simulator.py` | Unit tests and an opt-in live broker test |
+| `s06_simulator/device.py` | Simulated site devices: commands, effects and state reports (PR 07) |
+| `tests/test_s06_simulator.py` | PR 02 unit tests and an opt-in live broker test |
+| `tests/test_s06_device.py` | PR 07 unit tests and opt-in live broker tests |
 
 ## Sites, devices and GROUP-01
 
@@ -128,18 +129,92 @@ The injector prints one `published ... broker_ack=yes` line per event. The obser
 - Command fixtures (S06-X22) and stopwatch records (S06-X30, S06-X31) are refused. Commands must go through the authorised control path, so this tool cannot bypass authorisation.
 - Recovery fixtures are sent as written. S06-X24 still contains its nested `fresh_payload`; sending that second event is left to the PR 12 runner.
 
+## Commands, effects and state reports (PR 07)
+
+`python -m s06_simulator.device` runs the simulated devices for SITE-01 and SITE-02 in one process, as client `s06-{run_id}-device`. It subscribes with QoS 1 to `128-354/s06/{run_id}/command/+` and answers each command with a separate state report on `128-354/s06/{run_id}/state/{device_id}`. Run one device process per run ID, because the broker disconnects an older client that reuses a client ID.
+
+### Commands and effects
+
+| Command | Actuator | Reported state | Simulated effect | Cases |
+| --- | --- | --- | --- | --- |
+| `cool` | `air_conditioner` | `on` | `room_temperature` 29 deg C | S06-C01, S06-C22 |
+| `stop cooling` | `air_conditioner` | `off` | none | |
+| `ventilate` | `ventilation_fan` | `on` | `room_humidity` 70 %RH | S06-C02 |
+| `stop ventilation` | `ventilation_fan` | `off` | none | |
+| `turn lights on` | `lighting` | `on` | `light_state` on (enum) | S06-C03 |
+| `turn lights off` | `lighting` | `off` | `light_state` off (enum) | S06-C08 |
+| `switch non-essential load off` | `smart_power_switch` | `off` | `electricity_consumption` 900 W | S06-C04, S06-C07 |
+| `switch non-essential load on` | `smart_power_switch` | `on` | none | |
+
+The first command of each pair and its effect come from fixtures S06-X01 to S06-X04. The air conditioner, fan and lighting start off and the non-essential load starts on. An effect sets the fixture's target value and does not depend on the earlier reading. The device never publishes telemetry, so the original readings (31 deg C, 75 %RH, true, 1,200 W) in raw storage and SQL are never replaced by an effect.
+
+### Command message
+
+Topic `128-354/s06/{run_id}/command/{device_id}`, QoS 1, UTF-8 JSON:
+
+```json
+{"event_id": "s06-command-01", "run_id": "<run id>", "device_id": "SITE-01",
+ "command": "cool", "role": "operator"}
+```
+
+`event_id`, `run_id` (the active run), `device_id` (the same as the topic) and `command` (from the table) are required. Extra fields such as `role`, `source` or `group_id` are allowed and ignored by the device. The device does not authorise commands: the application server checks permissions before it publishes one (PR 09). For a group, publish one command per member device. The same `event_id` may be used for every member (S06-C06), because duplicates are tracked per device.
+
+### State report
+
+Topic `128-354/s06/{run_id}/state/{device_id}`, QoS 1, UTF-8 JSON:
+
+```json
+{"event_id": "s06-command-01-state-SITE-01", "run_id": "<run id>", "device_id": "SITE-01",
+ "command_event_id": "s06-command-01", "command": "cool", "status": "applied", "reason": null,
+ "actuator": "air_conditioner", "reported_state": "on",
+ "effect": {"field": "room_temperature", "value": 29, "unit": "deg C"},
+ "actuators": {"air_conditioner": "on", "ventilation_fan": "off", "lighting": "off",
+               "smart_power_switch": "on"},
+ "reported_at": "2026-12-11T02:30:00.123456Z"}
+```
+
+- `event_id` is the report's own ID, `<command event_id>-state-<device_id>`. `command_event_id` names the command it answers (S06-C22).
+- `status` is `applied` or `rejected`. A rejected command has a `reason` (`unknown_command`, `run_mismatch`, `device_mismatch` or `qos_1_required`), null `actuator`, `reported_state` and `effect`, and changes nothing.
+- `actuators` gives all four actuator states after the command.
+- `reported_at` is the device's UTC time, in the same format as telemetry timestamps.
+
+### Duplicates, unreadable messages and timeouts
+
+- A command `event_id` that the device has already handled is logged as `duplicate command ignored`. It gives no second effect and no second report.
+- A message that is not JSON, has no usable `event_id` or arrives on an unknown device topic is logged and gets no report, because it cannot be correlated.
+- The report is published straight after the command is applied. The device keeps a persistent MQTT session (`clean_session` false) and retries every 1 to 4 s, so QoS 1 commands sent while the public broker has dropped the connection are delivered when it reconnects. Proposal for the controller: treat a command with no report after 30 s as "no report".
+- State is kept in memory. Restarting the device process sets the actuators back to their starting states and forgets handled command IDs. Scoped reset hooks come in PR 12.
+- Logs give the run, device, IDs, command and reason, never whole payloads.
+
+### Run it
+
+Use the same `S06_RUN_ID` in every terminal:
+
+```sh
+python -m s06_simulator.device      # terminal 1: the devices
+python -m s06_simulator.observe     # terminal 2: commands and state reports as JSON lines
+```
+
+Commands come from the authorised control path (PR 09). Until then the live tests publish commands directly.
+
 ## Tests
 
 ```sh
-python -m unittest tests.test_s06_simulator -v
-S06_LIVE_MQTT=1 python -m unittest tests.test_s06_simulator.LiveBrokerTests -v
+python -m unittest tests.test_s06_simulator tests.test_s06_device -v
+S06_LIVE_MQTT=1 python -m unittest tests.test_s06_simulator.LiveBrokerTests tests.test_s06_device.LiveDeviceTests -v
 ```
 
-The live test is skipped unless `S06_LIVE_MQTT=1`. It starts the observer and injector as separate processes and checks that the observer was granted QoS 1 and captured `s06-trace-01`, `s06-rule-05-sup-a` and `s06-rule-05-sup-b` on the run's telemetry topic with QoS 1.
+The live tests are skipped unless `S06_LIVE_MQTT=1`.
 
-## For James and Ponha to confirm
+- The PR 02 live test starts the observer and injector as separate processes and checks that the observer was granted QoS 1 and captured `s06-trace-01`, `s06-rule-05-sup-a` and `s06-rule-05-sup-b` on the run's telemetry topic with QoS 1.
+- The PR 07 live tests start the device and observer processes, send the S06-X22 cooling command twice and one load-off command to both GROUP-01 devices, and check for exactly three state reports with the right correlation and effect, one `duplicate command ignored` log line and QoS 1 throughout. A second test stops the device, sends a command and checks that the restarted device still receives and applies it.
+
+## For James, Ponha, Kai and Kass to confirm
 
 1. Device IDs `SITE-01` and `SITE-02` as in the fixtures, with GROUP-01 holding both.
-2. The typed event fields above, with ISO 8601 UTC timestamps as in the fixtures. The Lesson 11 ingestion expects UUID event IDs and Unix timestamps, so S06 ingestion needs to accept the fixture IDs such as `s06-trace-01`.
+2. The typed event fields above, with ISO 8601 UTC timestamps as in the fixtures. PR 03 confirmed that S06 storage accepts the fixture IDs such as `s06-trace-01`.
 3. Run settings `S06_RUN_ID`, `S06_MQTT_HOST` and `S06_MQTT_PORT`.
-4. The tools run from the host with Python. Adding `s06_simulator` to `group.yml` sources, or to the simulator image, is Ponha's decision.
+4. The tools run from the host with Python. Adding `s06_simulator` to `group.yml` sources, to the simulator image or to Compose is Ponha's decision.
+5. The command names and effects in the PR 07 table (Ponha's rules and arbitration publish these names).
+6. The state report fields (James for state ingestion in PR 08; Kai and Kass for the views).
+7. The proposed 30 s report timeout (Ponha).
