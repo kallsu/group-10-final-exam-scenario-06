@@ -122,6 +122,51 @@ class StateReportTests(unittest.TestCase):
                 self.assertIsNone(report["effect"])
         self.assertEqual(self.simulator.states["SITE-01"], device.INITIAL_STATES)
 
+    def test_non_string_commands_are_rejected_without_consuming_the_id(self):
+        for name in ([], {}, None, True, 12):
+            with self.subTest(command=name):
+                simulator = device.DeviceSimulator(RUN)
+                _, report = simulator.handle(command_topic("SITE-01"), command("correctable", name))
+                self.assertEqual((report["status"], report["reason"]), ("rejected", "unknown_command"))
+                self.assertEqual(simulator.states["SITE-01"], device.INITIAL_STATES)
+                self.assertNotIn("correctable", simulator.handled["SITE-01"])
+                _, valid = simulator.handle(command_topic("SITE-01"), command("correctable", "cool"))
+                self.assertEqual(valid["status"], "applied")
+                self.assertIn("correctable", simulator.handled["SITE-01"])
+
+    def test_scope_and_qos_rejections_do_not_block_a_valid_command(self):
+        cases = (({"run_id": "other-run"}, 1, "run_mismatch"),
+                 ({"device_id": "SITE-02"}, 1, "device_mismatch"),
+                 ({}, 0, "qos_1_required"))
+        for changes, qos, reason in cases:
+            with self.subTest(reason=reason):
+                simulator = device.DeviceSimulator(RUN)
+                _, rejected = simulator.handle(command_topic("SITE-01"),
+                    command("same-id", "cool", **changes), qos)
+                self.assertEqual(rejected["reason"], reason)
+                self.assertNotIn("same-id", simulator.handled["SITE-01"])
+                _, valid = simulator.handle(command_topic("SITE-01"), command("same-id", "cool"))
+                self.assertEqual(valid["status"], "applied")
+                self.assertEqual(simulator.states["SITE-01"]["air_conditioner"], "on")
+                self.assertIsNone(simulator.handle(command_topic("SITE-01"), command("same-id", "cool")))
+
+    def test_mqtt_callback_continues_after_a_malformed_command(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+        client = Mock()
+        client.publish.return_value.rc = 0
+        def receive(**kwargs):
+            for payload in (command("same-id", []), command("same-id", "cool")):
+                message = SimpleNamespace(topic=command_topic("SITE-01"), payload=payload, qos=1)
+                client.on_message(client, None, message)
+        client.loop_forever.side_effect = receive
+        with patch.object(device.mqtt, "Client", return_value=client), \
+                patch.object(device.signal, "signal"), patch.object(device.logging, "basicConfig"):
+            self.assertEqual(device.main(["--run-id", RUN]), 0)
+        reports = [json.loads(call.args[1]) for call in client.publish.call_args_list]
+        self.assertEqual([report["status"] for report in reports], ["rejected", "applied"])
+        self.assertEqual(reports[-1]["reported_state"], "on")
+
     def test_unreadable_messages_and_foreign_topics_produce_no_report(self):
         cases = [
             (command_topic("SITE-01"), b"not json"),

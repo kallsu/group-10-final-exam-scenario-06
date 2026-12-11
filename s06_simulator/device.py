@@ -89,12 +89,6 @@ class DeviceSimulator:
             LOGGER.warning("rejected command run=%s device=%s reason=no_valid_event_id",
                            self.run_id, device_id)
             return None
-        if event_id in self.handled[device_id]:
-            LOGGER.info("duplicate command ignored run=%s device=%s command_event_id=%s",
-                        self.run_id, device_id, event_id)
-            return None
-        self.handled[device_id].add(event_id)
-
         name = command.get("command")
         reason = None
         if qos != transport.QOS:
@@ -103,10 +97,17 @@ class DeviceSimulator:
             reason = "run_mismatch"
         elif command.get("device_id") != device_id:
             reason = "device_mismatch"
-        elif name not in COMMANDS:
+        elif type(name) is not str or name not in COMMANDS:
             reason = "unknown_command"
 
         if reason is None:
+            # Only a validated command may reserve an ID for this run/device.
+            # Rejected messages must not suppress a later valid command.
+            if event_id in self.handled[device_id]:
+                LOGGER.info("duplicate command ignored run=%s device=%s command_event_id=%s",
+                            self.run_id, device_id, event_id)
+                return None
+            self.handled[device_id].add(event_id)
             actuator, state, effect = COMMANDS[name]
             self.states[device_id][actuator] = state
             LOGGER.info("applied run=%s device=%s command_event_id=%s command=%r actuator=%s "
