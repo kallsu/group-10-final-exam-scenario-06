@@ -1,4 +1,5 @@
 import logging
+import os
 import time
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
@@ -19,13 +20,19 @@ from app.routes.actuator_routes import ActuatorRoutes
 from app.data.personal_access_repository import PersonalAccessRepository
 from app.services.personal_access_service import PersonalAccessService
 from app.routes.personal_access_routes import PersonalAccessRoutes, ProtectedAccessBoundary, protected_path
+from app.data.s06_control_mqtt import S06ControlMqtt
+from app.data.s06_control_repository import S06ControlRepository
+from app.routes.s06_control_routes import S06ControlRoutes
+from app.services.s06_control_service import S06ControlService, parse_group_actor_allowlist
 
 
 class Application:
     """Compose the API and translate errors into safe HTTP responses."""
     def __init__(self, repository=None, registration_repository=None, registration_service=None,
                  actuator_transport=None, actuator_service=None,
-                 personal_repository=None, personal_service=None):
+                 personal_repository=None, personal_service=None,
+                 s06_control_repository=None, s06_control_transport=None, s06_control_service=None,
+                 s06_run_id=None, s06_control_group_actors=None):
         logging.basicConfig(level=logging.INFO)
         self.service = TelemetryService(repository if repository is not None else TelemetryRepository())
         self.routes = TelemetryRoutes(self.service)
@@ -39,11 +46,21 @@ class Application:
         self.personal_service = personal_service or PersonalAccessService(
             personal_repository if personal_repository is not None else PersonalAccessRepository())
         self._upgrade_personal_schema = repository is None or personal_repository is not None or personal_service is not None
+        run_id = s06_run_id if s06_run_id is not None else os.getenv("S06_RUN_ID")
+        self.s06_control_repository = s06_control_repository or S06ControlRepository()
+        self.s06_control_transport = s06_control_transport or S06ControlMqtt(run_id)
+        group_actors = (s06_control_group_actors if s06_control_group_actors is not None else
+                        parse_group_actor_allowlist(os.getenv("S06_CONTROL_GROUP_ACTORS", "")))
+        self.s06_control_service = s06_control_service or S06ControlService(
+            self.personal_service, self.s06_control_repository, self.s06_control_repository,
+            self.s06_control_transport, run_id=run_id, group_actor_allowlist=group_actors)
+        self._start_s06_control = bool(run_id)
         self.app = FastAPI(title="IoT Telemetry API", openapi_url="/api/openapi.json", docs_url="/api/doc", redoc_url=None, swagger_ui_oauth2_redirect_url=None, lifespan=self.lifespan)
         self.app.include_router(self.routes.router)
         self.app.include_router(RegistrationRoutes(self.registration_service).router)
         self.app.include_router(ActuatorRoutes(self.actuator_service).router)
         self.app.include_router(PersonalAccessRoutes(self.personal_service).router)
+        self.app.include_router(S06ControlRoutes(self.s06_control_service).router)
         self.app.add_middleware(ProtectedAccessBoundary, service=self.personal_service)
         self.app.openapi = self.openapi
         # Register instance methods as exception handlers at the composition root.
@@ -65,13 +82,22 @@ class Application:
                     time.sleep(0.25 * (attempt + 1))
         if self._upgrade_personal_schema:
             self.personal_service.repository.ensure_schema()
-        if self._start_mqtt:
-            self.actuator_service.start()
         try:
+            if self._start_mqtt:
+                self.actuator_service.start()
+            if self._start_s06_control:
+                try:
+                    self.s06_control_transport.start()
+                except (ConnectionError, OSError):
+                    logging.warning("S06 broker unavailable; command dispatch remains unconfirmed.")
             yield
         finally:
-            if self._start_mqtt:
-                self.actuator_service.stop()
+            try:
+                if self._start_s06_control:
+                    self.s06_control_transport.stop()
+            finally:
+                if self._start_mqtt:
+                    self.actuator_service.stop()
 
     async def registration_error(self, request, exc):
         return JSONResponse(status_code=exc.status, content={"error": {"code": exc.code, "message": exc.message}})
