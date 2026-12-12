@@ -17,7 +17,7 @@
     <nav aria-label="Main navigation">
       <p class="nav-label">Workspace</p>
       <a href="{{ url_for('monitoring') }}" {% if active_page == 'monitoring' %}aria-current="page"{% endif %}>Monitoring</a>
-      <span class="nav-future">Control <small>Planned</small></span>
+      <a href="{{ url_for('control') }}" {% if active_page == 'control' %}aria-current="page"{% endif %}>Control</a>
     </nav>
     <main id="main" tabindex="-1">
       {% block content %}{% endblock %}
