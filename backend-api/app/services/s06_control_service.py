@@ -5,6 +5,7 @@ from uuid import UUID, uuid4
 from s06_simulator.device import COMMANDS
 from s06_simulator.registry import DEVICES, GROUPS, group_members
 from s06_simulator.transport import check_run_id
+from app.services.s06_automation import S06RuleEngine, arbitrate
 
 
 class S06ControlError(Exception):
@@ -124,6 +125,84 @@ class S06ControlService:
         return {"run_id": run_id, "target": {"type": target_type, "id": target_id},
                 "command_event_id": command_event_id, "command": command, "devices": devices}
 
+    def run_automation_tick(self, authorization_headers, group_id, request):
+        try:
+            device_ids = group_members(group_id)
+        except ValueError:
+            raise S06ControlError(400, "invalid_request", "Unknown device group.") from None
+        actor = self._actor_for_group(authorization_headers, group_id)
+        required, optional = {"tick_id", "utc_time", "readings"}, {"vacancy_seconds", "manual_command"}
+        if type(request) is not dict or not required <= set(request) or set(request) - required - optional:
+            raise S06ControlError(400, "invalid_request", "Invalid automation tick request.")
+        tick_id = request["tick_id"]
+        if type(tick_id) is not str or not tick_id.strip() or not tick_id.isprintable() or len(tick_id) > 120:
+            raise S06ControlError(400, "invalid_request", "Invalid tick ID.")
+        try:
+            timestamp = request["utc_time"]
+            if type(timestamp) is str:
+                timestamp = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+            readings = request["readings"]
+            if type(readings) is not dict or not readings or set(readings) - set(device_ids):
+                raise ValueError("Invalid device readings")
+            evaluations = S06RuleEngine.evaluate(
+                readings, utc_time=timestamp, vacancy_seconds=request.get("vacancy_seconds"),
+                manual_command=request.get("manual_command"))
+        except (TypeError, ValueError):
+            raise S06ControlError(400, "invalid_request", "Invalid automation tick inputs.") from None
+
+        run_id = self._configured_run()
+        pending, public_devices = [], []
+        for device_id in device_ids:
+            if device_id not in evaluations:
+                continue
+            candidates = evaluations[device_id]
+            winners = arbitrate(candidates)
+            winner_by_actuator = {COMMANDS[command][0]: (command, source, reason)
+                                  for command, source, reason in winners}
+            candidate_rows = []
+            for command, source, reason in candidates:
+                event_id = str(self.command_id_factory())
+                winning_candidate = winner_by_actuator[COMMANDS[command][0]]
+                is_selected = (command, source, reason) == winning_candidate
+                decision = {"tick_id": tick_id, "candidate_commands": [row[0] for row in candidates],
+                            "selected_command": winning_candidate[0],
+                            "selection_reason": winning_candidate[2]}
+                metadata = {"source": source, "target_type": "group", "target_id": group_id,
+                            "group_id": group_id, "actor_id": str(actor.actor_id),
+                            "automation": decision, "candidate_reason": reason,
+                            "selected": is_selected}
+                payload = {"event_id": event_id, "run_id": run_id,
+                           "device_id": device_id, "command": command}
+                pending.append((payload, metadata, is_selected, reason))
+                candidate_rows.append({"command_event_id": event_id, "command": command,
+                                       "source": source, "reason": reason, "selected": is_selected})
+            public_devices.append({"device_id": device_id, "candidates": candidate_rows,
+                                   "selected_commands": [{"command": command, "reason": reason}
+                                                         for command, _source, reason in winners]})
+
+        # Persist every candidate, including losers, before publishing any winner.
+        now = self.utcnow()
+        for payload, metadata, _selected, _reason in pending:
+            try:
+                inserted = self.writer.record_command(payload, metadata=metadata, recorded_at=now)
+            except Exception:
+                raise S06ControlError(503, "service_unavailable", "Command history is unavailable.") from None
+            if not inserted:
+                raise S06ControlError(409, "command_id_conflict", "The command could not be recorded safely.")
+
+        for device in public_devices:
+            for candidate in device["candidates"]:
+                match = next(row for row in pending
+                             if row[0]["event_id"] == candidate["command_event_id"])
+                if not match[2]:
+                    continue
+                try:
+                    acknowledged = self.publisher.publish(match[0]) is not False
+                except Exception:
+                    acknowledged = False
+                candidate["dispatch_status"] = "acknowledged" if acknowledged else "unconfirmed"
+        return {"run_id": run_id, "group_id": group_id, "tick_id": tick_id, "devices": public_devices}
+
     def command_group(self, authorization_headers, group_id, payload):
         try:
             device_ids = group_members(group_id)
@@ -157,6 +236,8 @@ class S06ControlService:
                     "report_count": 0, "report_status": "not_recorded", "report": None}
         row = rows[0]
         report = row.get("latest_report")
+        metadata = row.get("metadata") if type(row.get("metadata")) is dict else {}
+        automation = metadata.get("automation") if type(metadata.get("automation")) is dict else None
         if type(report) is not dict:
             report = None
         public_report = None
@@ -167,6 +248,7 @@ class S06ControlService:
         return {"device_id": device_id, "command_recorded": True,
                 "command": row.get("command"), "report_count": row.get("report_count", 0),
                 "report_status": row.get("report_status", "awaiting_report"),
+                "automation": automation, "selected": metadata.get("selected"),
                 "report": public_report}
 
     def group_result(self, authorization_headers, group_id, command_event_id):
