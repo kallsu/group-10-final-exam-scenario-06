@@ -1,5 +1,7 @@
 """Authorize S06 commands, persist intent, dispatch and aggregate actual reports."""
 from datetime import datetime, timezone
+from copy import deepcopy
+from threading import RLock
 from uuid import UUID, uuid4
 
 from s06_simulator.device import COMMANDS
@@ -50,6 +52,8 @@ class S06ControlService:
         self.run_id = check_run_id(run_id) if run_id else None
         self.group_actor_allowlist = group_actor_allowlist or {}
         self.command_id_factory, self.utcnow = command_id_factory, utcnow
+        self._ticks = {}
+        self._tick_lock = RLock()
 
     def _actor_for_group(self, authorization_headers, group_id):
         try:
@@ -90,40 +94,28 @@ class S06ControlService:
             raise S06ControlError(503, "controller_unavailable", "S06 control is not configured for a run.")
         return self.run_id
 
-    def _dispatch(self, actor, target_type, target_id, group_id, device_ids, command):
-        run_id = self._configured_run()
-        command_event_id = str(self.command_id_factory())
-        now = self.utcnow()
-        metadata = {
-            "source": "manual",
-            "target_type": target_type,
-            "target_id": target_id,
-            "group_id": group_id,
-            "actor_id": str(actor.actor_id),
-        }
-        payloads = [dict(event_id=command_event_id, run_id=run_id,
-                         device_id=device_id, command=command) for device_id in device_ids]
-
-        # Persist the full target set before the first network side effect. A write
-        # failure therefore cannot leave a partially published group command.
-        for payload in payloads:
-            try:
-                inserted = self.writer.record_command(payload, metadata=metadata, recorded_at=now)
-            except Exception:
-                raise S06ControlError(503, "service_unavailable", "Command history is unavailable.") from None
-            if not inserted:
-                raise S06ControlError(409, "command_id_conflict", "The command could not be recorded safely.")
-
-        devices = []
-        for payload in payloads:
-            try:
-                acknowledged = self.publisher.publish(payload) is not False
-            except Exception:
-                acknowledged = False
-            devices.append({"device_id": payload["device_id"],
-                            "dispatch_status": "acknowledged" if acknowledged else "unconfirmed"})
-        return {"run_id": run_id, "target": {"type": target_type, "id": target_id},
-                "command_event_id": command_event_id, "command": command, "devices": devices}
+    def _queue_manual(self, actor, group_id, device_ids, payload):
+        if type(payload) is not dict or set(payload) != {"command", "tick_id"}:
+            raise S06ControlError(409, "tick_required", "Submit manual commands to an open tick using command and tick_id.")
+        if (type(payload["tick_id"]) is not str or not payload["tick_id"].strip()
+                or not payload["tick_id"].isprintable() or len(payload["tick_id"]) > 120):
+            raise S06ControlError(400, "invalid_request", "Invalid tick ID.")
+        command = self._command_name({"command": payload["command"]})
+        with self._tick_lock:
+            tick = self._ticks.get((group_id, payload["tick_id"]))
+            if tick is not None and tick["actor_id"] != actor.actor_id:
+                raise S06ControlError(403, "not_authorized", "Only the tick owner may add candidates.")
+            if tick is None or tick["closed"]:
+                raise S06ControlError(409, "tick_closed", "The tick is not open.")
+            schedule = S06RuleEngine.evaluate(
+                {device_id: {} for device_id in device_ids}, utc_time=tick["timestamp"])
+            for device_id in device_ids:
+                candidates = tick["evaluations"].setdefault(device_id, [])
+                candidates.extend(schedule[device_id])
+                candidates.append(
+                    (command, "manual", "manual_request"))
+            return {"run_id": self._configured_run(), "tick_id": payload["tick_id"],
+                    "status": "collecting", "devices": list(device_ids)}
 
     def run_automation_tick(self, authorization_headers, group_id, request):
         try:
@@ -150,18 +142,59 @@ class S06ControlService:
         except (TypeError, ValueError):
             raise S06ControlError(400, "invalid_request", "Invalid automation tick inputs.") from None
 
+        with self._tick_lock:
+            self._configured_run()
+            key = (group_id, tick_id)
+            tick = self._ticks.get(key)
+            if tick is None:
+                tick = {"timestamp": timestamp, "evaluations": {}, "closed": False, "actor_id": actor.actor_id}
+                self._ticks[key] = tick
+            if tick["actor_id"] != actor.actor_id:
+                raise S06ControlError(403, "not_authorized", "Only the tick owner may add candidates.")
+            if tick["closed"] or tick["timestamp"] != timestamp:
+                raise S06ControlError(409, "tick_closed", "Tick is closed or its timestamp differs.")
+            for device_id, candidates in evaluations.items():
+                tick["evaluations"].setdefault(device_id, []).extend(candidates)
+            return {"run_id": self._configured_run(), "group_id": group_id,
+                    "tick_id": tick_id, "status": "collecting"}
+
+    def finalize_tick(self, authorization_headers, group_id, tick_id):
+        actor = self._actor_for_group(authorization_headers, group_id)
+        with self._tick_lock:
+            tick = self._ticks.get((group_id, tick_id))
+            if tick is None:
+                raise S06ControlError(404, "not_found", "Tick not found.")
+            if tick["actor_id"] != actor.actor_id:
+                raise S06ControlError(403, "not_authorized", "Only the tick owner may finalize it.")
+            if tick["closed"]:
+                if "result" in tick:
+                    return deepcopy(tick["result"])
+                raise S06ControlError(409, "tick_closed", "Tick was closed; inspect history before starting a new tick.")
+            # Close before storage/network calls. Retries must never dispatch twice,
+            # including when a write or publish fails part way through.
+            tick["closed"] = True
+            result = self._resolve_tick(actor, group_id, tick_id, tick["evaluations"])
+            tick["result"] = deepcopy(result)
+            return result
+
+    def _resolve_tick(self, actor, group_id, tick_id, evaluations):
         run_id = self._configured_run()
+        device_ids = group_members(group_id)
         pending, public_devices = [], []
+        candidate_event_ids = {}
         for device_id in device_ids:
             if device_id not in evaluations:
                 continue
-            candidates = evaluations[device_id]
+            candidates = sorted(set(evaluations[device_id]))
             winners = arbitrate(candidates)
             winner_by_actuator = {COMMANDS[command][0]: (command, source, reason)
                                   for command, source, reason in winners}
             candidate_rows = []
             for command, source, reason in candidates:
-                event_id = str(self.command_id_factory())
+                candidate_key = (command, source, reason)
+                if candidate_key not in candidate_event_ids:
+                    candidate_event_ids[candidate_key] = str(self.command_id_factory())
+                event_id = candidate_event_ids[candidate_key]
                 winning_candidate = winner_by_actuator[COMMANDS[command][0]]
                 is_selected = (command, source, reason) == winning_candidate
                 decision = {"tick_id": tick_id, "candidate_commands": [row[0] for row in candidates],
@@ -193,7 +226,8 @@ class S06ControlService:
         for device in public_devices:
             for candidate in device["candidates"]:
                 match = next(row for row in pending
-                             if row[0]["event_id"] == candidate["command_event_id"])
+                             if row[0]["event_id"] == candidate["command_event_id"]
+                             and row[0]["device_id"] == device["device_id"])
                 if not match[2]:
                     continue
                 try:
@@ -209,8 +243,7 @@ class S06ControlService:
         except ValueError:
             raise S06ControlError(400, "invalid_request", "Unknown device group.") from None
         actor = self._actor_for_group(authorization_headers, group_id)
-        command = self._command_name(payload)
-        return self._dispatch(actor, "group", group_id, group_id, device_ids, command)
+        return self._queue_manual(actor, group_id, device_ids, payload)
 
     def command_device(self, authorization_headers, device_id, payload):
         if type(device_id) is not str or device_id not in DEVICES:
@@ -219,8 +252,7 @@ class S06ControlService:
         if not groups:
             raise S06ControlError(400, "invalid_request", "Device is not assigned to a controllable group.")
         actor, group_id = self._actor_for_device(authorization_headers, groups)
-        command = self._command_name(payload)
-        return self._dispatch(actor, "device", device_id, group_id, (device_id,), command)
+        return self._queue_manual(actor, group_id, (device_id,), payload)
 
     @staticmethod
     def _command_id(value):

@@ -98,40 +98,68 @@ class S06ControlApiTests(unittest.TestCase):
         self.assertEqual(self.repository.commands, [])
         self.assertEqual(self.publisher.published, [])
 
-    def test_group_command_records_and_publishes_each_registered_member_with_one_id(self):
-        response = self.client.post("/api/v1/s06/control/groups/GROUP-01/commands",
-                                    headers=self.headers(), json={"command": "switch non-essential load off"})
+    def open_tick(self):
+        response = self.client.post("/api/v1/s06/control/groups/GROUP-01/ticks",
+            headers=self.headers(), json={"tick_id": "tick", "utc_time": "2026-12-12T12:00:00Z",
+                                         "readings": {"SITE-01": {}, "SITE-02": {}}})
         self.assertEqual(response.status_code, 202)
-        result = response.json()
-        self.assertEqual(result["command_event_id"], str(COMMAND_ID))
-        self.assertEqual([row["device_id"] for row in result["devices"]], ["SITE-01", "SITE-02"])
-        self.assertEqual([row["dispatch_status"] for row in result["devices"]], ["acknowledged", "acknowledged"])
-        self.assertEqual([row["payload"]["event_id"] for row in self.repository.commands],
-                         [str(COMMAND_ID), str(COMMAND_ID)])
-        self.assertEqual([row["device_id"] for row in self.publisher.published],
-                         ["SITE-01", "SITE-02"])
-        self.assertTrue(all(row["metadata"]["actor_id"] == str(AUTHORIZED)
-                            for row in self.repository.commands))
 
-    def test_single_device_route_supports_c22_and_persists_before_publish(self):
+    def test_manual_routes_cannot_dispatch_without_open_tick(self):
+        for target in ("groups/GROUP-01", "devices/SITE-01"):
+            path = "/api/v1/s06/control/" + target + "/commands"
+            self.assertEqual(self.client.post(path, headers=self.headers(), json={"command": "cool"}).status_code, 409)
+            self.assertEqual(self.client.post(path, headers=self.headers(), json={"command": "cool", "tick_id": "absent"}).status_code, 409)
+        self.assertEqual(self.publisher.published, [])
+        self.assertEqual(self.repository.commands, [])
+
+    def test_group_manual_is_buffered_until_finalization(self):
+        self.open_tick()
+        response = self.client.post("/api/v1/s06/control/groups/GROUP-01/commands",
+            headers=self.headers(), json={"command": "cool", "tick_id": "tick"})
+        self.assertEqual(response.status_code, 202)
+        self.assertEqual(self.publisher.published, [])
+        response = self.client.post("/api/v1/s06/control/groups/GROUP-01/ticks/tick/finalize", headers=self.headers())
+        self.assertEqual(response.status_code, 202)
+        self.assertEqual([r["device_id"] for r in self.publisher.published], ["SITE-01", "SITE-02"])
+        self.assertEqual(len(self.repository.commands), 2)
+        self.assertTrue(all(r["metadata"]["selected"] for r in self.repository.commands))
+
+    def test_single_device_targets_only_that_device(self):
+        self.open_tick()
         response = self.client.post("/api/v1/s06/control/devices/SITE-01/commands",
-                                    headers=self.headers(), json={"command": "cool"})
+            headers=self.headers(), json={"command": "cool", "tick_id": "tick"})
         self.assertEqual(response.status_code, 202)
-        self.assertEqual([row["device_id"] for row in self.publisher.published], ["SITE-01"])
-        self.assertEqual(len(self.repository.commands), 1)
-        self.assertEqual(self.repository.commands[0]["payload"]["command"], "cool")
+        self.client.post("/api/v1/s06/control/groups/GROUP-01/ticks/tick/finalize", headers=self.headers())
+        self.assertEqual([r["device_id"] for r in self.publisher.published], ["SITE-01"])
 
-    def test_extra_permission_fields_are_rejected_before_side_effects(self):
+    def test_record_failure_prevents_every_publication(self):
+        self.open_tick()
+        self.repository.fail_device = "SITE-02"
+        self.client.post("/api/v1/s06/control/groups/GROUP-01/commands",
+            headers=self.headers(), json={"command": "cool", "tick_id": "tick"})
+        response = self.client.post("/api/v1/s06/control/groups/GROUP-01/ticks/tick/finalize", headers=self.headers())
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(self.publisher.published, [])
+
+    def test_extra_permission_fields_are_rejected(self):
+        self.open_tick()
         response = self.client.post("/api/v1/s06/control/groups/GROUP-01/commands",
-                                    headers=self.headers(), json={"command": "cool", "actor_id": str(AUTHORIZED)})
-        self.assertEqual(response.status_code, 400)
+            headers=self.headers(), json={"command": "cool", "tick_id": "tick", "role": "admin"})
+        self.assertEqual(response.status_code, 409)
         self.assertEqual(self.repository.commands, [])
         self.assertEqual(self.publisher.published, [])
 
+    def finalize_manual_group(self):
+        self.open_tick()
+        response = self.client.post("/api/v1/s06/control/groups/GROUP-01/commands",
+            headers=self.headers(), json={"command": "cool", "tick_id": "tick"})
+        self.assertEqual(response.status_code, 202)
+        return self.client.post("/api/v1/s06/control/groups/GROUP-01/ticks/tick/finalize",
+                                headers=self.headers())
+
     def test_group_read_aggregates_real_per_device_reports(self):
-        sent = self.client.post("/api/v1/s06/control/groups/GROUP-01/commands",
-                                headers=self.headers(), json={"command": "cool"}).json()
-        command_id = sent["command_event_id"]
+        self.finalize_manual_group()
+        command_id = str(COMMAND_ID)
         for device_id in ("SITE-01", "SITE-02"):
             self.repository.reports[(device_id, command_id)] = {
                 "event_id": f"{command_id}-state-{device_id}",
@@ -154,10 +182,9 @@ class S06ControlApiTests(unittest.TestCase):
         self.assertTrue(all(device["report"]["actuators"] == ACTUATORS for device in result["devices"]))
 
     def test_missing_report_stays_awaiting_and_does_not_fabricate_state(self):
-        sent = self.client.post("/api/v1/s06/control/groups/GROUP-01/commands",
-                                headers=self.headers(), json={"command": "cool"}).json()
+        self.finalize_manual_group()
         response = self.client.get(
-            f"/api/v1/s06/control/groups/GROUP-01/commands/{sent['command_event_id']}", headers=self.headers())
+            f"/api/v1/s06/control/groups/GROUP-01/commands/{str(COMMAND_ID)}", headers=self.headers())
         result = response.json()
         self.assertFalse(result["complete"])
         self.assertEqual([device["report_status"] for device in result["devices"]],
@@ -166,25 +193,16 @@ class S06ControlApiTests(unittest.TestCase):
 
     def test_partial_mqtt_ack_is_explicitly_unconfirmed(self):
         self.publisher.unconfirmed_device = "SITE-02"
-        response = self.client.post("/api/v1/s06/control/groups/GROUP-01/commands",
-                                    headers=self.headers(), json={"command": "cool"})
+        response = self.finalize_manual_group()
         self.assertEqual(response.status_code, 202)
-        self.assertEqual([row["dispatch_status"] for row in response.json()["devices"]],
+        self.assertEqual([row["candidates"][0]["dispatch_status"] for row in response.json()["devices"]],
                          ["acknowledged", "unconfirmed"])
 
-    def test_record_failure_prevents_every_publication(self):
-        self.repository.fail_device = "SITE-02"
-        response = self.client.post("/api/v1/s06/control/groups/GROUP-01/commands",
-                                    headers=self.headers(), json={"command": "cool"})
-        self.assertEqual(response.status_code, 503)
-        self.assertEqual(self.publisher.published, [])
-
     def test_report_read_failure_returns_safe_service_unavailable(self):
-        sent = self.client.post("/api/v1/s06/control/groups/GROUP-01/commands",
-                                headers=self.headers(), json={"command": "cool"}).json()
+        self.finalize_manual_group()
         self.repository.read_fails = True
         response = self.client.get(
-            f"/api/v1/s06/control/groups/GROUP-01/commands/{sent['command_event_id']}", headers=self.headers())
+            f"/api/v1/s06/control/groups/GROUP-01/commands/{str(COMMAND_ID)}", headers=self.headers())
         self.assertEqual(response.status_code, 503)
         self.assertNotIn("SQL details", response.text)
 
@@ -210,10 +228,13 @@ class S06ControlLifecycleTests(unittest.TestCase):
         app, actuator = self.application(transport)
         with TestClient(app) as client:
             self.assertEqual(client.get("/api/v1/health").status_code, 200)
-            response = client.post("/api/v1/s06/control/devices/SITE-01/commands",
-                headers={"Authorization": "Bearer authorized"}, json={"command": "cool"})
+            headers = {"Authorization": "Bearer authorized"}
+            client.post("/api/v1/s06/control/groups/GROUP-01/ticks", headers=headers,
+                json={"tick_id": "offline", "utc_time": "2026-12-12T12:00:00Z",
+                      "readings": {"SITE-01": {}}, "manual_command": "cool"})
+            response = client.post("/api/v1/s06/control/groups/GROUP-01/ticks/offline/finalize", headers=headers)
             self.assertEqual(response.status_code, 202)
-            self.assertEqual(response.json()["devices"][0]["dispatch_status"], "unconfirmed")
+            self.assertEqual(response.json()["devices"][0]["candidates"][0]["dispatch_status"], "unconfirmed")
             self.assertNotIn("private broker details", response.text)
         transport.stop.assert_called_once()
         actuator.stop.assert_called_once()

@@ -75,12 +75,12 @@ class S06RuleTests(unittest.TestCase):
                 result = S06RuleEngine.evaluate({"SITE-01": reading}, utc_time=now)
                 self.assertEqual(any(row[0] == command for row in result["SITE-01"]), expected)
 
-    def test_utc_schedule_runs_from_nine_until_before_eighteen(self):
-        for hour, minute, expected in ((8, 59, True), (9, 0, False), (17, 59, False), (18, 0, True)):
+    def test_utc_schedule_runs_from_nine_until_before_seventeen(self):
+        for hour, minute, expected in ((8, 59, True), (9, 0, False), (16, 59, False), (17, 0, True), (17, 30, True), (18, 0, True)):
             with self.subTest(hour=hour, minute=minute):
                 now = datetime(2026, 12, 12, hour, minute, tzinfo=timezone.utc)
                 rows = S06RuleEngine.evaluate({"SITE-01": {}}, utc_time=now)["SITE-01"]
-                self.assertEqual(any(row[2] == "outside_09_00_to_18_00_utc" for row in rows), expected)
+                self.assertEqual(any(row[2] == "outside_09_00_to_17_00_utc" for row in rows), expected)
 
     def test_vacancy_off_occurs_at_sixty_seconds_not_fifty_nine(self):
         now = datetime(2026, 12, 12, 12, tzinfo=timezone.utc)
@@ -97,7 +97,7 @@ class S06RuleTests(unittest.TestCase):
 
     def test_equal_priority_candidates_have_deterministic_reason(self):
         power = ("switch non-essential load off", "automatic", "power_above_1000")
-        schedule = ("switch non-essential load off", "automatic", "outside_09_00_to_18_00_utc")
+        schedule = ("switch non-essential load off", "automatic", "outside_09_00_to_17_00_utc")
         self.assertEqual(arbitrate([power, schedule]), arbitrate([schedule, power]))
 
     def test_tick_publishes_only_one_when_two_safety_rules_match(self):
@@ -109,6 +109,7 @@ class S06RuleTests(unittest.TestCase):
             "tick_id": "tick-both", "utc_time": "2026-12-12T18:00:00Z",
             "readings": {"SITE-01": {"electricity_consumption": 1200}},
         })
+        result = service.finalize_tick(["Bearer authorized"], "GROUP-01", result["tick_id"])
         self.assertEqual(len(repository.commands), 2)
         self.assertEqual(len(publisher.published), 1)
         self.assertEqual(sum(c["selected"] for c in result["devices"][0]["candidates"]), 1)
@@ -123,6 +124,7 @@ class S06RuleTests(unittest.TestCase):
             "readings": {"SITE-01": {"electricity_consumption": 1200}},
             "manual_command": "switch non-essential load on",
         })
+        result = service.finalize_tick(["Bearer authorized"], "GROUP-01", result["tick_id"])
         device = result["devices"][0]
         self.assertEqual(len(repository.commands), 2)
         self.assertEqual(len(publisher.published), 1)
@@ -148,6 +150,8 @@ class S06RuleTests(unittest.TestCase):
         headers = {"Authorization": "Bearer authorized"}
         response = client.post(path, headers=headers, json=request)
         self.assertEqual(response.status_code, 202)
+        self.assertEqual(publisher.published, [])
+        response = client.post(path + "/tick-api/finalize", headers=headers)
         candidates = response.json()["devices"][0]["candidates"]
         winner = next(c for c in candidates if c["selected"])
         loser = next(c for c in candidates if not c["selected"])

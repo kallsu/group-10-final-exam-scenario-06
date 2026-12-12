@@ -68,9 +68,9 @@ class S06RuleEngine:
                     values["electricity_consumption"], "electricity_consumption") > 1000:
                 per_device[device_id].append(("switch non-essential load off", "automatic",
                                               "power_above_1000"))
-            if not time(9, 0) <= utc_time.timetz().replace(tzinfo=None) < time(18, 0):
+            if not time(9, 0) <= utc_time.timetz().replace(tzinfo=None) < time(17, 0):
                 per_device[device_id].append(("switch non-essential load off", "automatic",
-                                              "outside_09_00_to_18_00_utc"))
+                                              "outside_09_00_to_17_00_utc"))
             if seconds is not None and seconds >= 60:
                 per_device[device_id].append(("turn lights off", "automatic", "vacant_at_least_60_seconds"))
             if manual_command is not None:

@@ -13,6 +13,8 @@ class S06ControlRoutes:
                                   methods=["POST"], status_code=202)
         self.router.add_api_route("/devices/{device_id}/commands", self.command_device,
                                   methods=["POST"], status_code=202)
+        self.router.add_api_route("/groups/{group_id}/ticks/{tick_id}/finalize", self.finalize_tick,
+                                  methods=["POST"], status_code=202)
         self.router.add_api_route("/groups/{group_id}/ticks", self.automation_tick,
                                   methods=["POST"], status_code=202)
         self.router.add_api_route("/groups/{group_id}/commands/{command_event_id}", self.group_result,
@@ -52,6 +54,10 @@ class S06ControlRoutes:
     def command_device(self, device_id: str, request: Request, payload: object = Body(...)):
         return self._call(lambda: self.service.command_device(
             request.headers.getlist("authorization"), device_id, payload), success_status=202)
+
+    def finalize_tick(self, group_id: str, tick_id: str, request: Request):
+        return self._call(lambda: self.service.finalize_tick(
+            request.headers.getlist("authorization"), group_id, tick_id), success_status=202)
 
     def automation_tick(self, group_id: str, request: Request, payload: object = Body(...)):
         return self._call(lambda: self.service.run_automation_tick(
