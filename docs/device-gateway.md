@@ -1,10 +1,9 @@
 # Device and gateway (W1)
 
-Planned PR 02 and PR 07. Owner: Ryuu (Thu Ya Aung). This document is the contract between the device simulator (Ryuu), ingestion (James), the controller (Ponha) and the dashboards (Kai, Kass). Please review it, especially the points in the last section.
+Planned PR 02, PR 07 and PR 12. Owner: Ryuu (Thu Ya Aung). This document is the contract between the device simulator (Ryuu), ingestion (James), the controller (Ponha) and the dashboards (Kai, Kass). Please review it, especially the points in the last section.
 
-PR 02 added the fictional registry, the SUP-A and SUP-B adapters, the S06 MQTT transport, a fixture injection command and an independent observer. PR 07 adds the simulated devices: command subscription, the four device effects, separate state reports and duplicate command protection. Neither changes a Lesson 11 starter file, Compose, the Dockerfile or `group.yml`. Later W1 work:
+PR 02 added the fictional registry, the SUP-A and SUP-B adapters, the S06 MQTT transport, a fixture injection command and an independent observer. PR 07 added the simulated devices: command subscription, the four device effects, separate state reports and duplicate command protection. PR 12 adds a repeatable fixture runner with its own independent capture, and a scoped reset that deletes one run's stored data. None of them changes a Lesson 11 starter file, Compose, a Dockerfile or `group.yml`. Later W1 work:
 
-- PR 12: repeatable fixture runner, scoped resets and observation tooling.
 - PR 14: F-01 duplicate investigation (S06-C23).
 
 ## Files
@@ -17,8 +16,11 @@ PR 02 added the fictional registry, the SUP-A and SUP-B adapters, the S06 MQTT t
 | `s06_simulator/inject.py` | Command that injects a case or fixture as telemetry |
 | `s06_simulator/observe.py` | Independent subscriber that records what the broker delivers |
 | `s06_simulator/device.py` | Simulated site devices: commands, effects and state reports (PR 07) |
+| `s06_simulator/runner.py` | Fixture runner: known-state check, injection and independent capture (PR 12) |
+| `s06_simulator/reset.py` | Scoped reset of one run's stored data (PR 12) |
 | `tests/test_s06_simulator.py` | PR 02 unit tests and an opt-in live broker test |
 | `tests/test_s06_device.py` | PR 07 unit tests and opt-in live broker tests |
+| `tests/test_s06_runner.py` | PR 12 unit tests and opt-in SQL and live broker tests |
 
 ## Sites, devices and GROUP-01
 
@@ -195,19 +197,78 @@ python -m s06_simulator.device      # terminal 1: the devices
 python -m s06_simulator.observe     # terminal 2: commands and state reports as JSON lines
 ```
 
-Commands come from the authorised control path (PR 09). Until then the live tests publish commands directly.
+Commands come from the authorised control path (`docs/controller-09.md`). The live tests publish commands directly.
+
+## Fixture runner and scoped reset (PR 12)
+
+### Run a case from a known state
+
+```sh
+python -m s06_simulator.runner --case S06-C20
+python -m s06_simulator.runner --case S06-C23 --deliveries 2 --linger 10
+python -m s06_simulator.runner --case S06-C24 --follow-up
+python -m s06_simulator.runner --case S06-C20 --fresh --output capture.jsonl
+```
+
+The runner does four things in order:
+
+1. **Known state.** If `S06_RAW_DB` and/or `DATABASE_URL` are set (the same settings as PR 05), it checks that the event IDs it is about to publish are absent for this run in the raw journal and in `s06_raw_events` and `s06_processed_readings`. If any is already stored, it publishes nothing and exits with status 2. If neither setting is present, it says the storage check was skipped and never claims a known state.
+2. **Independent capture.** Its own subscriber, `s06-{run_id}-runner`, listens with QoS 1 to the run's telemetry, command and state topics. This role differs from `observer`, so a separate observer can run at the same time.
+3. **Injection.** It publishes the fixtures with the PR 02 injection rules as `s06-{run_id}-injector`, each message `--deliveries` times (1 to 5). Command fixtures are still refused.
+4. **Result.** It waits (up to `--timeout`, default 90 s) until the broker has delivered every published copy back to its subscriber, then keeps listening for `--linger` seconds to catch commands and state reports. It prints one `observed ... copies=N` line per event, any other captured messages and `result=pass` or `result=fail`. Exit status 0 means every copy was observed. `--output` appends every captured message as JSON lines.
+
+| Option | Use |
+| --- | --- |
+| `--case` / `--fixture` | Which case or fixture to run |
+| `--fresh` | New UUID event IDs for a rerun without a reset |
+| `--deliveries 2` | Publish the same event twice (S06-C23, F-01) |
+| `--follow-up` | Publish S06-X24's `fresh_payload` (`s06-failure-02-fresh`) after SQL writes are restored (S06-C24, F-02) |
+| `--linger N` | Keep capturing N seconds after the last copy arrives |
+| `--output FILE` | Capture file. Keep it outside `evidence/`, which accepts YAML only |
+
+### Reset one run
+
+```sh
+python -m s06_simulator.reset --run-id <run> --dry-run   # count only
+python -m s06_simulator.reset --run-id <run>             # delete
+```
+
+The run ID must be typed with `--run-id`; `S06_RUN_ID` is ignored on purpose, so a reset cannot hit the wrong run by accident. It uses `S06_RAW_DB` (or `--raw-db`) and/or `DATABASE_URL`, and deletes only rows whose `run_id` equals that value:
+
+- raw journal: `raw_events`
+- PostgreSQL, in one transaction: `s06_processed_readings`, `s06_raw_events`, `s06_state_reports`, `s06_commands`
+
+It prints the counts before and after, never changes a schema and never prints the database URL. A table or journal that does not exist yet is reported and skipped, and a missing journal file is not created. Deleting is permanent.
+
+The device keeps its state in memory, so restarting `python -m s06_simulator.device` resets it. Controller ticks are also held in memory (`docs/controller-10.md`).
+
+### Reset and rerun
+
+This is the procedure the failure cases ask for ("restore services, clear only this synthetic run, restart from the documented seed and rerun the same fixture"):
+
+1. Restore the service that was interrupted.
+2. `python -m s06_simulator.reset --run-id <run>`
+3. Restart the device process for the same run ID.
+4. `python -m s06_simulator.runner --case <case>`. The known-state check confirms the event IDs are absent before anything is published.
+
+### Run isolation
+
+Every topic is under `128-354/s06/{run_id}` and every stored S06 row is keyed by `run_id`. The runner subscribes only to its own run's topics, and the reset deletes only `WHERE run_id = <run>`. The tests check both: messages published for another run while the runner is capturing are not captured, and resetting one run leaves another run's rows in all five tables untouched.
 
 ## Tests
 
 ```sh
-python -m unittest tests.test_s06_simulator tests.test_s06_device -v
-S06_LIVE_MQTT=1 python -m unittest tests.test_s06_simulator.LiveBrokerTests tests.test_s06_device.LiveDeviceTests -v
+python -m unittest tests.test_s06_simulator tests.test_s06_device tests.test_s06_runner -v
+S06_LIVE_MQTT=1 python -m unittest tests.test_s06_simulator.LiveBrokerTests tests.test_s06_device.LiveDeviceTests tests.test_s06_runner.LiveRunnerTests -v
+S06_RESET_TEST_DATABASE_URL="<disposable PostgreSQL URL>" python -m unittest tests.test_s06_runner.SQLResetTests -v
 ```
 
-The live tests are skipped unless `S06_LIVE_MQTT=1`.
+The live tests are skipped unless `S06_LIVE_MQTT=1`, and the SQL test unless `S06_RESET_TEST_DATABASE_URL` is set. The SQL test applies the PR 03 and PR 08 migrations, so point it at a disposable database.
 
 - The PR 02 live test starts the observer and injector as separate processes and checks that the observer was granted QoS 1 and captured `s06-trace-01`, `s06-rule-05-sup-a` and `s06-rule-05-sup-b` on the run's telemetry topic with QoS 1.
 - The PR 07 live tests start the device and observer processes, send the S06-X22 cooling command twice and one load-off command to both GROUP-01 devices, and check for exactly three state reports with the right correlation and effect, one `duplicate command ignored` log line and QoS 1 throughout. A second test stops the device, sends a command and checks that the restarted device still receives and applies it.
+- The PR 12 live test runs `runner --case S06-C23 --deliveries 2` while another run publishes the same event ID, and checks for exactly two captured copies, both on the runner's own run topic at QoS 1.
+- The PR 12 SQL test fills two runs in all four S06 tables, resets one, and checks that the other is unchanged.
 
 ## For James, Ponha, Kai and Kass to confirm
 
@@ -218,3 +279,4 @@ The live tests are skipped unless `S06_LIVE_MQTT=1`.
 5. The command names and effects in the PR 07 table (Ponha's rules and arbitration publish these names).
 6. The state report fields (James for state ingestion in PR 08; Kai and Kass for the views).
 7. The proposed 30 s report timeout (Ponha).
+8. The scoped reset deletes rows from the PR 03 and PR 08 tables by `run_id` only, with no schema change (James).
