@@ -5,6 +5,7 @@ Run from the repository root: python -m tests.control_dashboard_live
 Set S06_CONTROL_TEST_DATABASE_URL to a disposable database. Ctrl+C cleans up.
 """
 import json
+from contextlib import contextmanager, ExitStack
 import os
 from pathlib import Path
 import signal
@@ -15,39 +16,65 @@ import threading
 import time
 from uuid import uuid4
 
-import psycopg
-from psycopg import sql
-from psycopg.conninfo import make_conninfo
-import uvicorn
-from fastapi import FastAPI
-
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'backend-api'))
-sys.path.insert(0, str(ROOT / 'tests'))
 
-from app.routes.s06_control_routes import S06ControlRoutes
-from app.services.s06_control_service import S06ControlService
-from app.data.s06_control_mqtt import S06ControlMqtt
-from test_s06_control_api import Identity, AUTHORIZED
-from dashboard.app import create_app
-from dashboard.control import ControlGateway
-from ingestion.s06_read_api import create_app as read_app
-from ingestion.s06_read_store import ControlReadAdapter
-from ingestion.s06_state_store import StateRepository
-from ingestion.s06_schema import ensure_schema as telemetry_schema
-from ingestion.s06_state_schema import ensure_schema as state_schema
-from ingestion.s06_fixtures import typed_fixtures
-from ingestion.s06_sql_store import PostgreSQLSink
-from ingestion.s06_validation import validate_message
-from s06_simulator import transport
+
+def stop_test_process(process):
+    """Reap children, including the Windows virtual-environment launcher tree."""
+    if process.poll() is None:
+        if sys.platform == 'win32':
+            result = subprocess.run(['taskkill', '/PID', str(process.pid), '/T', '/F'],
+                                    capture_output=True, timeout=10)
+            if result.returncode and process.poll() is None:
+                raise RuntimeError('Could not stop browser test subprocess tree')
+        else:
+            process.terminate()
+    try:
+        process.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait(timeout=5)
+
+
+@contextmanager
+def process_logs():
+    # ExitStack drains every child cleanup before TemporaryDirectory removes logs,
+    # both on ordinary shutdown and when startup or a subscription wait fails.
+    with tempfile.TemporaryDirectory() as temp, ExitStack() as children:
+        yield temp, children
 
 
 def main():
+    # Keep process cleanup independently testable on Windows without loading SQL DLLs.
+    import psycopg
+    from psycopg import sql
+    from psycopg.conninfo import make_conninfo
+    import uvicorn
+    from fastapi import FastAPI
+
+    sys.path.insert(0, str(ROOT / 'backend-api'))
+    sys.path.insert(0, str(ROOT / 'tests'))
+    from app.routes.s06_control_routes import S06ControlRoutes
+    from app.services.s06_control_service import S06ControlService
+    from app.data.s06_control_mqtt import S06ControlMqtt
+    from test_s06_control_api import Identity, AUTHORIZED
+    from dashboard.app import create_app
+    from dashboard.control import ControlGateway
+    from ingestion.s06_read_api import create_app as read_app
+    from ingestion.s06_read_store import ControlReadAdapter
+    from ingestion.s06_state_store import StateRepository
+    from ingestion.s06_schema import ensure_schema as telemetry_schema
+    from ingestion.s06_state_schema import ensure_schema as state_schema
+    from ingestion.s06_fixtures import typed_fixtures
+    from ingestion.s06_sql_store import PostgreSQLSink
+    from ingestion.s06_validation import validate_message
+    from s06_simulator import transport
+
     base = os.environ['S06_CONTROL_TEST_DATABASE_URL']
     schema = 'pr11_browser_' + uuid4().hex
     run = 'pr11-' + uuid4().hex
     url = make_conninfo(base, options='-c search_path=' + schema)
-    processes, servers, threads = [], [], []
+    servers, threads = [], []
     controller = S06ControlMqtt(run)
     finished = threading.Event()
     for sig in (signal.SIGINT, signal.SIGTERM):
@@ -61,14 +88,14 @@ def main():
             payload = item.raw.payload
             PostgreSQLSink(url).write(validate_message(json.dumps(payload).encode(),
                 transport.topic(run, 'telemetry', payload['device_id']), run))
-        with tempfile.TemporaryDirectory() as temp:
+        with process_logs() as (temp, children):
             env = dict(os.environ, DATABASE_URL=url, S06_RUN_ID=run)
             for module in ('ingestion.s06_state_main', 's06_simulator.device'):
                 log = Path(temp) / (module + '.log')
                 with log.open('w') as stream:
                     process = subprocess.Popen([sys.executable, '-u', '-m', module], env=env,
                         stdout=stream, stderr=subprocess.STDOUT, cwd=ROOT)
-                processes.append(process)
+                children.callback(stop_test_process, process)
                 deadline = time.monotonic() + 60
                 while 'subscribed' not in log.read_text():
                     if process.poll() is not None or time.monotonic() > deadline:
@@ -98,11 +125,6 @@ def main():
         for server in servers: server.should_exit = True
         for thread in threads: thread.join(timeout=10)
         controller.stop()
-        for process in processes:
-            if process.poll() is None:
-                process.terminate()
-                try: process.wait(timeout=10)
-                except subprocess.TimeoutExpired: process.kill(); process.wait()
         with psycopg.connect(base, autocommit=True) as connection:
             connection.execute(sql.SQL('DROP SCHEMA {} CASCADE').format(sql.Identifier(schema)))
 

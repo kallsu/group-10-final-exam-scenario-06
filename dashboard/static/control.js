@@ -2,7 +2,10 @@
 (() => {
   'use strict';
   const el = id => document.getElementById(id);
-  let decision = null, generation = 0, busy = false;
+  let decision = null, generation = 0, identityGeneration = 0, busy = false, pollTimer = null;
+  let credentialValue = el('credential').value;
+  const requests = new Set();
+  function stopPolling() { clearTimeout(pollTimer); pollTimer = null; }
   const text = (parent, tag, value) => {
     const node = document.createElement(tag); node.textContent = value; parent.append(node); return node;
   };
@@ -16,6 +19,7 @@
   function showError(id, message) { el(id).textContent = message || ''; el(id).hidden = !message; }
   async function api(path, method = 'GET', payload) {
     const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 7000);
+    requests.add(controller);
     try {
       const headers = {Accept: 'application/json'};
       if (!path.startsWith('history')) headers.Authorization = 'Bearer ' + el('credential').value;
@@ -29,7 +33,7 @@
       if (error.name === 'AbortError') throw new Error('Request timed out. Inspect history before retrying a send.');
       if (error instanceof TypeError) throw new Error('Service could not be reached. Inspect history before retrying a send.');
       throw error;
-    } finally { clearTimeout(timeout); }
+    } finally { clearTimeout(timeout); requests.delete(controller); }
   }
   function newWindow() {
     el('tick').value = 'ui-' + crypto.randomUUID();
@@ -91,7 +95,9 @@
     try {
       const waiting = await refreshReports(version);
       if (version !== generation) return;
-      if (waiting && Date.now() < deadline) { setTimeout(() => poll(version, deadline), 1000); return; }
+      if (waiting && Date.now() < deadline) {
+        pollTimer = setTimeout(() => { pollTimer = null; poll(version, deadline); }, 1000); return;
+      }
       el('control-status').textContent = waiting
         ? 'Report wait timed out. The device result is still unknown. Refresh reports or inspect history; do not resend automatically.'
         : 'Device report retrieval finished. Check each device result below.';
@@ -104,7 +110,7 @@
   }
   el('control-form').addEventListener('submit', async event => {
     event.preventDefault(); if (busy) return;
-    busy = true; generation++; const version = generation;
+    busy = true; generation++; stopPolling(); const version = generation;
     showError('control-error', ''); el('control-status').textContent = 'Contacting control service…';
     const action = event.submitter.value, tick = el('tick').value;
     const form = el('control-form'); form.setAttribute('aria-busy', 'true');
@@ -124,34 +130,42 @@
           readings: Object.fromEntries(devices.map(device => [device, observation]))};
         if (el('vacancy').value !== '') payload.vacancy_seconds = Number(el('vacancy').value);
         await api('groups/GROUP-01/ticks', 'POST', payload);
+        if (version !== generation) return;
         el('control-status').textContent = 'Decision window opened. Queue intended commands before resolving.';
       } else if (action === 'queue') {
         await api(el('target').value + '/commands', 'POST', {command: el('command').value, tick_id: tick});
+        if (version !== generation) return;
         el('control-status').textContent = 'Command accepted for collection. It has not been dispatched.';
       } else {
         decision = null; el('results').replaceChildren();
         const result = await api(`groups/GROUP-01/ticks/${encodeURIComponent(tick)}/finalize`, 'POST');
+        if (version !== generation) return;
         decision = result; renderDecision();
         el('control-status').textContent = 'Decision resolved. Waiting for separate device reports…';
         el('history-run').value = result.run_id;
         poll(version, Date.now() + 10000);
       }
-    } catch (error) { el('control-status').textContent = ''; showError('control-error', error.message); }
+    } catch (error) {
+      if (version === generation) { el('control-status').textContent = ''; showError('control-error', error.message); }
+    }
     finally {
-      busy = false; form.removeAttribute('aria-busy');
-      form.querySelectorAll('button').forEach(button => { button.disabled = false; });
-      el('refresh-reports').disabled = !decision;
+      if (version === generation) {
+        busy = false; form.removeAttribute('aria-busy');
+        form.querySelectorAll('button').forEach(button => { button.disabled = false; });
+        el('refresh-reports').disabled = !decision;
+      }
     }
   });
   el('new-window').addEventListener('click', () => {
-    generation++; decision = null; newWindow(); el('results').replaceChildren();
+    generation++; stopPolling(); decision = null; newWindow(); el('results').replaceChildren();
     el('refresh-reports').disabled = true; showError('control-error','');
     el('control-status').textContent = 'New window ID prepared. Existing backend history is retained.';
   });
-  el('refresh-reports').addEventListener('click', () => { generation++; poll(generation, Date.now() + 10000); });
+  el('refresh-reports').addEventListener('click', () => { generation++; stopPolling(); poll(generation, Date.now() + 10000); });
   el('history-form').addEventListener('submit', async event => {
     event.preventDefault(); const form = event.currentTarget;
     if (form.getAttribute('aria-busy')) return;
+    const identity = identityGeneration;
     form.setAttribute('aria-busy', 'true'); form.querySelector('button').disabled = true;
     showError('history-error',''); el('history').replaceChildren();
     el('history-status').textContent = 'Retrieving command history…';
@@ -159,6 +173,7 @@
       const params = new URLSearchParams({run_id: el('history-run').value,
         device_id: el('history-device').value, command_event_id: el('history-command').value});
       const data = await api('history?' + params);
+      if (identity !== identityGeneration) return;
       el('history-status').textContent = `${data.commands.length} backend command records (up to 100).`;
       if (!data.commands.length) text(el('history'), 'p', 'No matching command history.');
       for (const row of data.commands) {
@@ -173,10 +188,34 @@
         if (meta.selected === false) text(card, 'p', 'This candidate was not dispatched; no effect is expected for it.');
         else report(card, {...row, report: row.latest_report}, row.command_event_id);
       }
-    } catch (error) { el('history').replaceChildren(); el('history-status').textContent = ''; showError('history-error', error.message); }
-    finally { form.removeAttribute('aria-busy'); form.querySelector('button').disabled = false; }
+    } catch (error) {
+      if (identity === identityGeneration) {
+        el('history').replaceChildren(); el('history-status').textContent = ''; showError('history-error', error.message);
+      }
+    }
+    finally {
+      if (identity === identityGeneration) { form.removeAttribute('aria-busy'); form.querySelector('button').disabled = false; }
+    }
+  });
+  function resetIdentity() {
+    identityGeneration++; generation++; stopPolling();
+    for (const controller of requests) controller.abort();
+    requests.clear(); decision = null; busy = false;
+    el('results').replaceChildren(); el('history').replaceChildren();
+    el('control-status').textContent = ''; el('history-status').textContent = '';
+    showError('control-error', ''); showError('history-error', '');
+    for (const id of ['control-form', 'history-form']) {
+      el(id).removeAttribute('aria-busy');
+      el(id).querySelectorAll('button').forEach(button => { button.disabled = false; });
+    }
+    el('refresh-reports').disabled = true;
+    newWindow();
+  }
+  for (const event of ['input', 'change']) el('credential').addEventListener(event, () => {
+    if (credentialValue === el('credential').value) return;
+    credentialValue = el('credential').value; resetIdentity();
   });
   // Credentials are never placed in URLs, browser storage, HTML attributes or history.
-  window.addEventListener('pagehide', () => { generation++; el('credential').value = ''; });
+  window.addEventListener('pagehide', () => { el('credential').value = ''; credentialValue = ''; resetIdentity(); });
   newWindow();
 })();
