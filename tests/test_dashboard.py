@@ -26,7 +26,7 @@ class DashboardTests(unittest.TestCase):
                 self.assertIn(reading.event_id, page.text)
                 self.assertIn(reading.run_id, page.text)
             self.assertEqual(client.get('/static/styles.css').status_code, 200)
-            self.assertEqual(client.get('/control').status_code, 404)
+            self.assertEqual(client.get('/control').status_code, 200)
 
     def test_original_values_and_units(self):
         views = [reading_view(r) for r in fixture_readings()]

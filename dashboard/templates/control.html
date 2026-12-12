@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "components.html" import notice, empty_state %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', path='/control.css') }}">
+<header class="page-heading"><p class="eyebrow">Multi-site facilities</p><h1>Device control</h1>
+<p>Collect commands, resolve the decision, then confirm each device’s own report.</p></header>
+{{ notice('Permission is checked by the control service', 'Use a fictional demo credential. Queued commands and broker acknowledgements do not confirm a device effect. Credentials stay in this page only.') }}
+<noscript><p class="read-error">Enable JavaScript to submit controls and retrieve command reports.</p></noscript>
+<section aria-labelledby="command-heading"><h2 id="command-heading">Send a device or group command</h2>
+<form id="control-form" class="filters" aria-label="Device control">
+<label>Demo credential<input id="credential" type="password" autocomplete="off" maxlength="200" required></label>
+<label>Target<select id="target">{% for group in groups %}<option value="groups/{{ group }}">{{ group }} · all sites</option>{% endfor %}{% for device in devices %}<option value="devices/{{ device }}">{{ device }}</option>{% endfor %}</select></label>
+<label>Command<select id="command">{% for command in commands %}<option>{{ command }}</option>{% endfor %}</select></label>
+<label>Decision window ID<input id="tick" pattern="[A-Za-z0-9-]{1,120}" maxlength="120" required></label>
+<label>Decision time (UTC)<input id="utc-time" type="datetime-local" step="1" required></label>
+<p class="section-note">The UTC time determines schedule rules. Open a window, queue all intended commands, then resolve once.</p>
+<details class="control-wide"><summary>Observed inputs for this decision</summary>
+<p>Optional normalized observations apply to the selected target. These inputs do not store or replace original telemetry.</p>
+<div class="input-grid">
+<label>Temperature (deg C)<input id="temperature" type="number" step="any"></label>
+<label>Humidity (%RH)<input id="humidity" type="number" step="any"></label>
+<label>Power (W)<input id="power" type="number" step="any"></label>
+<label>Motion<select id="motion"><option value="">Not supplied</option><option value="true">true</option><option value="false">false</option></select></label>
+<label>Vacancy (seconds)<input id="vacancy" type="number" min="0" step="any"></label>
+</div></details>
+<button type="submit" value="open">Open decision window</button>
+<button type="submit" value="queue">Queue command</button>
+<button type="submit" value="finalize">Resolve and send</button>
+<button id="new-window" type="button">New window ID</button>
+</form></section>
+<div id="control-status" role="status" aria-live="polite"></div>
+<div id="control-error" class="read-error" role="alert" hidden></div>
+<section aria-labelledby="result-heading"><h2 id="result-heading">Decision and device reports</h2>
+<p class="section-note">Each candidate includes its command ID and selection reason. A losing candidate is not dispatched.</p>
+<button id="refresh-reports" class="control-button" type="button" disabled>Refresh device reports</button>
+<div id="results" class="control-results">{{ empty_state('No decision loaded', 'Resolve a window to view its candidates and independently reported results.') }}</div></section>
+<section aria-labelledby="history-heading"><h2 id="history-heading">Command and conflict history</h2>
+<form id="history-form" class="filters" aria-label="Command history">
+<label>Run ID<input id="history-run" value="{{ run_id }}" pattern="[A-Za-z0-9-]{1,64}" maxlength="64" required></label>
+<label>Device / site<select id="history-device"><option value="">All devices</option>{% for device in devices %}<option>{{ device }}</option>{% endfor %}</select></label>
+<label>Command ID (optional)<input id="history-command" maxlength="200"></label>
+<button type="submit">Retrieve history</button>
+</form>
+<div id="history-status" role="status" aria-live="polite"></div>
+<div id="history-error" class="read-error" role="alert" hidden></div>
+<div id="history" class="control-results">{{ empty_state('No history loaded', 'Retrieve up to 100 recent backend command records, or find a command by ID.') }}</div></section>
+<script src="{{ url_for('static', path='/control.js') }}" defer></script>
+{% endblock %}
