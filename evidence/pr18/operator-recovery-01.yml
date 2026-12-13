@@ -1,0 +1,271 @@
+run_id: operator-9a2c1937aa744845a2fd
+broker:
+  host: test.mosquitto.org
+  port: 1883
+started_at_utc: '2026-12-13T10:47:37.110401Z'
+status: pass
+identity_scope: Existing test-only authorized/denied identity fixture; real controller,
+  MQTT and SQL
+policy: Explicit fresh authorized tick; no automatic replay; original remains unconfirmed
+ticks:
+- inputs:
+    tick_id: offline-15db7fe6f56748dcac80e9754429d174
+    utc_time: '2026-12-13T12:47:55.623204+00:00'
+    readings:
+      SITE-01:
+        room_humidity: 65
+  response:
+    run_id: operator-9a2c1937aa744845a2fd
+    group_id: GROUP-01
+    tick_id: offline-15db7fe6f56748dcac80e9754429d174
+    devices:
+    - device_id: SITE-01
+      candidates:
+      - command_event_id: c42d75a6-157e-4e0b-a1d4-dabbe0bb48e0
+        command: ventilate
+        source: manual
+        reason: manual_request
+        selected: true
+        dispatch_status: acknowledged
+      selected_commands:
+      - command: ventilate
+        reason: manual_request
+  command_event_id: c42d75a6-157e-4e0b-a1d4-dabbe0bb48e0
+- inputs:
+    tick_id: operator-recovery-ab953706d32048038b8b599b2503ad3e
+    utc_time: '2026-12-13T12:48:13.134146+00:00'
+    readings:
+      SITE-01:
+        room_humidity: 65
+  response:
+    run_id: operator-9a2c1937aa744845a2fd
+    group_id: GROUP-01
+    tick_id: operator-recovery-ab953706d32048038b8b599b2503ad3e
+    devices:
+    - device_id: SITE-01
+      candidates:
+      - command_event_id: 414b3f31-5ad0-412c-a78a-46b254d1cad3
+        command: ventilate
+        source: manual
+        reason: manual_request
+        selected: true
+        dispatch_status: acknowledged
+      selected_commands:
+      - command: ventilate
+        reason: manual_request
+  command_event_id: 414b3f31-5ad0-412c-a78a-46b254d1cad3
+original_after_reconnect:
+- run_id: operator-9a2c1937aa744845a2fd
+  device_id: SITE-01
+  command_event_id: c42d75a6-157e-4e0b-a1d4-dabbe0bb48e0
+  command: ventilate
+  recorded_at: '2026-12-13T10:47:55.669667+00:00'
+  payload:
+    run_id: operator-9a2c1937aa744845a2fd
+    command: ventilate
+    event_id: c42d75a6-157e-4e0b-a1d4-dabbe0bb48e0
+    device_id: SITE-01
+  metadata:
+    source: manual
+    actor_id: 13000000-0000-4000-8000-000000000001
+    group_id: GROUP-01
+    selected: true
+    target_id: GROUP-01
+    automation:
+      tick_id: offline-15db7fe6f56748dcac80e9754429d174
+      selected_command: ventilate
+      selection_reason: manual_request
+      candidate_commands:
+      - ventilate
+    target_type: group
+    candidate_reason: manual_request
+  report_count: 0
+  latest_report: null
+  latest_report_hash: null
+  report_status: awaiting_report
+denied_http_status: 403
+history:
+- run_id: operator-9a2c1937aa744845a2fd
+  device_id: SITE-01
+  command_event_id: 414b3f31-5ad0-412c-a78a-46b254d1cad3
+  command: ventilate
+  recorded_at: '2026-12-13T10:48:13.147917+00:00'
+  payload:
+    run_id: operator-9a2c1937aa744845a2fd
+    command: ventilate
+    event_id: 414b3f31-5ad0-412c-a78a-46b254d1cad3
+    device_id: SITE-01
+  metadata:
+    source: manual
+    actor_id: 13000000-0000-4000-8000-000000000001
+    group_id: GROUP-01
+    selected: true
+    target_id: GROUP-01
+    automation:
+      tick_id: operator-recovery-ab953706d32048038b8b599b2503ad3e
+      selected_command: ventilate
+      selection_reason: manual_request
+      candidate_commands:
+      - ventilate
+    target_type: group
+    candidate_reason: manual_request
+  report_count: 1
+  latest_report:
+    effect:
+      unit: '%RH'
+      field: room_humidity
+      value: 70
+    reason: null
+    run_id: operator-9a2c1937aa744845a2fd
+    status: applied
+    command: ventilate
+    actuator: ventilation_fan
+    event_id: 414b3f31-5ad0-412c-a78a-46b254d1cad3-state-SITE-01
+    actuators:
+      lighting: 'off'
+      air_conditioner: 'off'
+      ventilation_fan: 'on'
+      smart_power_switch: 'on'
+    device_id: SITE-01
+    reported_at: '2026-12-13T10:48:13.556363Z'
+    reported_state: 'on'
+    command_event_id: 414b3f31-5ad0-412c-a78a-46b254d1cad3
+  latest_report_hash: 10bd7a6cf6077c5e8fe0722f578136f2376ef19bacb969bb6f177117090f00bd
+  report_status: applied
+- run_id: operator-9a2c1937aa744845a2fd
+  device_id: SITE-01
+  command_event_id: c42d75a6-157e-4e0b-a1d4-dabbe0bb48e0
+  command: ventilate
+  recorded_at: '2026-12-13T10:47:55.669667+00:00'
+  payload:
+    run_id: operator-9a2c1937aa744845a2fd
+    command: ventilate
+    event_id: c42d75a6-157e-4e0b-a1d4-dabbe0bb48e0
+    device_id: SITE-01
+  metadata:
+    source: manual
+    actor_id: 13000000-0000-4000-8000-000000000001
+    group_id: GROUP-01
+    selected: true
+    target_id: GROUP-01
+    automation:
+      tick_id: offline-15db7fe6f56748dcac80e9754429d174
+      selected_command: ventilate
+      selection_reason: manual_request
+      candidate_commands:
+      - ventilate
+    target_type: group
+    candidate_reason: manual_request
+  report_count: 0
+  latest_report: null
+  latest_report_hash: null
+  report_status: awaiting_report
+independent_mqtt:
+- observed_at: '2026-12-13T10:47:56.071Z'
+  topic: 128-354/s06/operator-9a2c1937aa744845a2fd/command/SITE-01
+  qos: 1
+  retain: false
+  event_id: c42d75a6-157e-4e0b-a1d4-dabbe0bb48e0
+  payload:
+    event_id: c42d75a6-157e-4e0b-a1d4-dabbe0bb48e0
+    run_id: operator-9a2c1937aa744845a2fd
+    device_id: SITE-01
+    command: ventilate
+- observed_at: '2026-12-13T10:48:13.555Z'
+  topic: 128-354/s06/operator-9a2c1937aa744845a2fd/command/SITE-01
+  qos: 1
+  retain: false
+  event_id: 414b3f31-5ad0-412c-a78a-46b254d1cad3
+  payload:
+    event_id: 414b3f31-5ad0-412c-a78a-46b254d1cad3
+    run_id: operator-9a2c1937aa744845a2fd
+    device_id: SITE-01
+    command: ventilate
+- observed_at: '2026-12-13T10:48:13.946Z'
+  topic: 128-354/s06/operator-9a2c1937aa744845a2fd/state/SITE-01
+  qos: 1
+  retain: false
+  event_id: 414b3f31-5ad0-412c-a78a-46b254d1cad3-state-SITE-01
+  payload:
+    event_id: 414b3f31-5ad0-412c-a78a-46b254d1cad3-state-SITE-01
+    run_id: operator-9a2c1937aa744845a2fd
+    device_id: SITE-01
+    command_event_id: 414b3f31-5ad0-412c-a78a-46b254d1cad3
+    command: ventilate
+    status: applied
+    reason: null
+    actuator: ventilation_fan
+    reported_state: 'on'
+    effect:
+      field: room_humidity
+      value: 70
+      unit: '%RH'
+    actuators:
+      air_conditioner: 'off'
+      ventilation_fan: 'on'
+      lighting: 'off'
+      smart_power_switch: 'on'
+    reported_at: '2026-12-13T10:48:13.556363Z'
+service_logs:
+  state: 'connecting run=operator-9a2c1937aa744845a2fd
+
+    subscribed run=operator-9a2c1937aa744845a2fd qos=1
+
+    stored run=operator-9a2c1937aa744845a2fd report=414b3f31-5ad0-412c-a78a-46b254d1cad3-state-SITE-01
+
+    '
+  observer: 'subscribed to 128-354/s06/operator-9a2c1937aa744845a2fd/telemetry/+,
+    128-354/s06/operator-9a2c1937aa744845a2fd/command/+, 128-354/s06/operator-9a2c1937aa744845a2fd/state/+
+    on test.mosquitto.org:1883 as s06-operator-9a2c1937aa744845a2fd-observer granted_qos=[1,
+    1, 1]
+
+    {"observed_at": "2026-12-13T10:47:56.071Z", "topic": "128-354/s06/operator-9a2c1937aa744845a2fd/command/SITE-01",
+    "qos": 1, "retain": false, "event_id": "c42d75a6-157e-4e0b-a1d4-dabbe0bb48e0",
+    "payload": {"event_id": "c42d75a6-157e-4e0b-a1d4-dabbe0bb48e0", "run_id": "operator-9a2c1937aa744845a2fd",
+    "device_id": "SITE-01", "command": "ventilate"}}
+
+    {"observed_at": "2026-12-13T10:48:13.555Z", "topic": "128-354/s06/operator-9a2c1937aa744845a2fd/command/SITE-01",
+    "qos": 1, "retain": false, "event_id": "414b3f31-5ad0-412c-a78a-46b254d1cad3",
+    "payload": {"event_id": "414b3f31-5ad0-412c-a78a-46b254d1cad3", "run_id": "operator-9a2c1937aa744845a2fd",
+    "device_id": "SITE-01", "command": "ventilate"}}
+
+    {"observed_at": "2026-12-13T10:48:13.946Z", "topic": "128-354/s06/operator-9a2c1937aa744845a2fd/state/SITE-01",
+    "qos": 1, "retain": false, "event_id": "414b3f31-5ad0-412c-a78a-46b254d1cad3-state-SITE-01",
+    "payload": {"event_id": "414b3f31-5ad0-412c-a78a-46b254d1cad3-state-SITE-01",
+    "run_id": "operator-9a2c1937aa744845a2fd", "device_id": "SITE-01", "command_event_id":
+    "414b3f31-5ad0-412c-a78a-46b254d1cad3", "command": "ventilate", "status": "applied",
+    "reason": null, "actuator": "ventilation_fan", "reported_state": "on", "effect":
+    {"field": "room_humidity", "value": 70, "unit": "%RH"}, "actuators": {"air_conditioner":
+    "off", "ventilation_fan": "on", "lighting": "off", "smart_power_switch": "on"},
+    "reported_at": "2026-12-13T10:48:13.556363Z"}}
+
+    '
+  device-before: '2026-12-13 10:47:52,719 INFO s06.device starting run=operator-9a2c1937aa744845a2fd
+    broker=test.mosquitto.org:1883
+
+    2026-12-13 10:47:53,898 INFO s06.device subscribed to 128-354/s06/operator-9a2c1937aa744845a2fd/command/+
+    on test.mosquitto.org:1883 as s06-operator-9a2c1937aa744845a2fd-device granted_qos=[1]
+
+    2026-12-13 10:47:53,945 WARNING s06.device disconnected run=operator-9a2c1937aa744845a2fd
+    reason=Normal disconnection
+
+    2026-12-13 10:47:53,946 INFO s06.device stopped run=operator-9a2c1937aa744845a2fd
+
+    '
+  device-restored: '2026-12-13 10:47:56,871 INFO s06.device starting run=operator-9a2c1937aa744845a2fd
+    broker=test.mosquitto.org:1883
+
+    2026-12-13 10:47:58,055 INFO s06.device subscribed to 128-354/s06/operator-9a2c1937aa744845a2fd/command/+
+    on test.mosquitto.org:1883 as s06-operator-9a2c1937aa744845a2fd-device granted_qos=[1]
+
+    2026-12-13 10:48:13,556 INFO s06.device applied run=operator-9a2c1937aa744845a2fd
+    device=SITE-01 command_event_id=414b3f31-5ad0-412c-a78a-46b254d1cad3 command=''ventilate''
+    actuator=ventilation_fan state=on effect=room_humidity=70 %RH
+
+    2026-12-13 10:48:13,556 INFO s06.device reported run=operator-9a2c1937aa744845a2fd
+    device=SITE-01 event_id=414b3f31-5ad0-412c-a78a-46b254d1cad3-state-SITE-01 command_event_id=414b3f31-5ad0-412c-a78a-46b254d1cad3
+    status=applied rc=0
+
+    '
+finished_at_utc: '2026-12-13T10:48:16.328723Z'
+owned_schema_removed: true

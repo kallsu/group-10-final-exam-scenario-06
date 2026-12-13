@@ -1,5 +1,16 @@
 # PR 18 observed verification and remaining gates
 
+## Subsequent approved operator-recovery policy
+
+The team lead selected explicit operator recovery instead of relying on automatic
+offline broker delivery. See [the procedure and live verification](pr18-operator-recovery.md).
+The original failed captures below remain historical facts; the new verification
+keeps the original command unconfirmed and proves a fresh authorized tick produces
+an actual correlated report. No automatic replay or production interface change
+was introduced. Group 10 and all five student IDs are now confirmed in `group.yml`;
+the assembled F-03 record contains Ponha's confirmed ID. Hours, costs, owner reviews
+and individual records are deferred, not claimed complete.
+
 Implementation baseline: merged `main` at `b733c6a`. The five planned
 prerequisites were checked using GitHub merged flags and local ancestor checks
 before this branch was created. `evidence/pr18/prerequisites.yml` retains the
