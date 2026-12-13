@@ -1,0 +1,2037 @@
+planned_pr: 17
+owner: Kai
+student_id: '6704864028'
+baseline: 0e3b1273fa7ac398d129f8b479e666201b9faf29
+run_id: f04-20261213-kai-4028
+cases:
+- S06-C20
+- S06-C26
+fixtures:
+- S06-X20
+- S06-X26
+broker:
+  actual: dedicated eclipse-mosquitto:2 on loopback port 1883 in disposable container
+    network
+  required: test.mosquitto.org:1883
+  external_acceptance: pending
+  external_attempt_log: 'connecting run=f04-20261213-kai-4028
+
+    mqtt_disconnected run=f04-20261213-kai-4028 code=128
+
+    mqtt_disconnected run=f04-20261213-kai-4028 code=128
+
+    mqtt_disconnected run=f04-20261213-kai-4028 code=128
+
+    mqtt_disconnected run=f04-20261213-kai-4028 code=128
+
+    mqtt_disconnected run=f04-20261213-kai-4028 code=128
+
+    mqtt_disconnected run=f04-20261213-kai-4028 code=128
+
+    mqtt_disconnected run=f04-20261213-kai-4028 code=128
+
+    mqtt_disconnected run=f04-20261213-kai-4028 code=128
+
+    mqtt_disconnected run=f04-20261213-kai-4028 code=128
+
+    mqtt_disconnected run=f04-20261213-kai-4028 code=128
+
+    mqtt_disconnected run=f04-20261213-kai-4028 code=128
+
+    mqtt_disconnected run=f04-20261213-kai-4028 code=128
+
+    mqtt_disconnected run=f04-20261213-kai-4028 code=128
+
+    mqtt_disconnected run=f04-20261213-kai-4028 code=128
+
+    mqtt_disconnected run=f04-20261213-kai-4028 code=128
+
+    '
+  note: TCP probe succeeded and a Windows MQTT probe connected; Linux ingestion repeatedly
+    disconnected before subscription. No external publication is claimed. Local fallback
+    approved.
+runtime:
+  python: 3.14.10
+  fastapi: 0.165.0
+  psycopg: 3.3.9
+  paho_mqtt: 2.2.0
+  postgres_image: postgres:18.6
+  read_gate: 25434
+  write_gate: 25435
+  read_api: 18087
+  dashboard: 18088
+  upstream: 5432
+  containers:
+  - s06-pr17-sql
+  - s06-pr17-runtime
+  - s06-pr17-broker
+debugging_case:
+  id: F-04
+  student_id: '6704864028'
+  trigger: Seed S06-X26 through QoS 1 MQTT, then interrupt the disposable read gate
+    with tools/s06_fault_proxy.py. Reload the same 390 px monitoring lookup.
+  observed: Read API and dashboard return HTTP 503. API says Read service unavailable;
+    browser says Readings could not be retrieved and offers Retry same request. No
+    stale card or connection details. Direct raw/SQL counts stay one.
+  diagnosis: The deliberately interrupted read connection prevents retrieval, not
+    ingestion or storage. Both existing read boundaries return safe errors. Dashboard
+    SQL reads and the JSON API are separate consumers of the same interrupted read
+    gate.
+  rerun_outcome: Initial and clean local-broker rerun passed. Restoring reads and
+    clicking Retry same request returns the same s06-failure-04 event at 31 deg C
+    without republishing. C20 s06-trace-01 agrees across observer, raw, SQL and 390
+    px UI. External-broker acceptance remains pending.
+  evidence_refs:
+  - docs/f04-investigation.md
+  - evidence/f04-investigation.yml
+  - evidence/f04/initial-outage-390.png
+  - evidence/f04/clean-rerun-restored-390.png
+observations:
+- at: '2026-12-13T08:04:06.391554+00:00'
+  kind: command
+  data:
+    args:
+    - -m
+    - ingestion.s06_schema
+    returncode: 0
+    stdout: ''
+    stderr: ''
+- at: '2026-12-13T08:04:07.683401+00:00'
+  kind: command
+  data:
+    args:
+    - -m
+    - ingestion.s06_state_schema
+    returncode: 0
+    stdout: ''
+    stderr: ''
+- at: '2026-12-13T08:04:07.684671+00:00'
+  kind: start
+  data:
+    name: proxy
+    args:
+    - tools/s06_fault_proxy.py
+    - serve
+    - --upstream-port
+    - '5432'
+    - --read-port
+    - '25434'
+    - --write-port
+    - '25435'
+    - --control-socket
+    - /tmp/s06-pr17/control.sock
+    database_path: direct
+- at: '2026-12-13T08:04:09.718934+00:00'
+  kind: command
+  data:
+    args:
+    - tools/s06_fault_proxy.py
+    - check
+    - --control-socket
+    - /tmp/s06-pr17/control.sock
+    returncode: 0
+    stdout: '{"read": "reachable", "write": "reachable"}
+
+      '
+    stderr: ''
+- at: '2026-12-13T08:04:09.720443+00:00'
+  kind: start
+  data:
+    name: api
+    args:
+    - -m
+    - uvicorn
+    - ingestion.s06_read_api:app
+    - --host
+    - 0.0.0.0
+    - --port
+    - '18087'
+    database_path: read
+- at: '2026-12-13T08:04:09.721660+00:00'
+  kind: start
+  data:
+    name: dashboard
+    args:
+    - -m
+    - uvicorn
+    - dashboard.app:app
+    - --host
+    - 0.0.0.0
+    - --port
+    - '18088'
+    database_path: read
+- at: '2026-12-13T08:04:15.528934+00:00'
+  kind: command
+  data:
+    args:
+    - -m
+    - s06_simulator.reset
+    - --run-id
+    - f04-20261213-kai-4028
+    - --dry-run
+    returncode: 0
+    stdout: 'run_id=f04-20261213-kai-4028 dry_run=yes
+
+      before raw journal raw_events: no such table/file
+
+      before postgres s06_processed_readings: 0
+
+      before postgres s06_raw_events: 0
+
+      before postgres s06_state_reports: 0
+
+      before postgres s06_commands: 0
+
+      '
+    stderr: ''
+- at: '2026-12-13T08:04:15.530186+00:00'
+  kind: start
+  data:
+    name: ingestion
+    args:
+    - -m
+    - ingestion.s06_main
+    database_path: write
+- at: '2026-12-13T08:04:57.544870+00:00'
+  kind: command
+  data:
+    args:
+    - -m
+    - s06_simulator.reset
+    - --run-id
+    - f04-20261213-kai-4028
+    - --dry-run
+    returncode: 0
+    stdout: 'run_id=f04-20261213-kai-4028 dry_run=yes
+
+      before raw journal raw_events: 0
+
+      before postgres s06_processed_readings: 0
+
+      before postgres s06_raw_events: 0
+
+      before postgres s06_state_reports: 0
+
+      before postgres s06_commands: 0
+
+      '
+    stderr: ''
+- at: '2026-12-13T08:04:57.546026+00:00'
+  kind: start
+  data:
+    name: ingestion
+    args:
+    - -m
+    - ingestion.s06_main
+    database_path: write
+- at: '2026-12-13T08:06:12.676132+00:00'
+  kind: command
+  data:
+    args:
+    - -m
+    - s06_simulator.reset
+    - --run-id
+    - f04-20261213-kai-4028
+    - --dry-run
+    returncode: 0
+    stdout: 'run_id=f04-20261213-kai-4028 dry_run=yes
+
+      before raw journal raw_events: 0
+
+      before postgres s06_processed_readings: 0
+
+      before postgres s06_raw_events: 0
+
+      before postgres s06_state_reports: 0
+
+      before postgres s06_commands: 0
+
+      '
+    stderr: ''
+- at: '2026-12-13T08:06:12.677435+00:00'
+  kind: start
+  data:
+    name: ingestion
+    args:
+    - -m
+    - ingestion.s06_main
+    database_path: write
+- at: '2026-12-13T08:06:14.282057+00:00'
+  kind: start
+  data:
+    name: observer
+    args:
+    - -m
+    - s06_simulator.observe
+    - --output
+    - /tmp/s06-pr17/initial-observer.jsonl
+    - --count
+    - '2'
+    - --timeout
+    - '90'
+    database_path: direct
+- at: '2026-12-13T08:06:17.880591+00:00'
+  kind: command
+  data:
+    args:
+    - -m
+    - s06_simulator.runner
+    - --case
+    - S06-C20
+    - --timeout
+    - '20'
+    - --linger
+    - '1'
+    - --output
+    - /tmp/s06-pr17/initial-runner.jsonl
+    returncode: 0
+    stdout: 'run_id=f04-20261213-kai-4028 target=S06-C20 events=s06-trace-01 deliveries=1
+
+      known state: raw journal: 0 stored
+
+      known state: postgres s06_raw_events: 0 stored
+
+      known state: postgres s06_processed_readings: 0 stored
+
+      capturing 128-354/s06/f04-20261213-kai-4028/telemetry/+, 128-354/s06/f04-20261213-kai-4028/command/+,
+      128-354/s06/f04-20261213-kai-4028/state/+ as s06-f04-20261213-kai-4028-runner
+
+      published S06-X20 event_id=s06-trace-01 topic=128-354/s06/f04-20261213-kai-4028/telemetry/SITE-01
+      at=2026-12-13T08:06:16.759Z broker_ack=yes
+
+      observed event_id=s06-trace-01 topic=128-354/s06/f04-20261213-kai-4028/telemetry/SITE-01
+      copies=1 first_at=2026-12-13T08:06:16.796Z
+
+      result=pass captured=1 storage_check=absent
+
+      '
+    stderr: 'WARNING MQTT disconnected: Normal disconnection
+
+      WARNING MQTT disconnected: Normal disconnection
+
+      '
+- at: '2026-12-13T08:06:20.412158+00:00'
+  kind: command
+  data:
+    args:
+    - -m
+    - s06_simulator.runner
+    - --case
+    - S06-C26
+    - --timeout
+    - '20'
+    - --linger
+    - '1'
+    - --output
+    - /tmp/s06-pr17/initial-runner.jsonl
+    returncode: 0
+    stdout: 'run_id=f04-20261213-kai-4028 target=S06-C26 events=s06-failure-04 deliveries=1
+
+      known state: raw journal: 0 stored
+
+      known state: postgres s06_raw_events: 0 stored
+
+      known state: postgres s06_processed_readings: 0 stored
+
+      capturing 128-354/s06/f04-20261213-kai-4028/telemetry/+, 128-354/s06/f04-20261213-kai-4028/command/+,
+      128-354/s06/f04-20261213-kai-4028/state/+ as s06-f04-20261213-kai-4028-runner
+
+      published S06-X26 event_id=s06-failure-04 topic=128-354/s06/f04-20261213-kai-4028/telemetry/SITE-01
+      at=2026-12-13T08:06:19.290Z broker_ack=yes
+
+      observed event_id=s06-failure-04 topic=128-354/s06/f04-20261213-kai-4028/telemetry/SITE-01
+      copies=1 first_at=2026-12-13T08:06:19.328Z
+
+      result=pass captured=1 storage_check=absent
+
+      '
+    stderr: 'WARNING MQTT disconnected: Normal disconnection
+
+      WARNING MQTT disconnected: Normal disconnection
+
+      '
+- at: '2026-12-13T08:06:20.607794+00:00'
+  kind: snapshot
+  data:
+    label: initial-before
+    events:
+      s06-failure-04:
+        queries:
+          raw_events: SELECT * FROM raw_events WHERE run_id=? AND event_id=?
+          s06_raw_events: SELECT * FROM s06_raw_events WHERE run_id=%s AND event_id=%s
+          s06_processed_readings: SELECT * FROM s06_processed_readings WHERE run_id=%s
+            AND event_id=%s
+        parameters:
+        - f04-20261213-kai-4028
+        - s06-failure-04
+        rows:
+          raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-failure-04
+            device_id: SITE-01
+            observed_at: '2026-11-25T12:14:00+00:00'
+            received_at: '2026-12-13T08:06:19.290743+00:00'
+            payload: '{"event_id": "s06-failure-04", "run_id": "f04-20261213-kai-4028",
+              "device_id": "SITE-01", "timestamp": "2026-11-25T12:14:00Z", "failure":
+              "database read outage", "value": 31, "unit": "deg C", "sensor_field":
+              "room_temperature"}'
+          s06_raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-failure-04
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:14:00+00:00'
+            received_at: '2026-12-13 08:06:19.290743+00:00'
+            payload:
+              unit: deg C
+              value: 31
+              run_id: f04-20261213-kai-4028
+              failure: database read outage
+              event_id: s06-failure-04
+              device_id: SITE-01
+              timestamp: '2026-11-25T12:14:00Z'
+              sensor_field: room_temperature
+          s06_processed_readings:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-failure-04
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:14:00+00:00'
+            processed_at: '2026-12-13 08:06:19.324543+00:00'
+            sensor_field: room_temperature
+            numeric_value: '31'
+            boolean_value: null
+            unit: deg C
+            status: accepted
+            supplier: null
+            source_id: null
+            source_status: null
+        http:
+          status: 200
+          body:
+            readings:
+            - run_id: f04-20261213-kai-4028
+              event_id: s06-failure-04
+              device_id: SITE-01
+              observed_at: '2026-11-25T12:14:00+00:00'
+              processed_at: '2026-12-13T08:06:19.324543+00:00'
+              sensor_field: room_temperature
+              numeric_value: '31'
+              boolean_value: null
+              unit: deg C
+              status: accepted
+              supplier: null
+              source_id: null
+              source_status: null
+          cache_control: no-store
+      s06-trace-01:
+        queries:
+          raw_events: SELECT * FROM raw_events WHERE run_id=? AND event_id=?
+          s06_raw_events: SELECT * FROM s06_raw_events WHERE run_id=%s AND event_id=%s
+          s06_processed_readings: SELECT * FROM s06_processed_readings WHERE run_id=%s
+            AND event_id=%s
+        parameters:
+        - f04-20261213-kai-4028
+        - s06-trace-01
+        rows:
+          raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-trace-01
+            device_id: SITE-01
+            observed_at: '2026-11-25T12:01:00+00:00'
+            received_at: '2026-12-13T08:06:16.759300+00:00'
+            payload: '{"event_id": "s06-trace-01", "run_id": "f04-20261213-kai-4028",
+              "device_id": "SITE-01", "timestamp": "2026-11-25T12:01:00Z", "value":
+              31, "unit": "deg C", "sensor_field": "room_temperature"}'
+          s06_raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-trace-01
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:01:00+00:00'
+            received_at: '2026-12-13 08:06:16.759300+00:00'
+            payload:
+              unit: deg C
+              value: 31
+              run_id: f04-20261213-kai-4028
+              event_id: s06-trace-01
+              device_id: SITE-01
+              timestamp: '2026-11-25T12:01:00Z'
+              sensor_field: room_temperature
+          s06_processed_readings:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-trace-01
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:01:00+00:00'
+            processed_at: '2026-12-13 08:06:16.789954+00:00'
+            sensor_field: room_temperature
+            numeric_value: '31'
+            boolean_value: null
+            unit: deg C
+            status: accepted
+            supplier: null
+            source_id: null
+            source_status: null
+        http:
+          status: 200
+          body:
+            readings:
+            - run_id: f04-20261213-kai-4028
+              event_id: s06-trace-01
+              device_id: SITE-01
+              observed_at: '2026-11-25T12:01:00+00:00'
+              processed_at: '2026-12-13T08:06:16.789954+00:00'
+              sensor_field: room_temperature
+              numeric_value: '31'
+              boolean_value: null
+              unit: deg C
+              status: accepted
+              supplier: null
+              source_id: null
+              source_status: null
+          cache_control: no-store
+- at: '2026-12-13T08:06:20.608275+00:00'
+  kind: observer
+  data:
+    phase: initial
+    records:
+    - observed_at: '2026-12-13T08:06:16.758Z'
+      topic: 128-354/s06/f04-20261213-kai-4028/telemetry/SITE-01
+      qos: 1
+      retain: false
+      event_id: s06-trace-01
+      payload:
+        event_id: s06-trace-01
+        run_id: f04-20261213-kai-4028
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:01:00Z'
+        value: 31
+        unit: deg C
+        sensor_field: room_temperature
+    - observed_at: '2026-12-13T08:06:19.290Z'
+      topic: 128-354/s06/f04-20261213-kai-4028/telemetry/SITE-01
+      qos: 1
+      retain: false
+      event_id: s06-failure-04
+      payload:
+        event_id: s06-failure-04
+        run_id: f04-20261213-kai-4028
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:14:00Z'
+        failure: database read outage
+        value: 31
+        unit: deg C
+        sensor_field: room_temperature
+- at: '2026-12-13T08:07:29.077926+00:00'
+  kind: command
+  data:
+    args:
+    - tools/s06_fault_proxy.py
+    - control
+    - --control-socket
+    - /tmp/s06-pr17/control.sock
+    - interrupt
+    - read
+    returncode: 0
+    stdout: '{"read": {"active_connections": 0, "blocked": true}}
+
+      '
+    stderr: ''
+- at: '2026-12-13T08:07:30.489385+00:00'
+  kind: command
+  data:
+    args:
+    - tools/s06_fault_proxy.py
+    - check
+    - --control-socket
+    - /tmp/s06-pr17/control.sock
+    returncode: 1
+    stdout: '{"read": "interrupted", "write": "reachable"}
+
+      '
+    stderr: ''
+- at: '2026-12-13T08:07:30.615157+00:00'
+  kind: snapshot
+  data:
+    label: initial-outage
+    events:
+      s06-failure-04:
+        queries:
+          raw_events: SELECT * FROM raw_events WHERE run_id=? AND event_id=?
+          s06_raw_events: SELECT * FROM s06_raw_events WHERE run_id=%s AND event_id=%s
+          s06_processed_readings: SELECT * FROM s06_processed_readings WHERE run_id=%s
+            AND event_id=%s
+        parameters:
+        - f04-20261213-kai-4028
+        - s06-failure-04
+        rows:
+          raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-failure-04
+            device_id: SITE-01
+            observed_at: '2026-11-25T12:14:00+00:00'
+            received_at: '2026-12-13T08:06:19.290743+00:00'
+            payload: '{"event_id": "s06-failure-04", "run_id": "f04-20261213-kai-4028",
+              "device_id": "SITE-01", "timestamp": "2026-11-25T12:14:00Z", "failure":
+              "database read outage", "value": 31, "unit": "deg C", "sensor_field":
+              "room_temperature"}'
+          s06_raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-failure-04
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:14:00+00:00'
+            received_at: '2026-12-13 08:06:19.290743+00:00'
+            payload:
+              unit: deg C
+              value: 31
+              run_id: f04-20261213-kai-4028
+              failure: database read outage
+              event_id: s06-failure-04
+              device_id: SITE-01
+              timestamp: '2026-11-25T12:14:00Z'
+              sensor_field: room_temperature
+          s06_processed_readings:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-failure-04
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:14:00+00:00'
+            processed_at: '2026-12-13 08:06:19.324543+00:00'
+            sensor_field: room_temperature
+            numeric_value: '31'
+            boolean_value: null
+            unit: deg C
+            status: accepted
+            supplier: null
+            source_id: null
+            source_status: null
+        http:
+          status: 503
+          body:
+            error: Read service unavailable
+          cache_control: no-store
+      s06-trace-01:
+        queries:
+          raw_events: SELECT * FROM raw_events WHERE run_id=? AND event_id=?
+          s06_raw_events: SELECT * FROM s06_raw_events WHERE run_id=%s AND event_id=%s
+          s06_processed_readings: SELECT * FROM s06_processed_readings WHERE run_id=%s
+            AND event_id=%s
+        parameters:
+        - f04-20261213-kai-4028
+        - s06-trace-01
+        rows:
+          raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-trace-01
+            device_id: SITE-01
+            observed_at: '2026-11-25T12:01:00+00:00'
+            received_at: '2026-12-13T08:06:16.759300+00:00'
+            payload: '{"event_id": "s06-trace-01", "run_id": "f04-20261213-kai-4028",
+              "device_id": "SITE-01", "timestamp": "2026-11-25T12:01:00Z", "value":
+              31, "unit": "deg C", "sensor_field": "room_temperature"}'
+          s06_raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-trace-01
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:01:00+00:00'
+            received_at: '2026-12-13 08:06:16.759300+00:00'
+            payload:
+              unit: deg C
+              value: 31
+              run_id: f04-20261213-kai-4028
+              event_id: s06-trace-01
+              device_id: SITE-01
+              timestamp: '2026-11-25T12:01:00Z'
+              sensor_field: room_temperature
+          s06_processed_readings:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-trace-01
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:01:00+00:00'
+            processed_at: '2026-12-13 08:06:16.789954+00:00'
+            sensor_field: room_temperature
+            numeric_value: '31'
+            boolean_value: null
+            unit: deg C
+            status: accepted
+            supplier: null
+            source_id: null
+            source_status: null
+        http:
+          status: 503
+          body:
+            error: Read service unavailable
+          cache_control: no-store
+- at: '2026-12-13T08:07:32.953623+00:00'
+  kind: command
+  data:
+    args:
+    - tools/s06_fault_proxy.py
+    - control
+    - --control-socket
+    - /tmp/s06-pr17/control.sock
+    - restore
+    - read
+    returncode: 0
+    stdout: '{"read": {"active_connections": 0, "blocked": false}}
+
+      '
+    stderr: ''
+- at: '2026-12-13T08:07:34.455114+00:00'
+  kind: command
+  data:
+    args:
+    - tools/s06_fault_proxy.py
+    - check
+    - --control-socket
+    - /tmp/s06-pr17/control.sock
+    returncode: 0
+    stdout: '{"read": "reachable", "write": "reachable"}
+
+      '
+    stderr: ''
+- at: '2026-12-13T08:07:34.629543+00:00'
+  kind: snapshot
+  data:
+    label: initial-restored
+    events:
+      s06-failure-04:
+        queries:
+          raw_events: SELECT * FROM raw_events WHERE run_id=? AND event_id=?
+          s06_raw_events: SELECT * FROM s06_raw_events WHERE run_id=%s AND event_id=%s
+          s06_processed_readings: SELECT * FROM s06_processed_readings WHERE run_id=%s
+            AND event_id=%s
+        parameters:
+        - f04-20261213-kai-4028
+        - s06-failure-04
+        rows:
+          raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-failure-04
+            device_id: SITE-01
+            observed_at: '2026-11-25T12:14:00+00:00'
+            received_at: '2026-12-13T08:06:19.290743+00:00'
+            payload: '{"event_id": "s06-failure-04", "run_id": "f04-20261213-kai-4028",
+              "device_id": "SITE-01", "timestamp": "2026-11-25T12:14:00Z", "failure":
+              "database read outage", "value": 31, "unit": "deg C", "sensor_field":
+              "room_temperature"}'
+          s06_raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-failure-04
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:14:00+00:00'
+            received_at: '2026-12-13 08:06:19.290743+00:00'
+            payload:
+              unit: deg C
+              value: 31
+              run_id: f04-20261213-kai-4028
+              failure: database read outage
+              event_id: s06-failure-04
+              device_id: SITE-01
+              timestamp: '2026-11-25T12:14:00Z'
+              sensor_field: room_temperature
+          s06_processed_readings:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-failure-04
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:14:00+00:00'
+            processed_at: '2026-12-13 08:06:19.324543+00:00'
+            sensor_field: room_temperature
+            numeric_value: '31'
+            boolean_value: null
+            unit: deg C
+            status: accepted
+            supplier: null
+            source_id: null
+            source_status: null
+        http:
+          status: 200
+          body:
+            readings:
+            - run_id: f04-20261213-kai-4028
+              event_id: s06-failure-04
+              device_id: SITE-01
+              observed_at: '2026-11-25T12:14:00+00:00'
+              processed_at: '2026-12-13T08:06:19.324543+00:00'
+              sensor_field: room_temperature
+              numeric_value: '31'
+              boolean_value: null
+              unit: deg C
+              status: accepted
+              supplier: null
+              source_id: null
+              source_status: null
+          cache_control: no-store
+      s06-trace-01:
+        queries:
+          raw_events: SELECT * FROM raw_events WHERE run_id=? AND event_id=?
+          s06_raw_events: SELECT * FROM s06_raw_events WHERE run_id=%s AND event_id=%s
+          s06_processed_readings: SELECT * FROM s06_processed_readings WHERE run_id=%s
+            AND event_id=%s
+        parameters:
+        - f04-20261213-kai-4028
+        - s06-trace-01
+        rows:
+          raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-trace-01
+            device_id: SITE-01
+            observed_at: '2026-11-25T12:01:00+00:00'
+            received_at: '2026-12-13T08:06:16.759300+00:00'
+            payload: '{"event_id": "s06-trace-01", "run_id": "f04-20261213-kai-4028",
+              "device_id": "SITE-01", "timestamp": "2026-11-25T12:01:00Z", "value":
+              31, "unit": "deg C", "sensor_field": "room_temperature"}'
+          s06_raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-trace-01
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:01:00+00:00'
+            received_at: '2026-12-13 08:06:16.759300+00:00'
+            payload:
+              unit: deg C
+              value: 31
+              run_id: f04-20261213-kai-4028
+              event_id: s06-trace-01
+              device_id: SITE-01
+              timestamp: '2026-11-25T12:01:00Z'
+              sensor_field: room_temperature
+          s06_processed_readings:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-trace-01
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:01:00+00:00'
+            processed_at: '2026-12-13 08:06:16.789954+00:00'
+            sensor_field: room_temperature
+            numeric_value: '31'
+            boolean_value: null
+            unit: deg C
+            status: accepted
+            supplier: null
+            source_id: null
+            source_status: null
+        http:
+          status: 200
+          body:
+            readings:
+            - run_id: f04-20261213-kai-4028
+              event_id: s06-trace-01
+              device_id: SITE-01
+              observed_at: '2026-11-25T12:01:00+00:00'
+              processed_at: '2026-12-13T08:06:16.789954+00:00'
+              sensor_field: room_temperature
+              numeric_value: '31'
+              boolean_value: null
+              unit: deg C
+              status: accepted
+              supplier: null
+              source_id: null
+              source_status: null
+          cache_control: no-store
+- at: '2026-12-13T08:07:37.106467+00:00'
+  kind: ingestion_log
+  data:
+    phase: initial
+    text: 'connecting run=f04-20261213-kai-4028
+
+      subscribed run=f04-20261213-kai-4028 qos=1
+
+      stored run=f04-20261213-kai-4028 event=s06-trace-01
+
+      stored run=f04-20261213-kai-4028 event=s06-failure-04
+
+      mqtt_disconnected run=f04-20261213-kai-4028 code=0
+
+      '
+- at: '2026-12-13T08:07:38.611667+00:00'
+  kind: command
+  data:
+    args:
+    - -m
+    - s06_simulator.reset
+    - --run-id
+    - f04-20261213-kai-4028
+    - --dry-run
+    returncode: 0
+    stdout: 'run_id=f04-20261213-kai-4028 dry_run=yes
+
+      before raw journal raw_events: 2
+
+      before postgres s06_processed_readings: 2
+
+      before postgres s06_raw_events: 2
+
+      before postgres s06_state_reports: 0
+
+      before postgres s06_commands: 0
+
+      '
+    stderr: ''
+- at: '2026-12-13T08:07:40.282676+00:00'
+  kind: command
+  data:
+    args:
+    - -m
+    - s06_simulator.reset
+    - --run-id
+    - f04-20261213-kai-4028
+    returncode: 0
+    stdout: 'run_id=f04-20261213-kai-4028 dry_run=no
+
+      before raw journal raw_events: 2
+
+      before postgres s06_processed_readings: 2
+
+      before postgres s06_raw_events: 2
+
+      before postgres s06_state_reports: 0
+
+      before postgres s06_commands: 0
+
+      deleted raw journal raw_events: 2
+
+      deleted postgres s06_processed_readings: 2
+
+      deleted postgres s06_raw_events: 2
+
+      deleted postgres s06_state_reports: 0
+
+      deleted postgres s06_commands: 0
+
+      after raw journal raw_events: 0
+
+      after postgres s06_processed_readings: 0
+
+      after postgres s06_raw_events: 0
+
+      after postgres s06_state_reports: 0
+
+      after postgres s06_commands: 0
+
+      device state: restart `python -m s06_simulator.device` to reset it
+
+      '
+    stderr: ''
+- at: '2026-12-13T08:07:42.168310+00:00'
+  kind: command
+  data:
+    args:
+    - -m
+    - s06_simulator.reset
+    - --run-id
+    - f04-20261213-kai-4028
+    - --dry-run
+    returncode: 0
+    stdout: 'run_id=f04-20261213-kai-4028 dry_run=yes
+
+      before raw journal raw_events: 0
+
+      before postgres s06_processed_readings: 0
+
+      before postgres s06_raw_events: 0
+
+      before postgres s06_state_reports: 0
+
+      before postgres s06_commands: 0
+
+      '
+    stderr: ''
+- at: '2026-12-13T08:07:45.506835+00:00'
+  kind: command
+  data:
+    args:
+    - -m
+    - s06_simulator.reset
+    - --run-id
+    - f04-20261213-kai-4028
+    - --dry-run
+    returncode: 0
+    stdout: 'run_id=f04-20261213-kai-4028 dry_run=yes
+
+      before raw journal raw_events: 0
+
+      before postgres s06_processed_readings: 0
+
+      before postgres s06_raw_events: 0
+
+      before postgres s06_state_reports: 0
+
+      before postgres s06_commands: 0
+
+      '
+    stderr: ''
+- at: '2026-12-13T08:07:45.508282+00:00'
+  kind: start
+  data:
+    name: ingestion
+    args:
+    - -m
+    - ingestion.s06_main
+    database_path: write
+- at: '2026-12-13T08:07:47.315024+00:00'
+  kind: start
+  data:
+    name: observer
+    args:
+    - -m
+    - s06_simulator.observe
+    - --output
+    - /tmp/s06-pr17/clean-rerun-observer.jsonl
+    - --count
+    - '2'
+    - --timeout
+    - '90'
+    database_path: direct
+- at: '2026-12-13T08:07:51.194264+00:00'
+  kind: command
+  data:
+    args:
+    - -m
+    - s06_simulator.runner
+    - --case
+    - S06-C20
+    - --timeout
+    - '20'
+    - --linger
+    - '1'
+    - --output
+    - /tmp/s06-pr17/clean-rerun-runner.jsonl
+    returncode: 0
+    stdout: 'run_id=f04-20261213-kai-4028 target=S06-C20 events=s06-trace-01 deliveries=1
+
+      known state: raw journal: 0 stored
+
+      known state: postgres s06_raw_events: 0 stored
+
+      known state: postgres s06_processed_readings: 0 stored
+
+      capturing 128-354/s06/f04-20261213-kai-4028/telemetry/+, 128-354/s06/f04-20261213-kai-4028/command/+,
+      128-354/s06/f04-20261213-kai-4028/state/+ as s06-f04-20261213-kai-4028-runner
+
+      published S06-X20 event_id=s06-trace-01 topic=128-354/s06/f04-20261213-kai-4028/telemetry/SITE-01
+      at=2026-12-13T08:07:50.053Z broker_ack=yes
+
+      observed event_id=s06-trace-01 topic=128-354/s06/f04-20261213-kai-4028/telemetry/SITE-01
+      copies=1 first_at=2026-12-13T08:07:50.091Z
+
+      result=pass captured=1 storage_check=absent
+
+      '
+    stderr: 'WARNING MQTT disconnected: Normal disconnection
+
+      WARNING MQTT disconnected: Normal disconnection
+
+      '
+- at: '2026-12-13T08:07:54.206260+00:00'
+  kind: command
+  data:
+    args:
+    - -m
+    - s06_simulator.runner
+    - --case
+    - S06-C26
+    - --timeout
+    - '20'
+    - --linger
+    - '1'
+    - --output
+    - /tmp/s06-pr17/clean-rerun-runner.jsonl
+    returncode: 0
+    stdout: 'run_id=f04-20261213-kai-4028 target=S06-C26 events=s06-failure-04 deliveries=1
+
+      known state: raw journal: 0 stored
+
+      known state: postgres s06_raw_events: 0 stored
+
+      known state: postgres s06_processed_readings: 0 stored
+
+      capturing 128-354/s06/f04-20261213-kai-4028/telemetry/+, 128-354/s06/f04-20261213-kai-4028/command/+,
+      128-354/s06/f04-20261213-kai-4028/state/+ as s06-f04-20261213-kai-4028-runner
+
+      published S06-X26 event_id=s06-failure-04 topic=128-354/s06/f04-20261213-kai-4028/telemetry/SITE-01
+      at=2026-12-13T08:07:53.045Z broker_ack=yes
+
+      observed event_id=s06-failure-04 topic=128-354/s06/f04-20261213-kai-4028/telemetry/SITE-01
+      copies=1 first_at=2026-12-13T08:07:53.087Z
+
+      result=pass captured=1 storage_check=absent
+
+      '
+    stderr: 'WARNING MQTT disconnected: Normal disconnection
+
+      WARNING MQTT disconnected: Normal disconnection
+
+      '
+- at: '2026-12-13T08:07:54.372930+00:00'
+  kind: snapshot
+  data:
+    label: clean-rerun-before
+    events:
+      s06-failure-04:
+        queries:
+          raw_events: SELECT * FROM raw_events WHERE run_id=? AND event_id=?
+          s06_raw_events: SELECT * FROM s06_raw_events WHERE run_id=%s AND event_id=%s
+          s06_processed_readings: SELECT * FROM s06_processed_readings WHERE run_id=%s
+            AND event_id=%s
+        parameters:
+        - f04-20261213-kai-4028
+        - s06-failure-04
+        rows:
+          raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-failure-04
+            device_id: SITE-01
+            observed_at: '2026-11-25T12:14:00+00:00'
+            received_at: '2026-12-13T08:07:53.045963+00:00'
+            payload: '{"event_id": "s06-failure-04", "run_id": "f04-20261213-kai-4028",
+              "device_id": "SITE-01", "timestamp": "2026-11-25T12:14:00Z", "failure":
+              "database read outage", "value": 31, "unit": "deg C", "sensor_field":
+              "room_temperature"}'
+          s06_raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-failure-04
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:14:00+00:00'
+            received_at: '2026-12-13 08:07:53.045963+00:00'
+            payload:
+              unit: deg C
+              value: 31
+              run_id: f04-20261213-kai-4028
+              failure: database read outage
+              event_id: s06-failure-04
+              device_id: SITE-01
+              timestamp: '2026-11-25T12:14:00Z'
+              sensor_field: room_temperature
+          s06_processed_readings:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-failure-04
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:14:00+00:00'
+            processed_at: '2026-12-13 08:07:53.088340+00:00'
+            sensor_field: room_temperature
+            numeric_value: '31'
+            boolean_value: null
+            unit: deg C
+            status: accepted
+            supplier: null
+            source_id: null
+            source_status: null
+        http:
+          status: 200
+          body:
+            readings:
+            - run_id: f04-20261213-kai-4028
+              event_id: s06-failure-04
+              device_id: SITE-01
+              observed_at: '2026-11-25T12:14:00+00:00'
+              processed_at: '2026-12-13T08:07:53.088340+00:00'
+              sensor_field: room_temperature
+              numeric_value: '31'
+              boolean_value: null
+              unit: deg C
+              status: accepted
+              supplier: null
+              source_id: null
+              source_status: null
+          cache_control: no-store
+      s06-trace-01:
+        queries:
+          raw_events: SELECT * FROM raw_events WHERE run_id=? AND event_id=?
+          s06_raw_events: SELECT * FROM s06_raw_events WHERE run_id=%s AND event_id=%s
+          s06_processed_readings: SELECT * FROM s06_processed_readings WHERE run_id=%s
+            AND event_id=%s
+        parameters:
+        - f04-20261213-kai-4028
+        - s06-trace-01
+        rows:
+          raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-trace-01
+            device_id: SITE-01
+            observed_at: '2026-11-25T12:01:00+00:00'
+            received_at: '2026-12-13T08:07:50.053843+00:00'
+            payload: '{"event_id": "s06-trace-01", "run_id": "f04-20261213-kai-4028",
+              "device_id": "SITE-01", "timestamp": "2026-11-25T12:01:00Z", "value":
+              31, "unit": "deg C", "sensor_field": "room_temperature"}'
+          s06_raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-trace-01
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:01:00+00:00'
+            received_at: '2026-12-13 08:07:50.053843+00:00'
+            payload:
+              unit: deg C
+              value: 31
+              run_id: f04-20261213-kai-4028
+              event_id: s06-trace-01
+              device_id: SITE-01
+              timestamp: '2026-11-25T12:01:00Z'
+              sensor_field: room_temperature
+          s06_processed_readings:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-trace-01
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:01:00+00:00'
+            processed_at: '2026-12-13 08:07:50.104901+00:00'
+            sensor_field: room_temperature
+            numeric_value: '31'
+            boolean_value: null
+            unit: deg C
+            status: accepted
+            supplier: null
+            source_id: null
+            source_status: null
+        http:
+          status: 200
+          body:
+            readings:
+            - run_id: f04-20261213-kai-4028
+              event_id: s06-trace-01
+              device_id: SITE-01
+              observed_at: '2026-11-25T12:01:00+00:00'
+              processed_at: '2026-12-13T08:07:50.104901+00:00'
+              sensor_field: room_temperature
+              numeric_value: '31'
+              boolean_value: null
+              unit: deg C
+              status: accepted
+              supplier: null
+              source_id: null
+              source_status: null
+          cache_control: no-store
+- at: '2026-12-13T08:07:54.373592+00:00'
+  kind: observer
+  data:
+    phase: clean-rerun
+    records:
+    - observed_at: '2026-12-13T08:07:50.053Z'
+      topic: 128-354/s06/f04-20261213-kai-4028/telemetry/SITE-01
+      qos: 1
+      retain: false
+      event_id: s06-trace-01
+      payload:
+        event_id: s06-trace-01
+        run_id: f04-20261213-kai-4028
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:01:00Z'
+        value: 31
+        unit: deg C
+        sensor_field: room_temperature
+    - observed_at: '2026-12-13T08:07:53.045Z'
+      topic: 128-354/s06/f04-20261213-kai-4028/telemetry/SITE-01
+      qos: 1
+      retain: false
+      event_id: s06-failure-04
+      payload:
+        event_id: s06-failure-04
+        run_id: f04-20261213-kai-4028
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:14:00Z'
+        failure: database read outage
+        value: 31
+        unit: deg C
+        sensor_field: room_temperature
+- at: '2026-12-13T08:08:18.073232+00:00'
+  kind: command
+  data:
+    args:
+    - tools/s06_fault_proxy.py
+    - control
+    - --control-socket
+    - /tmp/s06-pr17/control.sock
+    - interrupt
+    - read
+    returncode: 0
+    stdout: '{"read": {"active_connections": 0, "blocked": true}}
+
+      '
+    stderr: ''
+- at: '2026-12-13T08:08:19.515984+00:00'
+  kind: command
+  data:
+    args:
+    - tools/s06_fault_proxy.py
+    - check
+    - --control-socket
+    - /tmp/s06-pr17/control.sock
+    returncode: 1
+    stdout: '{"read": "interrupted", "write": "reachable"}
+
+      '
+    stderr: ''
+- at: '2026-12-13T08:08:19.665131+00:00'
+  kind: snapshot
+  data:
+    label: clean-rerun-outage
+    events:
+      s06-failure-04:
+        queries:
+          raw_events: SELECT * FROM raw_events WHERE run_id=? AND event_id=?
+          s06_raw_events: SELECT * FROM s06_raw_events WHERE run_id=%s AND event_id=%s
+          s06_processed_readings: SELECT * FROM s06_processed_readings WHERE run_id=%s
+            AND event_id=%s
+        parameters:
+        - f04-20261213-kai-4028
+        - s06-failure-04
+        rows:
+          raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-failure-04
+            device_id: SITE-01
+            observed_at: '2026-11-25T12:14:00+00:00'
+            received_at: '2026-12-13T08:07:53.045963+00:00'
+            payload: '{"event_id": "s06-failure-04", "run_id": "f04-20261213-kai-4028",
+              "device_id": "SITE-01", "timestamp": "2026-11-25T12:14:00Z", "failure":
+              "database read outage", "value": 31, "unit": "deg C", "sensor_field":
+              "room_temperature"}'
+          s06_raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-failure-04
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:14:00+00:00'
+            received_at: '2026-12-13 08:07:53.045963+00:00'
+            payload:
+              unit: deg C
+              value: 31
+              run_id: f04-20261213-kai-4028
+              failure: database read outage
+              event_id: s06-failure-04
+              device_id: SITE-01
+              timestamp: '2026-11-25T12:14:00Z'
+              sensor_field: room_temperature
+          s06_processed_readings:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-failure-04
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:14:00+00:00'
+            processed_at: '2026-12-13 08:07:53.088340+00:00'
+            sensor_field: room_temperature
+            numeric_value: '31'
+            boolean_value: null
+            unit: deg C
+            status: accepted
+            supplier: null
+            source_id: null
+            source_status: null
+        http:
+          status: 503
+          body:
+            error: Read service unavailable
+          cache_control: no-store
+      s06-trace-01:
+        queries:
+          raw_events: SELECT * FROM raw_events WHERE run_id=? AND event_id=?
+          s06_raw_events: SELECT * FROM s06_raw_events WHERE run_id=%s AND event_id=%s
+          s06_processed_readings: SELECT * FROM s06_processed_readings WHERE run_id=%s
+            AND event_id=%s
+        parameters:
+        - f04-20261213-kai-4028
+        - s06-trace-01
+        rows:
+          raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-trace-01
+            device_id: SITE-01
+            observed_at: '2026-11-25T12:01:00+00:00'
+            received_at: '2026-12-13T08:07:50.053843+00:00'
+            payload: '{"event_id": "s06-trace-01", "run_id": "f04-20261213-kai-4028",
+              "device_id": "SITE-01", "timestamp": "2026-11-25T12:01:00Z", "value":
+              31, "unit": "deg C", "sensor_field": "room_temperature"}'
+          s06_raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-trace-01
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:01:00+00:00'
+            received_at: '2026-12-13 08:07:50.053843+00:00'
+            payload:
+              unit: deg C
+              value: 31
+              run_id: f04-20261213-kai-4028
+              event_id: s06-trace-01
+              device_id: SITE-01
+              timestamp: '2026-11-25T12:01:00Z'
+              sensor_field: room_temperature
+          s06_processed_readings:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-trace-01
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:01:00+00:00'
+            processed_at: '2026-12-13 08:07:50.104901+00:00'
+            sensor_field: room_temperature
+            numeric_value: '31'
+            boolean_value: null
+            unit: deg C
+            status: accepted
+            supplier: null
+            source_id: null
+            source_status: null
+        http:
+          status: 503
+          body:
+            error: Read service unavailable
+          cache_control: no-store
+- at: '2026-12-13T08:08:22.056110+00:00'
+  kind: command
+  data:
+    args:
+    - tools/s06_fault_proxy.py
+    - control
+    - --control-socket
+    - /tmp/s06-pr17/control.sock
+    - restore
+    - read
+    returncode: 0
+    stdout: '{"read": {"active_connections": 0, "blocked": false}}
+
+      '
+    stderr: ''
+- at: '2026-12-13T08:08:23.436195+00:00'
+  kind: command
+  data:
+    args:
+    - tools/s06_fault_proxy.py
+    - check
+    - --control-socket
+    - /tmp/s06-pr17/control.sock
+    returncode: 0
+    stdout: '{"read": "reachable", "write": "reachable"}
+
+      '
+    stderr: ''
+- at: '2026-12-13T08:08:23.575269+00:00'
+  kind: snapshot
+  data:
+    label: clean-rerun-restored
+    events:
+      s06-failure-04:
+        queries:
+          raw_events: SELECT * FROM raw_events WHERE run_id=? AND event_id=?
+          s06_raw_events: SELECT * FROM s06_raw_events WHERE run_id=%s AND event_id=%s
+          s06_processed_readings: SELECT * FROM s06_processed_readings WHERE run_id=%s
+            AND event_id=%s
+        parameters:
+        - f04-20261213-kai-4028
+        - s06-failure-04
+        rows:
+          raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-failure-04
+            device_id: SITE-01
+            observed_at: '2026-11-25T12:14:00+00:00'
+            received_at: '2026-12-13T08:07:53.045963+00:00'
+            payload: '{"event_id": "s06-failure-04", "run_id": "f04-20261213-kai-4028",
+              "device_id": "SITE-01", "timestamp": "2026-11-25T12:14:00Z", "failure":
+              "database read outage", "value": 31, "unit": "deg C", "sensor_field":
+              "room_temperature"}'
+          s06_raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-failure-04
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:14:00+00:00'
+            received_at: '2026-12-13 08:07:53.045963+00:00'
+            payload:
+              unit: deg C
+              value: 31
+              run_id: f04-20261213-kai-4028
+              failure: database read outage
+              event_id: s06-failure-04
+              device_id: SITE-01
+              timestamp: '2026-11-25T12:14:00Z'
+              sensor_field: room_temperature
+          s06_processed_readings:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-failure-04
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:14:00+00:00'
+            processed_at: '2026-12-13 08:07:53.088340+00:00'
+            sensor_field: room_temperature
+            numeric_value: '31'
+            boolean_value: null
+            unit: deg C
+            status: accepted
+            supplier: null
+            source_id: null
+            source_status: null
+        http:
+          status: 200
+          body:
+            readings:
+            - run_id: f04-20261213-kai-4028
+              event_id: s06-failure-04
+              device_id: SITE-01
+              observed_at: '2026-11-25T12:14:00+00:00'
+              processed_at: '2026-12-13T08:07:53.088340+00:00'
+              sensor_field: room_temperature
+              numeric_value: '31'
+              boolean_value: null
+              unit: deg C
+              status: accepted
+              supplier: null
+              source_id: null
+              source_status: null
+          cache_control: no-store
+      s06-trace-01:
+        queries:
+          raw_events: SELECT * FROM raw_events WHERE run_id=? AND event_id=?
+          s06_raw_events: SELECT * FROM s06_raw_events WHERE run_id=%s AND event_id=%s
+          s06_processed_readings: SELECT * FROM s06_processed_readings WHERE run_id=%s
+            AND event_id=%s
+        parameters:
+        - f04-20261213-kai-4028
+        - s06-trace-01
+        rows:
+          raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-trace-01
+            device_id: SITE-01
+            observed_at: '2026-11-25T12:01:00+00:00'
+            received_at: '2026-12-13T08:07:50.053843+00:00'
+            payload: '{"event_id": "s06-trace-01", "run_id": "f04-20261213-kai-4028",
+              "device_id": "SITE-01", "timestamp": "2026-11-25T12:01:00Z", "value":
+              31, "unit": "deg C", "sensor_field": "room_temperature"}'
+          s06_raw_events:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-trace-01
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:01:00+00:00'
+            received_at: '2026-12-13 08:07:50.053843+00:00'
+            payload:
+              unit: deg C
+              value: 31
+              run_id: f04-20261213-kai-4028
+              event_id: s06-trace-01
+              device_id: SITE-01
+              timestamp: '2026-11-25T12:01:00Z'
+              sensor_field: room_temperature
+          s06_processed_readings:
+          - run_id: f04-20261213-kai-4028
+            event_id: s06-trace-01
+            device_id: SITE-01
+            observed_at: '2026-11-25 12:01:00+00:00'
+            processed_at: '2026-12-13 08:07:50.104901+00:00'
+            sensor_field: room_temperature
+            numeric_value: '31'
+            boolean_value: null
+            unit: deg C
+            status: accepted
+            supplier: null
+            source_id: null
+            source_status: null
+        http:
+          status: 200
+          body:
+            readings:
+            - run_id: f04-20261213-kai-4028
+              event_id: s06-trace-01
+              device_id: SITE-01
+              observed_at: '2026-11-25T12:01:00+00:00'
+              processed_at: '2026-12-13T08:07:50.104901+00:00'
+              sensor_field: room_temperature
+              numeric_value: '31'
+              boolean_value: null
+              unit: deg C
+              status: accepted
+              supplier: null
+              source_id: null
+              source_status: null
+          cache_control: no-store
+- at: '2026-12-13T08:08:26.093946+00:00'
+  kind: ingestion_log
+  data:
+    phase: clean-rerun
+    text: 'connecting run=f04-20261213-kai-4028
+
+      subscribed run=f04-20261213-kai-4028 qos=1
+
+      stored run=f04-20261213-kai-4028 event=s06-trace-01
+
+      stored run=f04-20261213-kai-4028 event=s06-failure-04
+
+      mqtt_disconnected run=f04-20261213-kai-4028 code=0
+
+      '
+- at: '2026-12-13T08:08:27.841833+00:00'
+  kind: command
+  data:
+    args:
+    - -m
+    - s06_simulator.reset
+    - --run-id
+    - f04-20261213-kai-4028
+    - --dry-run
+    returncode: 0
+    stdout: 'run_id=f04-20261213-kai-4028 dry_run=yes
+
+      before raw journal raw_events: 2
+
+      before postgres s06_processed_readings: 2
+
+      before postgres s06_raw_events: 2
+
+      before postgres s06_state_reports: 0
+
+      before postgres s06_commands: 0
+
+      '
+    stderr: ''
+- at: '2026-12-13T08:08:29.319533+00:00'
+  kind: command
+  data:
+    args:
+    - -m
+    - s06_simulator.reset
+    - --run-id
+    - f04-20261213-kai-4028
+    returncode: 0
+    stdout: 'run_id=f04-20261213-kai-4028 dry_run=no
+
+      before raw journal raw_events: 2
+
+      before postgres s06_processed_readings: 2
+
+      before postgres s06_raw_events: 2
+
+      before postgres s06_state_reports: 0
+
+      before postgres s06_commands: 0
+
+      deleted raw journal raw_events: 2
+
+      deleted postgres s06_processed_readings: 2
+
+      deleted postgres s06_raw_events: 2
+
+      deleted postgres s06_state_reports: 0
+
+      deleted postgres s06_commands: 0
+
+      after raw journal raw_events: 0
+
+      after postgres s06_processed_readings: 0
+
+      after postgres s06_raw_events: 0
+
+      after postgres s06_state_reports: 0
+
+      after postgres s06_commands: 0
+
+      device state: restart `python -m s06_simulator.device` to reset it
+
+      '
+    stderr: ''
+- at: '2026-12-13T08:08:30.745005+00:00'
+  kind: command
+  data:
+    args:
+    - -m
+    - s06_simulator.reset
+    - --run-id
+    - f04-20261213-kai-4028
+    - --dry-run
+    returncode: 0
+    stdout: 'run_id=f04-20261213-kai-4028 dry_run=yes
+
+      before raw journal raw_events: 0
+
+      before postgres s06_processed_readings: 0
+
+      before postgres s06_raw_events: 0
+
+      before postgres s06_state_reports: 0
+
+      before postgres s06_commands: 0
+
+      '
+    stderr: ''
+- at: '2026-12-13T08:08:33.874584+00:00'
+  kind: command
+  data:
+    args:
+    - tools/s06_fault_proxy.py
+    - control
+    - --control-socket
+    - /tmp/s06-pr17/control.sock
+    - restore
+    - read
+    returncode: 0
+    stdout: '{"read": {"active_connections": 0, "blocked": false}}
+
+      '
+    stderr: ''
+- at: '2026-12-13T08:08:35.362333+00:00'
+  kind: command
+  data:
+    args:
+    - tools/s06_fault_proxy.py
+    - check
+    - --control-socket
+    - /tmp/s06-pr17/control.sock
+    returncode: 0
+    stdout: '{"read": "reachable", "write": "reachable"}
+
+      '
+    stderr: ''
+- at: '2026-12-13T08:08:36.363533+00:00'
+  kind: cleanup
+  data:
+    socket_removed: true
+browser_runs:
+  initial:
+  - at: '2026-12-13T08:07:13.556Z'
+    label: trace
+    status: 200
+    event_id: s06-trace-01
+    api:
+      readings:
+      - run_id: f04-20261213-kai-4028
+        event_id: s06-trace-01
+        device_id: SITE-01
+        observed_at: '2026-11-25T12:01:00+00:00'
+        processed_at: '2026-12-13T08:06:16.789954+00:00'
+        sensor_field: room_temperature
+        numeric_value: '31'
+        boolean_value: null
+        unit: deg C
+        status: accepted
+        supplier: null
+        source_id: null
+        source_status: null
+    screenshot: initial-trace-390.png
+    viewport:
+      width: 390
+      height: 844
+    horizontal_overflow: false
+  - at: '2026-12-13T08:07:13.795Z'
+    label: before
+    status: 200
+    event_id: s06-failure-04
+    api:
+      readings:
+      - run_id: f04-20261213-kai-4028
+        event_id: s06-failure-04
+        device_id: SITE-01
+        observed_at: '2026-11-25T12:14:00+00:00'
+        processed_at: '2026-12-13T08:06:19.324543+00:00'
+        sensor_field: room_temperature
+        numeric_value: '31'
+        boolean_value: null
+        unit: deg C
+        status: accepted
+        supplier: null
+        source_id: null
+        source_status: null
+    screenshot: initial-before-390.png
+    viewport:
+      width: 390
+      height: 844
+    horizontal_overflow: false
+  - at: '2026-12-13T08:07:14.646Z'
+    action: interrupt
+    stdout: '{"read": {"active_connections": 0, "blocked": true}}
+
+      '
+  - at: '2026-12-13T08:07:15.032Z'
+    label: outage
+    status: 503
+    event_id: s06-failure-04
+    api:
+      error: Read service unavailable
+    screenshot: initial-outage-390.png
+    viewport:
+      width: 390
+      height: 844
+    horizontal_overflow: false
+  - at: '2026-12-13T08:07:15.889Z'
+    action: restore
+    stdout: '{"read": {"active_connections": 0, "blocked": false}}
+
+      '
+  - at: '2026-12-13T08:07:16.356Z'
+    label: restored
+    status: 200
+    event_id: s06-failure-04
+    api:
+      readings:
+      - run_id: f04-20261213-kai-4028
+        event_id: s06-failure-04
+        device_id: SITE-01
+        observed_at: '2026-11-25T12:14:00+00:00'
+        processed_at: '2026-12-13T08:06:19.324543+00:00'
+        sensor_field: room_temperature
+        numeric_value: '31'
+        boolean_value: null
+        unit: deg C
+        status: accepted
+        supplier: null
+        source_id: null
+        source_status: null
+    screenshot: initial-restored-390.png
+    viewport:
+      width: 390
+      height: 844
+    horizontal_overflow: false
+  - at: '2026-12-13T08:07:17.167Z'
+    action: restore
+    stdout: '{"read": {"active_connections": 0, "blocked": false}}
+
+      '
+  clean-rerun:
+  - at: '2026-12-13T08:08:12.244Z'
+    label: trace
+    status: 200
+    event_id: s06-trace-01
+    api:
+      readings:
+      - run_id: f04-20261213-kai-4028
+        event_id: s06-trace-01
+        device_id: SITE-01
+        observed_at: '2026-11-25T12:01:00+00:00'
+        processed_at: '2026-12-13T08:07:50.104901+00:00'
+        sensor_field: room_temperature
+        numeric_value: '31'
+        boolean_value: null
+        unit: deg C
+        status: accepted
+        supplier: null
+        source_id: null
+        source_status: null
+    screenshot: clean-rerun-trace-390.png
+    viewport:
+      width: 390
+      height: 844
+    horizontal_overflow: false
+  - at: '2026-12-13T08:08:12.687Z'
+    label: before
+    status: 200
+    event_id: s06-failure-04
+    api:
+      readings:
+      - run_id: f04-20261213-kai-4028
+        event_id: s06-failure-04
+        device_id: SITE-01
+        observed_at: '2026-11-25T12:14:00+00:00'
+        processed_at: '2026-12-13T08:07:53.088340+00:00'
+        sensor_field: room_temperature
+        numeric_value: '31'
+        boolean_value: null
+        unit: deg C
+        status: accepted
+        supplier: null
+        source_id: null
+        source_status: null
+    screenshot: clean-rerun-before-390.png
+    viewport:
+      width: 390
+      height: 844
+    horizontal_overflow: false
+  - at: '2026-12-13T08:08:13.519Z'
+    action: interrupt
+    stdout: '{"read": {"active_connections": 0, "blocked": true}}
+
+      '
+  - at: '2026-12-13T08:08:13.839Z'
+    label: outage
+    status: 503
+    event_id: s06-failure-04
+    api:
+      error: Read service unavailable
+    screenshot: clean-rerun-outage-390.png
+    viewport:
+      width: 390
+      height: 844
+    horizontal_overflow: false
+  - at: '2026-12-13T08:08:14.614Z'
+    action: restore
+    stdout: '{"read": {"active_connections": 0, "blocked": false}}
+
+      '
+  - at: '2026-12-13T08:08:14.860Z'
+    label: restored
+    status: 200
+    event_id: s06-failure-04
+    api:
+      readings:
+      - run_id: f04-20261213-kai-4028
+        event_id: s06-failure-04
+        device_id: SITE-01
+        observed_at: '2026-11-25T12:14:00+00:00'
+        processed_at: '2026-12-13T08:07:53.088340+00:00'
+        sensor_field: room_temperature
+        numeric_value: '31'
+        boolean_value: null
+        unit: deg C
+        status: accepted
+        supplier: null
+        source_id: null
+        source_status: null
+    screenshot: clean-rerun-restored-390.png
+    viewport:
+      width: 390
+      height: 844
+    horizontal_overflow: false
+  - at: '2026-12-13T08:08:15.645Z'
+    action: restore
+    stdout: '{"read": {"active_connections": 0, "blocked": false}}
+
+      '
+native_captures:
+  initial-observer.jsonl: '{"observed_at": "2026-12-13T08:06:16.758Z", "topic": "128-354/s06/f04-20261213-kai-4028/telemetry/SITE-01",
+    "qos": 1, "retain": false, "event_id": "s06-trace-01", "payload": {"event_id":
+    "s06-trace-01", "run_id": "f04-20261213-kai-4028", "device_id": "SITE-01", "timestamp":
+    "2026-11-25T12:01:00Z", "value": 31, "unit": "deg C", "sensor_field": "room_temperature"}}
+
+    {"observed_at": "2026-12-13T08:06:19.290Z", "topic": "128-354/s06/f04-20261213-kai-4028/telemetry/SITE-01",
+    "qos": 1, "retain": false, "event_id": "s06-failure-04", "payload": {"event_id":
+    "s06-failure-04", "run_id": "f04-20261213-kai-4028", "device_id": "SITE-01", "timestamp":
+    "2026-11-25T12:14:00Z", "failure": "database read outage", "value": 31, "unit":
+    "deg C", "sensor_field": "room_temperature"}}
+
+    '
+  initial-runner.jsonl: '{"observed_at": "2026-12-13T08:06:16.796Z", "topic": "128-354/s06/f04-20261213-kai-4028/telemetry/SITE-01",
+    "qos": 1, "retain": false, "event_id": "s06-trace-01", "payload": {"event_id":
+    "s06-trace-01", "run_id": "f04-20261213-kai-4028", "device_id": "SITE-01", "timestamp":
+    "2026-11-25T12:01:00Z", "value": 31, "unit": "deg C", "sensor_field": "room_temperature"}}
+
+    {"observed_at": "2026-12-13T08:06:19.328Z", "topic": "128-354/s06/f04-20261213-kai-4028/telemetry/SITE-01",
+    "qos": 1, "retain": false, "event_id": "s06-failure-04", "payload": {"event_id":
+    "s06-failure-04", "run_id": "f04-20261213-kai-4028", "device_id": "SITE-01", "timestamp":
+    "2026-11-25T12:14:00Z", "failure": "database read outage", "value": 31, "unit":
+    "deg C", "sensor_field": "room_temperature"}}
+
+    '
+  clean-rerun-observer.jsonl: '{"observed_at": "2026-12-13T08:07:50.053Z", "topic":
+    "128-354/s06/f04-20261213-kai-4028/telemetry/SITE-01", "qos": 1, "retain": false,
+    "event_id": "s06-trace-01", "payload": {"event_id": "s06-trace-01", "run_id":
+    "f04-20261213-kai-4028", "device_id": "SITE-01", "timestamp": "2026-11-25T12:01:00Z",
+    "value": 31, "unit": "deg C", "sensor_field": "room_temperature"}}
+
+    {"observed_at": "2026-12-13T08:07:53.045Z", "topic": "128-354/s06/f04-20261213-kai-4028/telemetry/SITE-01",
+    "qos": 1, "retain": false, "event_id": "s06-failure-04", "payload": {"event_id":
+    "s06-failure-04", "run_id": "f04-20261213-kai-4028", "device_id": "SITE-01", "timestamp":
+    "2026-11-25T12:14:00Z", "failure": "database read outage", "value": 31, "unit":
+    "deg C", "sensor_field": "room_temperature"}}
+
+    '
+  clean-rerun-runner.jsonl: '{"observed_at": "2026-12-13T08:07:50.091Z", "topic":
+    "128-354/s06/f04-20261213-kai-4028/telemetry/SITE-01", "qos": 1, "retain": false,
+    "event_id": "s06-trace-01", "payload": {"event_id": "s06-trace-01", "run_id":
+    "f04-20261213-kai-4028", "device_id": "SITE-01", "timestamp": "2026-11-25T12:01:00Z",
+    "value": 31, "unit": "deg C", "sensor_field": "room_temperature"}}
+
+    {"observed_at": "2026-12-13T08:07:53.087Z", "topic": "128-354/s06/f04-20261213-kai-4028/telemetry/SITE-01",
+    "qos": 1, "retain": false, "event_id": "s06-failure-04", "payload": {"event_id":
+    "s06-failure-04", "run_id": "f04-20261213-kai-4028", "device_id": "SITE-01", "timestamp":
+    "2026-11-25T12:14:00Z", "failure": "database read outage", "value": 31, "unit":
+    "deg C", "sensor_field": "room_temperature"}}
+
+    '
+validation:
+  focused_tests:
+    ran: 25
+    passed: 24
+    skipped: 1
+    log: "/usr/local/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning:\
+      \ Using `httpx` with `starlette.testclient` is deprecated; install `httpx2`\
+      \ instead.\n  from starlette.testclient import TestClient as TestClient  # noqa\n\
+      test_empty_provider (tests.test_dashboard.DashboardTests.test_empty_provider)\
+      \ ... ok\ntest_fresh_fixture_records (tests.test_dashboard.DashboardTests.test_fresh_fixture_records)\
+      \ ... ok\ntest_metadata_escaping (tests.test_dashboard.DashboardTests.test_metadata_escaping)\
+      \ ... ok\ntest_original_values_and_units (tests.test_dashboard.DashboardTests.test_original_values_and_units)\
+      \ ... ok\ntest_routes_and_fixtures (tests.test_dashboard.DashboardTests.test_routes_and_fixtures)\
+      \ ... ok\ntest_zero_false_source_and_fractional_time (tests.test_dashboard.DashboardTests.test_zero_false_source_and_fractional_time)\
+      \ ... ok\ntest_escaped_filters_and_loading_hook (tests.test_dashboard_monitoring.MonitoringTests.test_escaped_filters_and_loading_hook)\
+      \ ... ok\ntest_event_lookup_empty_and_filter_combination (tests.test_dashboard_monitoring.MonitoringTests.test_event_lookup_empty_and_filter_combination)\
+      \ ... ok\ntest_invalid_filters_do_not_read (tests.test_dashboard_monitoring.MonitoringTests.test_invalid_filters_do_not_read)\
+      \ ... ok\ntest_no_runtime_fixture_fallback (tests.test_dashboard_monitoring.MonitoringTests.test_no_runtime_fixture_fallback)\
+      \ ... ok\ntest_safe_503_and_same_event_after_restore (tests.test_dashboard_monitoring.MonitoringTests.test_safe_503_and_same_event_after_restore)\
+      \ ... ok\ntest_site_field_run_scope_and_order (tests.test_dashboard_monitoring.MonitoringTests.test_site_field_run_scope_and_order)\
+      \ ... ok\ntest_actual_connection_error_is_safe_and_same_event_recovers (tests.test_dashboard_sql.DashboardSQLTests.test_actual_connection_error_is_safe_and_same_event_recovers)\
+      \ ... ok\ntest_database_enforces_read_only_and_timeout (tests.test_dashboard_sql.DashboardSQLTests.test_database_enforces_read_only_and_timeout)\
+      \ ... ok\ntest_empty_database_does_not_create_data (tests.test_dashboard_sql.DashboardSQLTests.test_empty_database_does_not_create_data)\
+      \ ... ok\ntest_limit_order_and_lookup_outside_recent_window (tests.test_dashboard_sql.DashboardSQLTests.test_limit_order_and_lookup_outside_recent_window)\
+      \ ... ok\ntest_live_browser_agrees_with_sql (tests.test_dashboard_sql.DashboardSQLTests.test_live_browser_agrees_with_sql)\
+      \ ... skipped 'enable real Edge browser check'\ntest_live_factory_and_original_sql_values_in_html\
+      \ (tests.test_dashboard_sql.DashboardSQLTests.test_live_factory_and_original_sql_values_in_html)\
+      \ ... ok\ntest_run_site_field_filters_and_injection_resistance (tests.test_dashboard_sql.DashboardSQLTests.test_run_site_field_filters_and_injection_resistance)\
+      \ ... ok\ntest_read_and_write_interruption_restore_without_affecting_other_path\
+      \ (tests.test_s06_fault_proxy.PostgreSQLProxyTests.test_read_and_write_interruption_restore_without_affecting_other_path)\
+      \ ... sql_failed raw_retained run=fault-test-82ad92d3b9 event=write-while-down\n\
+      ok\ntest_clean_shutdown_removes_owned_socket (tests.test_s06_fault_proxy.ProxyTests.test_clean_shutdown_removes_owned_socket)\
+      \ ... ok\ntest_control_socket_private_and_existing_path_not_replaced (tests.test_s06_fault_proxy.ProxyTests.test_control_socket_private_and_existing_path_not_replaced)\
+      \ ... ok\ntest_failed_start_cleans_up_its_socket (tests.test_s06_fault_proxy.ProxyTests.test_failed_start_cleans_up_its_socket)\
+      \ ... ok\ntest_interruption_closes_existing_connections_and_isolates_other_side\
+      \ (tests.test_s06_fault_proxy.ProxyTests.test_interruption_closes_existing_connections_and_isolates_other_side)\
+      \ ... ok\ntest_invalid_control_request_cannot_change_gate (tests.test_s06_fault_proxy.ProxyTests.test_invalid_control_request_cannot_change_gate)\
+      \ ... ok\n\n----------------------------------------------------------------------\n\
+      Ran 25 tests in 29.367s\n\nOK (skipped=1)\n"
+  browser: Both phases passed; real Edge, 390 x 844 viewport, full-page screenshots;
+    no HTTP or SQL mocks.
+  read_state_tests:
+    ran: 18
+    passed: 16
+    skipped: 2
+    log: "/usr/local/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning:\
+      \ Using `httpx` with `starlette.testclient` is deprecated; install `httpx2`\
+      \ instead.\n  from starlette.testclient import TestClient as TestClient  # noqa\n\
+      test_missing_configuration_validation_and_no_write_routes (tests.test_s06_state.HTTPReadBoundaryTests.test_missing_configuration_validation_and_no_write_routes)\
+      \ ... ok\ntest_safe_503_for_every_read_and_recovery_without_cached_results (tests.test_s06_state.HTTPReadBoundaryTests.test_safe_503_for_every_read_and_recovery_without_cached_results)\
+      \ ... ok\ntest_actual_device_process_reports_persist_and_correlate (tests.test_s06_state.MQTTStateTests.test_actual_device_process_reports_persist_and_correlate)\
+      \ ... skipped 'requires isolated SQL and S06_STATE_MQTT_TEST=1'\ntest_safe_http_503_and_same_records_after_sql_service_restart\
+      \ (tests.test_s06_state.SQLRestorationTests.test_safe_http_503_and_same_records_after_sql_service_restart)\
+      \ ... skipped 'requires dedicated disposable SQL container'\ntest_concurrent_report_redelivery_commits_only_one_version\
+      \ (tests.test_s06_state.SQLStateTests.test_concurrent_report_redelivery_commits_only_one_version)\
+      \ ... ok\ntest_correlation_group_device_run_isolation_and_pending_command (tests.test_s06_state.SQLStateTests.test_correlation_group_device_run_isolation_and_pending_command)\
+      \ ... ok\ntest_device_snapshot_uses_latest_applied_not_old_or_rejected_report\
+      \ (tests.test_s06_state.SQLStateTests.test_device_snapshot_uses_latest_applied_not_old_or_rejected_report)\
+      \ ... ok\ntest_history_is_idempotent_preserves_metadata_and_rejects_conflicting_records\
+      \ (tests.test_s06_state.SQLStateTests.test_history_is_idempotent_preserves_metadata_and_rejects_conflicting_records)\
+      \ ... ok\ntest_history_ordering_filters_and_rejected_only_device_has_no_fake_state\
+      \ (tests.test_s06_state.SQLStateTests.test_history_ordering_filters_and_rejected_only_device_has_no_fake_state)\
+      \ ... rejected command run=state-test device=SITE-02 command_event_id=rejected-only\
+      \ reason=unknown_command\nok\ntest_migration_is_additive_repeatable_and_preserves_readings\
+      \ (tests.test_s06_state.SQLStateTests.test_migration_is_additive_repeatable_and_preserves_readings)\
+      \ ... ok\ntest_mismatched_command_is_visible_but_not_marked_correlated (tests.test_s06_state.SQLStateTests.test_mismatched_command_is_visible_but_not_marked_correlated)\
+      \ ... ok\ntest_original_readings_and_effects_remain_separate (tests.test_s06_state.SQLStateTests.test_original_readings_and_effects_remain_separate)\
+      \ ... ok\ntest_readonly_filters_limits_and_http_shapes (tests.test_s06_state.SQLStateTests.test_readonly_filters_limits_and_http_shapes)\
+      \ ... ok\ntest_rejected_then_applied_versions_and_duplicates_survive_restart\
+      \ (tests.test_s06_state.SQLStateTests.test_rejected_then_applied_versions_and_duplicates_survive_restart)\
+      \ ... rejected command run=state-test device=SITE-01 command_event_id=command-1\
+      \ reason=run_mismatch\nok\ntest_actual_rejections_and_applied_retry_share_id_but_have_versions\
+      \ (tests.test_s06_state.StateValidationTests.test_actual_rejections_and_applied_retry_share_id_but_have_versions)\
+      \ ... rejected command run=state-test device=SITE-01 command_event_id=command-1\
+      \ reason=run_mismatch\nok\ntest_all_actual_effects_and_off_reports (tests.test_s06_state.StateValidationTests.test_all_actual_effects_and_off_reports)\
+      \ ... ok\ntest_invalid_reports_rejected_without_sql_calls (tests.test_s06_state.StateValidationTests.test_invalid_reports_rejected_without_sql_calls)\
+      \ ... rejected run=state-test reason=report_id_mismatch\nrejected run=state-test\
+      \ reason=run_or_topic_mismatch\nrejected run=state-test reason=invalid_command_id\n\
+      rejected run=state-test reason=invalid_report_time\nrejected run=state-test\
+      \ reason=invalid_report_time\nrejected run=state-test reason=invalid_report_status\n\
+      rejected run=state-test reason=inconsistent_applied_report\nrejected run=state-test\
+      \ reason=inconsistent_applied_report\nrejected run=state-test reason=inconsistent_applied_report\n\
+      rejected run=state-test reason=invalid_actuator_snapshot\nrejected run=state-test\
+      \ reason=inconsistent_applied_report\nrejected run=state-test reason=invalid_json_or_utf8\n\
+      rejected run=state-test reason=invalid_run_id\nrejected run=state-test reason=object_required\n\
+      rejected run=state-test reason=non_finite_number\nrejected run=state-test reason=duplicate_json_key\n\
+      rejected run=state-test reason=run_or_topic_mismatch\nok\ntest_state_subscriber_session_and_commit_ack_boundary\
+      \ (tests.test_s06_state.StateValidationTests.test_state_subscriber_session_and_commit_ack_boundary)\
+      \ ... ok\n\n----------------------------------------------------------------------\n\
+      Ran 18 tests in 2.184s\n\nOK (skipped=2)\n"
+cleanup:
+  owned_containers_removed:
+  - s06-pr17-runtime
+  - s06-pr17-broker
+  - s06-pr17-sql
+  verified_by: docker ps -a --filter label=s06.task=pr17 --format {{.Names}} returned
+    no containers
+  scope: Only containers created in this investigation were stopped and removed.
+screenshots:
+- path: evidence/f04/clean-rerun-before-390.png
+  sha256: 19b2fafc6b03acd62efadf5acb36b26a8f29225cdc5f2d5299fe55a39ea58aaf
+- path: evidence/f04/clean-rerun-outage-390.png
+  sha256: 542bbb56da3577ac2a1267af4a2659dff159cb9cddc884ff406a3998f03094fc
+- path: evidence/f04/clean-rerun-restored-390.png
+  sha256: 9bf4114823a00b251c90fdaac6d3fc42c66c5abf1989eac9c57734d366df0ed6
+- path: evidence/f04/clean-rerun-trace-390.png
+  sha256: c3b84a9ad552a7408ada637cfc3939e3ea139cef2113c374ea69e63883877fce
+- path: evidence/f04/initial-before-390.png
+  sha256: 9bf4114823a00b251c90fdaac6d3fc42c66c5abf1989eac9c57734d366df0ed6
+- path: evidence/f04/initial-outage-390.png
+  sha256: 542bbb56da3577ac2a1267af4a2659dff159cb9cddc884ff406a3998f03094fc
+- path: evidence/f04/initial-restored-390.png
+  sha256: 9bf4114823a00b251c90fdaac6d3fc42c66c5abf1989eac9c57734d366df0ed6
+- path: evidence/f04/initial-trace-390.png
+  sha256: c3b84a9ad552a7408ada637cfc3939e3ea139cef2113c374ea69e63883877fce
