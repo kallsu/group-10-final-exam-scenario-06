@@ -1,5 +1,5 @@
 # Assembled from merged owner handoffs without invented fields.
-# F-03 has no student_id in its handoff; validation remains blocked.
+# F-03 student ID confirmed by the team lead during PR 18 assembly.
 cases:
 - id: F-01
   student_id: '6704864001'
@@ -53,6 +53,7 @@ cases:
   - docs/f02-investigation.md
   - evidence/f02-investigation.yml
 - id: F-03
+  student_id: '6704864021'
   trigger: 'S06-C25 / S06-X25: from a known state, publish the fixture with value
     "invalid" at QoS 1 to 128-354/s06/f03-20261213-ponha/telemetry/SITE-01.'
   observed: Both the initial pass and clean rerun were independently captured at QoS
