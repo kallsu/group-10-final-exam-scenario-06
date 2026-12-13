@@ -1,0 +1,629 @@
+case_id: S06-C08
+run_id: p18-97e7400faf1b4d9c-c08
+namespace: 128-354/s06/p18-97e7400faf1b4d9c-c08
+started_at_utc: '2026-12-13T14:27:52.756677Z'
+status: pass
+observations:
+  known_state:
+    s06_processed_readings: 0
+    s06_raw_events: 0
+    s06_state_reports: 0
+    s06_commands: 0
+  at_59_seconds:
+    run_id: p18-97e7400faf1b4d9c-c08
+    device_id: SITE-01
+    latest_report:
+      run_id: p18-97e7400faf1b4d9c-c08
+      device_id: SITE-01
+      event_id: 82a96f93-727f-4c4d-9e3c-598fb33064dc-state-SITE-01
+      payload_hash: 921790e30780b12f698067d7887975e8042867c3546ffa0cff60db963a0e36c2
+      command_event_id: 82a96f93-727f-4c4d-9e3c-598fb33064dc
+      command: turn lights on
+      status: applied
+      reported_at: '2026-12-13T14:28:04.987823+00:00'
+      received_at: '2026-12-13T14:28:05.284563+00:00'
+      payload:
+        effect:
+          unit: enum
+          field: light_state
+          value: 'on'
+        reason: null
+        run_id: p18-97e7400faf1b4d9c-c08
+        status: applied
+        command: turn lights on
+        actuator: lighting
+        event_id: 82a96f93-727f-4c4d-9e3c-598fb33064dc-state-SITE-01
+        actuators:
+          lighting: 'on'
+          air_conditioner: 'off'
+          ventilation_fan: 'off'
+          smart_power_switch: 'on'
+        device_id: SITE-01
+        reported_at: '2026-12-13T14:28:04.987823Z'
+        reported_state: 'on'
+        command_event_id: 82a96f93-727f-4c4d-9e3c-598fb33064dc
+      correlation_status: matched
+    latest_applied_report:
+      run_id: p18-97e7400faf1b4d9c-c08
+      device_id: SITE-01
+      event_id: 82a96f93-727f-4c4d-9e3c-598fb33064dc-state-SITE-01
+      payload_hash: 921790e30780b12f698067d7887975e8042867c3546ffa0cff60db963a0e36c2
+      command_event_id: 82a96f93-727f-4c4d-9e3c-598fb33064dc
+      command: turn lights on
+      status: applied
+      reported_at: '2026-12-13T14:28:04.987823+00:00'
+      received_at: '2026-12-13T14:28:05.284563+00:00'
+      payload:
+        effect:
+          unit: enum
+          field: light_state
+          value: 'on'
+        reason: null
+        run_id: p18-97e7400faf1b4d9c-c08
+        status: applied
+        command: turn lights on
+        actuator: lighting
+        event_id: 82a96f93-727f-4c4d-9e3c-598fb33064dc-state-SITE-01
+        actuators:
+          lighting: 'on'
+          air_conditioner: 'off'
+          ventilation_fan: 'off'
+          smart_power_switch: 'on'
+        device_id: SITE-01
+        reported_at: '2026-12-13T14:28:04.987823Z'
+        reported_state: 'on'
+        command_event_id: 82a96f93-727f-4c4d-9e3c-598fb33064dc
+      correlation_status: matched
+    actuators:
+      lighting: 'on'
+      air_conditioner: 'off'
+      ventilation_fan: 'off'
+      smart_power_switch: 'on'
+  decisions:
+  - run_id: p18-97e7400faf1b4d9c-c08
+    group_id: GROUP-01
+    tick_id: accept-fe4fb542edfe457e9d53c4d1fd589a27
+    devices:
+    - device_id: SITE-01
+      candidates:
+      - command_event_id: 7660e915-f1fe-4112-8b33-c6de6d680f3e
+        command: turn lights on
+        source: automatic
+        reason: motion_detected
+        selected: false
+      - command_event_id: 82a96f93-727f-4c4d-9e3c-598fb33064dc
+        command: turn lights on
+        source: manual
+        reason: manual_request
+        selected: true
+        dispatch_status: acknowledged
+      selected_commands:
+      - command: turn lights on
+        reason: manual_request
+  - run_id: p18-97e7400faf1b4d9c-c08
+    group_id: GROUP-01
+    tick_id: accept-d6a110f9e27c4234b0ce597e2b9c70c3
+    devices:
+    - device_id: SITE-01
+      candidates:
+      - command_event_id: 93831865-ff4d-451b-ac2f-c69a72616ae9
+        command: turn lights off
+        source: automatic
+        reason: vacant_at_least_60_seconds
+        selected: true
+        dispatch_status: acknowledged
+      selected_commands:
+      - command: turn lights off
+        reason: vacant_at_least_60_seconds
+  commands_and_reports:
+  - run_id: p18-97e7400faf1b4d9c-c08
+    device_id: SITE-01
+    command_event_id: 93831865-ff4d-451b-ac2f-c69a72616ae9
+    command: turn lights off
+    recorded_at: '2026-12-13T14:28:05.403527+00:00'
+    payload:
+      run_id: p18-97e7400faf1b4d9c-c08
+      command: turn lights off
+      event_id: 93831865-ff4d-451b-ac2f-c69a72616ae9
+      device_id: SITE-01
+    metadata:
+      source: automatic
+      actor_id: 13000000-0000-4000-8000-000000000001
+      group_id: GROUP-01
+      selected: true
+      target_id: GROUP-01
+      automation:
+        tick_id: accept-d6a110f9e27c4234b0ce597e2b9c70c3
+        selected_command: turn lights off
+        selection_reason: vacant_at_least_60_seconds
+        candidate_commands:
+        - turn lights off
+      target_type: group
+      candidate_reason: vacant_at_least_60_seconds
+    report_count: 1
+    latest_report:
+      effect:
+        unit: enum
+        field: light_state
+        value: 'off'
+      reason: null
+      run_id: p18-97e7400faf1b4d9c-c08
+      status: applied
+      command: turn lights off
+      actuator: lighting
+      event_id: 93831865-ff4d-451b-ac2f-c69a72616ae9-state-SITE-01
+      actuators:
+        lighting: 'off'
+        air_conditioner: 'off'
+        ventilation_fan: 'off'
+        smart_power_switch: 'on'
+      device_id: SITE-01
+      reported_at: '2026-12-13T14:28:05.732135Z'
+      reported_state: 'off'
+      command_event_id: 93831865-ff4d-451b-ac2f-c69a72616ae9
+    latest_report_hash: d5bb4eaac25dcc56da6f9bcbd30f095a95f7e63b9394b8e800725a3f0be5fdf4
+    report_status: applied
+  - run_id: p18-97e7400faf1b4d9c-c08
+    device_id: SITE-01
+    command_event_id: 7660e915-f1fe-4112-8b33-c6de6d680f3e
+    command: turn lights on
+    recorded_at: '2026-12-13T14:28:04.583317+00:00'
+    payload:
+      run_id: p18-97e7400faf1b4d9c-c08
+      command: turn lights on
+      event_id: 7660e915-f1fe-4112-8b33-c6de6d680f3e
+      device_id: SITE-01
+    metadata:
+      source: automatic
+      actor_id: 13000000-0000-4000-8000-000000000001
+      group_id: GROUP-01
+      selected: false
+      target_id: GROUP-01
+      automation:
+        tick_id: accept-fe4fb542edfe457e9d53c4d1fd589a27
+        selected_command: turn lights on
+        selection_reason: manual_request
+        candidate_commands:
+        - turn lights on
+        - turn lights on
+      target_type: group
+      candidate_reason: motion_detected
+    report_count: 0
+    latest_report: null
+    latest_report_hash: null
+    report_status: awaiting_report
+  - run_id: p18-97e7400faf1b4d9c-c08
+    device_id: SITE-01
+    command_event_id: 82a96f93-727f-4c4d-9e3c-598fb33064dc
+    command: turn lights on
+    recorded_at: '2026-12-13T14:28:04.583317+00:00'
+    payload:
+      run_id: p18-97e7400faf1b4d9c-c08
+      command: turn lights on
+      event_id: 82a96f93-727f-4c4d-9e3c-598fb33064dc
+      device_id: SITE-01
+    metadata:
+      source: manual
+      actor_id: 13000000-0000-4000-8000-000000000001
+      group_id: GROUP-01
+      selected: true
+      target_id: GROUP-01
+      automation:
+        tick_id: accept-fe4fb542edfe457e9d53c4d1fd589a27
+        selected_command: turn lights on
+        selection_reason: manual_request
+        candidate_commands:
+        - turn lights on
+        - turn lights on
+      target_type: group
+      candidate_reason: manual_request
+    report_count: 1
+    latest_report:
+      effect:
+        unit: enum
+        field: light_state
+        value: 'on'
+      reason: null
+      run_id: p18-97e7400faf1b4d9c-c08
+      status: applied
+      command: turn lights on
+      actuator: lighting
+      event_id: 82a96f93-727f-4c4d-9e3c-598fb33064dc-state-SITE-01
+      actuators:
+        lighting: 'on'
+        air_conditioner: 'off'
+        ventilation_fan: 'off'
+        smart_power_switch: 'on'
+      device_id: SITE-01
+      reported_at: '2026-12-13T14:28:04.987823Z'
+      reported_state: 'on'
+      command_event_id: 82a96f93-727f-4c4d-9e3c-598fb33064dc
+    latest_report_hash: 921790e30780b12f698067d7887975e8042867c3546ffa0cff60db963a0e36c2
+    report_status: applied
+  permission_denial_http_status: 403
+  browser:
+  - status: pass
+    case_id: S06-C08
+    run_id: p18-97e7400faf1b4d9c-c08
+    observed_at: '2026-12-13T14:28:07.608Z'
+    readings: []
+    history_text: 'SITE-01 · turn lights off
+
+      Run ID
+
+      p18-97e7400faf1b4d9c-c08
+
+      Command ID
+
+      93831865-ff4d-451b-ac2f-c69a72616ae9
+
+      Recorded at (UTC)
+
+      2026-12-13T14:28:05.403527+00:00
+
+      Source
+
+      automatic
+
+      Decision window
+
+      accept-d6a110f9e27c4234b0ce597e2b9c70c3
+
+      Decision
+
+      Selected
+
+      Winning command
+
+      turn lights off
+
+      Selection reason
+
+      vacant_at_least_60_seconds
+
+
+      Same-window candidates: turn lights off
+
+
+      Report status
+
+      applied
+
+      Report count
+
+      1
+
+      State report ID
+
+      93831865-ff4d-451b-ac2f-c69a72616ae9-state-SITE-01
+
+      Answers command ID
+
+      93831865-ff4d-451b-ac2f-c69a72616ae9
+
+      Device result
+
+      applied
+
+      Reported state
+
+      off
+
+      Reported at (UTC)
+
+      2026-12-13T14:28:05.732135Z
+
+      Device reason
+
+      Not supplied
+
+      Simulated effect from device report
+
+
+      light_state: off enum
+
+
+      Reported actuator snapshot
+
+      lighting
+
+      off
+
+      air_conditioner
+
+      off
+
+      ventilation_fan
+
+      off
+
+      smart_power_switch
+
+      on
+
+      SITE-01 · turn lights on
+
+      Run ID
+
+      p18-97e7400faf1b4d9c-c08
+
+      Command ID
+
+      7660e915-f1fe-4112-8b33-c6de6d680f3e
+
+      Recorded at (UTC)
+
+      2026-12-13T14:28:04.583317+00:00
+
+      Source
+
+      automatic
+
+      Decision window
+
+      accept-fe4fb542edfe457e9d53c4d1fd589a27
+
+      Decision
+
+      Not selected — not dispatched
+
+      Winning command
+
+      turn lights on
+
+      Selection reason
+
+      manual_request
+
+
+      Same-window candidates: turn lights on / turn lights on
+
+
+      This candidate was not dispatched; no effect is expected for it.
+
+
+      SITE-01 · turn lights on
+
+      Run ID
+
+      p18-97e7400faf1b4d9c-c08
+
+      Command ID
+
+      82a96f93-727f-4c4d-9e3c-598fb33064dc
+
+      Recorded at (UTC)
+
+      2026-12-13T14:28:04.583317+00:00
+
+      Source
+
+      manual
+
+      Decision window
+
+      accept-fe4fb542edfe457e9d53c4d1fd589a27
+
+      Decision
+
+      Selected
+
+      Winning command
+
+      turn lights on
+
+      Selection reason
+
+      manual_request
+
+
+      Same-window candidates: turn lights on / turn lights on
+
+
+      Report status
+
+      applied
+
+      Report count
+
+      1
+
+      State report ID
+
+      82a96f93-727f-4c4d-9e3c-598fb33064dc-state-SITE-01
+
+      Answers command ID
+
+      82a96f93-727f-4c4d-9e3c-598fb33064dc
+
+      Device result
+
+      applied
+
+      Reported state
+
+      on
+
+      Reported at (UTC)
+
+      2026-12-13T14:28:04.987823Z
+
+      Device reason
+
+      Not supplied
+
+      Simulated effect from device report
+
+
+      light_state: on enum
+
+
+      Reported actuator snapshot
+
+      lighting
+
+      on
+
+      air_conditioner
+
+      off
+
+      ventilation_fan
+
+      off
+
+      smart_power_switch
+
+      on'
+    screenshot: docs/pr18/submission-full-02/S06-C08-56bb20dd-390.png
+  independent_mqtt:
+  - observed_at: '2026-12-13T14:28:04.964Z'
+    topic: 128-354/s06/p18-97e7400faf1b4d9c-c08/command/SITE-01
+    qos: 1
+    retain: false
+    event_id: 82a96f93-727f-4c4d-9e3c-598fb33064dc
+    payload:
+      event_id: 82a96f93-727f-4c4d-9e3c-598fb33064dc
+      run_id: p18-97e7400faf1b4d9c-c08
+      device_id: SITE-01
+      command: turn lights on
+  - observed_at: '2026-12-13T14:28:05.283Z'
+    topic: 128-354/s06/p18-97e7400faf1b4d9c-c08/state/SITE-01
+    qos: 1
+    retain: false
+    event_id: 82a96f93-727f-4c4d-9e3c-598fb33064dc-state-SITE-01
+    payload:
+      event_id: 82a96f93-727f-4c4d-9e3c-598fb33064dc-state-SITE-01
+      run_id: p18-97e7400faf1b4d9c-c08
+      device_id: SITE-01
+      command_event_id: 82a96f93-727f-4c4d-9e3c-598fb33064dc
+      command: turn lights on
+      status: applied
+      reason: null
+      actuator: lighting
+      reported_state: 'on'
+      effect:
+        field: light_state
+        value: 'on'
+        unit: enum
+      actuators:
+        air_conditioner: 'off'
+        ventilation_fan: 'off'
+        lighting: 'on'
+        smart_power_switch: 'on'
+      reported_at: '2026-12-13T14:28:04.987823Z'
+  - observed_at: '2026-12-13T14:28:05.731Z'
+    topic: 128-354/s06/p18-97e7400faf1b4d9c-c08/command/SITE-01
+    qos: 1
+    retain: false
+    event_id: 93831865-ff4d-451b-ac2f-c69a72616ae9
+    payload:
+      event_id: 93831865-ff4d-451b-ac2f-c69a72616ae9
+      run_id: p18-97e7400faf1b4d9c-c08
+      device_id: SITE-01
+      command: turn lights off
+  - observed_at: '2026-12-13T14:28:06.052Z'
+    topic: 128-354/s06/p18-97e7400faf1b4d9c-c08/state/SITE-01
+    qos: 1
+    retain: false
+    event_id: 93831865-ff4d-451b-ac2f-c69a72616ae9-state-SITE-01
+    payload:
+      event_id: 93831865-ff4d-451b-ac2f-c69a72616ae9-state-SITE-01
+      run_id: p18-97e7400faf1b4d9c-c08
+      device_id: SITE-01
+      command_event_id: 93831865-ff4d-451b-ac2f-c69a72616ae9
+      command: turn lights off
+      status: applied
+      reason: null
+      actuator: lighting
+      reported_state: 'off'
+      effect:
+        field: light_state
+        value: 'off'
+        unit: enum
+      actuators:
+        air_conditioner: 'off'
+        ventilation_fan: 'off'
+        lighting: 'off'
+        smart_power_switch: 'on'
+      reported_at: '2026-12-13T14:28:05.732135Z'
+service_logs:
+  ingestion.s06_main.log: 'connecting run=p18-97e7400faf1b4d9c-c08
+
+    subscribed run=p18-97e7400faf1b4d9c-c08 qos=1
+
+    '
+  ingestion.s06_state_main.log: 'connecting run=p18-97e7400faf1b4d9c-c08
+
+    subscribed run=p18-97e7400faf1b4d9c-c08 qos=1
+
+    stored run=p18-97e7400faf1b4d9c-c08 report=82a96f93-727f-4c4d-9e3c-598fb33064dc-state-SITE-01
+
+    stored run=p18-97e7400faf1b4d9c-c08 report=93831865-ff4d-451b-ac2f-c69a72616ae9-state-SITE-01
+
+    '
+  s06_simulator.device.log: '2026-12-13 14:27:59,389 INFO s06.device starting run=p18-97e7400faf1b4d9c-c08
+    broker=test.mosquitto.org:1883
+
+    2026-12-13 14:28:01,358 INFO s06.device subscribed to 128-354/s06/p18-97e7400faf1b4d9c-c08/command/+
+    on test.mosquitto.org:1883 as s06-p18-97e7400faf1b4d9c-c08-device granted_qos=[1]
+
+    2026-12-13 14:28:04,987 INFO s06.device applied run=p18-97e7400faf1b4d9c-c08 device=SITE-01
+    command_event_id=82a96f93-727f-4c4d-9e3c-598fb33064dc command=''turn lights on''
+    actuator=lighting state=on effect=light_state=on enum
+
+    2026-12-13 14:28:04,988 INFO s06.device reported run=p18-97e7400faf1b4d9c-c08
+    device=SITE-01 event_id=82a96f93-727f-4c4d-9e3c-598fb33064dc-state-SITE-01 command_event_id=82a96f93-727f-4c4d-9e3c-598fb33064dc
+    status=applied rc=0
+
+    2026-12-13 14:28:05,731 INFO s06.device applied run=p18-97e7400faf1b4d9c-c08 device=SITE-01
+    command_event_id=93831865-ff4d-451b-ac2f-c69a72616ae9 command=''turn lights off''
+    actuator=lighting state=off effect=light_state=off enum
+
+    2026-12-13 14:28:05,732 INFO s06.device reported run=p18-97e7400faf1b4d9c-c08
+    device=SITE-01 event_id=93831865-ff4d-451b-ac2f-c69a72616ae9-state-SITE-01 command_event_id=93831865-ff4d-451b-ac2f-c69a72616ae9
+    status=applied rc=0
+
+    '
+  independent-observer.log: 'subscribed to 128-354/s06/p18-97e7400faf1b4d9c-c08/telemetry/+,
+    128-354/s06/p18-97e7400faf1b4d9c-c08/command/+, 128-354/s06/p18-97e7400faf1b4d9c-c08/state/+
+    on test.mosquitto.org:1883 as s06-p18-97e7400faf1b4d9c-c08-observer granted_qos=[1,
+    1, 1]
+
+    {"observed_at": "2026-12-13T14:28:04.964Z", "topic": "128-354/s06/p18-97e7400faf1b4d9c-c08/command/SITE-01",
+    "qos": 1, "retain": false, "event_id": "82a96f93-727f-4c4d-9e3c-598fb33064dc",
+    "payload": {"event_id": "82a96f93-727f-4c4d-9e3c-598fb33064dc", "run_id": "p18-97e7400faf1b4d9c-c08",
+    "device_id": "SITE-01", "command": "turn lights on"}}
+
+    {"observed_at": "2026-12-13T14:28:05.283Z", "topic": "128-354/s06/p18-97e7400faf1b4d9c-c08/state/SITE-01",
+    "qos": 1, "retain": false, "event_id": "82a96f93-727f-4c4d-9e3c-598fb33064dc-state-SITE-01",
+    "payload": {"event_id": "82a96f93-727f-4c4d-9e3c-598fb33064dc-state-SITE-01",
+    "run_id": "p18-97e7400faf1b4d9c-c08", "device_id": "SITE-01", "command_event_id":
+    "82a96f93-727f-4c4d-9e3c-598fb33064dc", "command": "turn lights on", "status":
+    "applied", "reason": null, "actuator": "lighting", "reported_state": "on", "effect":
+    {"field": "light_state", "value": "on", "unit": "enum"}, "actuators": {"air_conditioner":
+    "off", "ventilation_fan": "off", "lighting": "on", "smart_power_switch": "on"},
+    "reported_at": "2026-12-13T14:28:04.987823Z"}}
+
+    {"observed_at": "2026-12-13T14:28:05.731Z", "topic": "128-354/s06/p18-97e7400faf1b4d9c-c08/command/SITE-01",
+    "qos": 1, "retain": false, "event_id": "93831865-ff4d-451b-ac2f-c69a72616ae9",
+    "payload": {"event_id": "93831865-ff4d-451b-ac2f-c69a72616ae9", "run_id": "p18-97e7400faf1b4d9c-c08",
+    "device_id": "SITE-01", "command": "turn lights off"}}
+
+    {"observed_at": "2026-12-13T14:28:06.052Z", "topic": "128-354/s06/p18-97e7400faf1b4d9c-c08/state/SITE-01",
+    "qos": 1, "retain": false, "event_id": "93831865-ff4d-451b-ac2f-c69a72616ae9-state-SITE-01",
+    "payload": {"event_id": "93831865-ff4d-451b-ac2f-c69a72616ae9-state-SITE-01",
+    "run_id": "p18-97e7400faf1b4d9c-c08", "device_id": "SITE-01", "command_event_id":
+    "93831865-ff4d-451b-ac2f-c69a72616ae9", "command": "turn lights off", "status":
+    "applied", "reason": null, "actuator": "lighting", "reported_state": "off", "effect":
+    {"field": "light_state", "value": "off", "unit": "enum"}, "actuators": {"air_conditioner":
+    "off", "ventilation_fan": "off", "lighting": "off", "smart_power_switch": "on"},
+    "reported_at": "2026-12-13T14:28:05.732135Z"}}
+
+    '
+finished_at_utc: '2026-12-13T14:28:08.840190Z'
+final_counts:
+  s06_processed_readings: 0
+  s06_raw_events: 0
+  s06_state_reports: 2
+  s06_commands: 3

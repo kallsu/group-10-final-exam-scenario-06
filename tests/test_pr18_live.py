@@ -1,14 +1,34 @@
 """PR 18 coordinator routing and human-only timing guards; no live fixtures."""
 import threading
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from tools.pr18_live import measurements_page, tick
+from tools.pr18_live import measurements_page, reports_observed, tick, wait_for
 
 
 class LiveCoordinatorTests(unittest.TestCase):
+    def test_independent_report_must_arrive_and_match_before_capture_completes(self):
+        report = {'event_id': 'report-1', 'reported_state': 'off'}
+        rows = [{'metadata': {'selected': True}, 'latest_report': report}]
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'observer.jsonl'
+            self.assertFalse(reports_observed(path, rows))
+            path.write_text('{"topic":')
+            self.assertFalse(reports_observed(path, rows))
+            with self.assertRaises(TimeoutError):
+                wait_for(lambda: reports_observed(path, rows), 'missing report', timeout=0)
+            packet = {'topic': 'run/state/SITE-01', 'payload': {**report, 'reported_state': 'on'}}
+            path.write_text(json.dumps(packet) + '\n')
+            self.assertFalse(reports_observed(path, rows))
+            packet['payload'] = report
+            path.write_text(json.dumps(packet) + '\n')
+            self.assertTrue(reports_observed(path, rows))
+
     def test_single_device_request_does_not_expand_to_the_group(self):
         with patch('tools.pr18_live.api',return_value={}) as call:
             tick(Mock(),{'SITE-01':{'room_temperature':31}},'cool')

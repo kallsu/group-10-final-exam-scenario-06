@@ -1,0 +1,248 @@
+case_id: S06-C20
+run_id: p18-3a4b6d91f7154359-c20
+namespace: 128-354/s06/p18-3a4b6d91f7154359-c20
+started_at_utc: '2026-12-13T14:30:48.994944Z'
+status: pass
+observations:
+  known_state:
+    s06_processed_readings: 0
+    s06_raw_events: 0
+    s06_state_reports: 0
+    s06_commands: 0
+  injections:
+  - native:
+      command:
+      - /tmp/live-env/bin/python
+      - -m
+      - s06_simulator.runner
+      - --case
+      - S06-C20
+      - --run-id
+      - p18-3a4b6d91f7154359-c20
+      - --timeout
+      - '30'
+      - --output
+      - /tmp/tmp9gt0p2nn/14e583201d29494aa4773d917844854f.jsonl
+      started_at_utc: '2026-12-13T14:31:02.586700Z'
+      finished_at_utc: '2026-12-13T14:31:05.879456Z'
+      elapsed_seconds: 3.293
+      exit_code: 0
+      status: pass
+      tests_run: null
+      tests_skipped: null
+      output: 'run_id=p18-3a4b6d91f7154359-c20 target=S06-C20 events=s06-trace-01
+        deliveries=1
+
+        known state: raw journal: 0 stored
+
+        known state: postgres s06_raw_events: 0 stored
+
+        known state: postgres s06_processed_readings: 0 stored
+
+        capturing 128-354/s06/p18-3a4b6d91f7154359-c20/telemetry/+, 128-354/s06/p18-3a4b6d91f7154359-c20/command/+,
+        128-354/s06/p18-3a4b6d91f7154359-c20/state/+ as s06-p18-3a4b6d91f7154359-c20-runner
+
+        published S06-X20 event_id=s06-trace-01 topic=128-354/s06/p18-3a4b6d91f7154359-c20/telemetry/SITE-01
+        at=2026-12-13T14:31:05.743Z broker_ack=yes
+
+        WARNING MQTT disconnected: Normal disconnection
+
+        WARNING MQTT disconnected: Normal disconnection
+
+        observed event_id=s06-trace-01 topic=128-354/s06/p18-3a4b6d91f7154359-c20/telemetry/SITE-01
+        copies=1 first_at=2026-12-13T14:31:05.749Z
+
+        result=pass captured=1 storage_check=absent
+
+        '
+      output_truncated: false
+    mqtt:
+    - observed_at: '2026-12-13T14:31:05.749Z'
+      topic: 128-354/s06/p18-3a4b6d91f7154359-c20/telemetry/SITE-01
+      qos: 1
+      retain: false
+      event_id: s06-trace-01
+      payload:
+        event_id: s06-trace-01
+        run_id: p18-3a4b6d91f7154359-c20
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:01:00Z'
+        value: 31
+        unit: deg C
+        sensor_field: room_temperature
+  telemetry:
+  - event_id: s06-trace-01
+    raw:
+      run_id: p18-3a4b6d91f7154359-c20
+      event_id: s06-trace-01
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:01:00+00:00'
+      received_at: '2026-12-13T14:31:05.746997+00:00'
+      payload:
+        event_id: s06-trace-01
+        run_id: p18-3a4b6d91f7154359-c20
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:01:00Z'
+        value: 31
+        unit: deg C
+        sensor_field: room_temperature
+    processed:
+      run_id: p18-3a4b6d91f7154359-c20
+      event_id: s06-trace-01
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:01:00+00:00'
+      processed_at: '2026-12-13T14:31:05.848185+00:00'
+      sensor_field: room_temperature
+      numeric_value: '31'
+      boolean_value: null
+      unit: deg C
+      status: accepted
+      supplier: null
+      source_id: null
+      source_status: null
+  decisions: []
+  permission_denial_http_status: 403
+  browser:
+  - status: pass
+    case_id: S06-C20
+    run_id: p18-3a4b6d91f7154359-c20
+    observed_at: '2026-12-13T14:31:06.506Z'
+    readings:
+    - event_id: s06-trace-01
+      http_status: 200
+      displayed_text: 'FACILITIES WORKSPACE
+
+
+        Monitoring
+
+
+        Original sensor readings and their source details.
+
+
+        Run ID
+
+        Device / site
+
+        All sites
+
+        SITE-01
+
+        SITE-02
+
+        Sensor field
+
+        All fields
+
+        Room temperature
+
+        Room humidity
+
+        Motion status
+
+        Electricity consumption
+
+        Event ID (optional)
+
+        Retrieve readings
+
+        Event lookup
+
+        1 record
+
+
+        Telemetry acceptance is separate from device state.
+
+
+        Room temperature
+
+        Telemetry accepted
+
+
+        31 deg C
+
+
+        Original reading
+
+
+        Device / site
+
+        SITE-01
+
+        Event ID
+
+        s06-trace-01
+
+        Run ID
+
+        p18-3a4b6d91f7154359-c20
+
+        Observed at (UTC)
+
+        2026-11-25T12:01:00Z
+
+        Supplier
+
+        Not supplied
+
+        Source ID
+
+        Not supplied
+
+        Source status
+
+        Not supplied
+
+        Fictional teaching data · S06 MacroController'
+    screenshot: docs/pr18/submission-full-03/S06-C20-0cd838e1-390.png
+  independent_mqtt:
+  - observed_at: '2026-12-13T14:31:05.748Z'
+    topic: 128-354/s06/p18-3a4b6d91f7154359-c20/telemetry/SITE-01
+    qos: 1
+    retain: false
+    event_id: s06-trace-01
+    payload:
+      event_id: s06-trace-01
+      run_id: p18-3a4b6d91f7154359-c20
+      device_id: SITE-01
+      timestamp: '2026-11-25T12:01:00Z'
+      value: 31
+      unit: deg C
+      sensor_field: room_temperature
+service_logs:
+  ingestion.s06_main.log: 'connecting run=p18-3a4b6d91f7154359-c20
+
+    subscribed run=p18-3a4b6d91f7154359-c20 qos=1
+
+    stored run=p18-3a4b6d91f7154359-c20 event=s06-trace-01
+
+    '
+  ingestion.s06_state_main.log: 'connecting run=p18-3a4b6d91f7154359-c20
+
+    subscribed run=p18-3a4b6d91f7154359-c20 qos=1
+
+    '
+  s06_simulator.device.log: '2026-12-13 14:30:54,782 INFO s06.device starting run=p18-3a4b6d91f7154359-c20
+    broker=test.mosquitto.org:1883
+
+    2026-12-13 14:30:57,079 INFO s06.device subscribed to 128-354/s06/p18-3a4b6d91f7154359-c20/command/+
+    on test.mosquitto.org:1883 as s06-p18-3a4b6d91f7154359-c20-device granted_qos=[1]
+
+    '
+  independent-observer.log: 'subscribed to 128-354/s06/p18-3a4b6d91f7154359-c20/telemetry/+,
+    128-354/s06/p18-3a4b6d91f7154359-c20/command/+, 128-354/s06/p18-3a4b6d91f7154359-c20/state/+
+    on test.mosquitto.org:1883 as s06-p18-3a4b6d91f7154359-c20-observer granted_qos=[1,
+    1, 1]
+
+    {"observed_at": "2026-12-13T14:31:05.748Z", "topic": "128-354/s06/p18-3a4b6d91f7154359-c20/telemetry/SITE-01",
+    "qos": 1, "retain": false, "event_id": "s06-trace-01", "payload": {"event_id":
+    "s06-trace-01", "run_id": "p18-3a4b6d91f7154359-c20", "device_id": "SITE-01",
+    "timestamp": "2026-11-25T12:01:00Z", "value": 31, "unit": "deg C", "sensor_field":
+    "room_temperature"}}
+
+    '
+finished_at_utc: '2026-12-13T14:31:07.592572Z'
+final_counts:
+  s06_processed_readings: 1
+  s06_raw_events: 1
+  s06_state_reports: 0
+  s06_commands: 0

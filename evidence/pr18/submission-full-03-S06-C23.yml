@@ -1,0 +1,584 @@
+case_id: S06-C23
+run_id: p18-b823bacd2d2e483e-c23
+namespace: 128-354/s06/p18-b823bacd2d2e483e-c23
+started_at_utc: '2026-12-13T14:31:46.527939Z'
+status: pass
+observations:
+  known_state:
+    s06_processed_readings: 0
+    s06_raw_events: 0
+    s06_state_reports: 0
+    s06_commands: 0
+  injections:
+  - native:
+      command:
+      - /tmp/live-env/bin/python
+      - -m
+      - s06_simulator.runner
+      - --case
+      - S06-C23
+      - --run-id
+      - p18-b823bacd2d2e483e-c23
+      - --timeout
+      - '30'
+      - --output
+      - /tmp/tmpy10sv7v_/13b5a743e8ca490ba4e7ca9232bb0259.jsonl
+      - --fresh
+      - --deliveries
+      - '2'
+      started_at_utc: '2026-12-13T14:31:59.713047Z'
+      finished_at_utc: '2026-12-13T14:32:06.531520Z'
+      elapsed_seconds: 6.818
+      exit_code: 0
+      status: pass
+      tests_run: null
+      tests_skipped: null
+      output: 'run_id=p18-b823bacd2d2e483e-c23 target=S06-C23 events=1e7aa164-8ca2-45e5-972f-cf3698ef5e18
+        deliveries=2
+
+        known state: raw journal: 0 stored
+
+        known state: postgres s06_raw_events: 0 stored
+
+        known state: postgres s06_processed_readings: 0 stored
+
+        capturing 128-354/s06/p18-b823bacd2d2e483e-c23/telemetry/+, 128-354/s06/p18-b823bacd2d2e483e-c23/command/+,
+        128-354/s06/p18-b823bacd2d2e483e-c23/state/+ as s06-p18-b823bacd2d2e483e-c23-runner
+
+        published S06-X23 event_id=1e7aa164-8ca2-45e5-972f-cf3698ef5e18 topic=128-354/s06/p18-b823bacd2d2e483e-c23/telemetry/SITE-01
+        at=2026-12-13T14:32:05.195Z broker_ack=yes
+
+        published S06-X23 event_id=1e7aa164-8ca2-45e5-972f-cf3698ef5e18 topic=128-354/s06/p18-b823bacd2d2e483e-c23/telemetry/SITE-01
+        at=2026-12-13T14:32:06.434Z broker_ack=yes
+
+        WARNING MQTT disconnected: Normal disconnection
+
+        WARNING MQTT disconnected: Normal disconnection
+
+        observed event_id=1e7aa164-8ca2-45e5-972f-cf3698ef5e18 topic=128-354/s06/p18-b823bacd2d2e483e-c23/telemetry/SITE-01
+        copies=2 first_at=2026-12-13T14:32:05.196Z
+
+        result=pass captured=2 storage_check=absent
+
+        '
+      output_truncated: false
+    mqtt:
+    - observed_at: '2026-12-13T14:32:05.196Z'
+      topic: 128-354/s06/p18-b823bacd2d2e483e-c23/telemetry/SITE-01
+      qos: 1
+      retain: false
+      event_id: 1e7aa164-8ca2-45e5-972f-cf3698ef5e18
+      payload:
+        event_id: 1e7aa164-8ca2-45e5-972f-cf3698ef5e18
+        run_id: p18-b823bacd2d2e483e-c23
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:11:00Z'
+        failure: duplicate delivery
+        value: 31
+        unit: deg C
+        sensor_field: room_temperature
+    - observed_at: '2026-12-13T14:32:06.435Z'
+      topic: 128-354/s06/p18-b823bacd2d2e483e-c23/telemetry/SITE-01
+      qos: 1
+      retain: false
+      event_id: 1e7aa164-8ca2-45e5-972f-cf3698ef5e18
+      payload:
+        event_id: 1e7aa164-8ca2-45e5-972f-cf3698ef5e18
+        run_id: p18-b823bacd2d2e483e-c23
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:11:00Z'
+        failure: duplicate delivery
+        value: 31
+        unit: deg C
+        sensor_field: room_temperature
+  telemetry:
+  - event_id: 1e7aa164-8ca2-45e5-972f-cf3698ef5e18
+    raw:
+      run_id: p18-b823bacd2d2e483e-c23
+      event_id: 1e7aa164-8ca2-45e5-972f-cf3698ef5e18
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:11:00+00:00'
+      received_at: '2026-12-13T14:32:05.198626+00:00'
+      payload:
+        event_id: 1e7aa164-8ca2-45e5-972f-cf3698ef5e18
+        run_id: p18-b823bacd2d2e483e-c23
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:11:00Z'
+        failure: duplicate delivery
+        value: 31
+        unit: deg C
+        sensor_field: room_temperature
+    processed:
+      run_id: p18-b823bacd2d2e483e-c23
+      event_id: 1e7aa164-8ca2-45e5-972f-cf3698ef5e18
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:11:00+00:00'
+      processed_at: '2026-12-13T14:32:05.325043+00:00'
+      sensor_field: room_temperature
+      numeric_value: '31'
+      boolean_value: null
+      unit: deg C
+      status: accepted
+      supplier: null
+      source_id: null
+      source_status: null
+  decisions:
+  - run_id: p18-b823bacd2d2e483e-c23
+    group_id: GROUP-01
+    tick_id: accept-1d64288c8e9b4c31aba2dec3bfbf6649
+    devices:
+    - device_id: SITE-01
+      candidates:
+      - command_event_id: d55fd9f3-b9ee-4b6f-b07b-f880c51377f1
+        command: cool
+        source: automatic
+        reason: temperature_above_28
+        selected: false
+      - command_event_id: 8da31089-7690-4fd7-ab60-6e5411ef1876
+        command: cool
+        source: manual
+        reason: manual_request
+        selected: true
+        dispatch_status: acknowledged
+      selected_commands:
+      - command: cool
+        reason: manual_request
+  commands_and_reports:
+  - run_id: p18-b823bacd2d2e483e-c23
+    device_id: SITE-01
+    command_event_id: 8da31089-7690-4fd7-ab60-6e5411ef1876
+    command: cool
+    recorded_at: '2026-12-13T14:32:06.644243+00:00'
+    payload:
+      run_id: p18-b823bacd2d2e483e-c23
+      command: cool
+      event_id: 8da31089-7690-4fd7-ab60-6e5411ef1876
+      device_id: SITE-01
+    metadata:
+      source: manual
+      actor_id: 13000000-0000-4000-8000-000000000001
+      group_id: GROUP-01
+      selected: true
+      target_id: GROUP-01
+      automation:
+        tick_id: accept-1d64288c8e9b4c31aba2dec3bfbf6649
+        selected_command: cool
+        selection_reason: manual_request
+        candidate_commands:
+        - cool
+        - cool
+      target_type: group
+      candidate_reason: manual_request
+    report_count: 1
+    latest_report:
+      effect:
+        unit: deg C
+        field: room_temperature
+        value: 29
+      reason: null
+      run_id: p18-b823bacd2d2e483e-c23
+      status: applied
+      command: cool
+      actuator: air_conditioner
+      event_id: 8da31089-7690-4fd7-ab60-6e5411ef1876-state-SITE-01
+      actuators:
+        lighting: 'off'
+        air_conditioner: 'on'
+        ventilation_fan: 'off'
+        smart_power_switch: 'on'
+      device_id: SITE-01
+      reported_at: '2026-12-13T14:32:07.064177Z'
+      reported_state: 'on'
+      command_event_id: 8da31089-7690-4fd7-ab60-6e5411ef1876
+    latest_report_hash: adc29ae2b788d947cedfeb5cb32fb0cc49c5170f75cf4b37dc38284260790efb
+    report_status: applied
+  - run_id: p18-b823bacd2d2e483e-c23
+    device_id: SITE-01
+    command_event_id: d55fd9f3-b9ee-4b6f-b07b-f880c51377f1
+    command: cool
+    recorded_at: '2026-12-13T14:32:06.644243+00:00'
+    payload:
+      run_id: p18-b823bacd2d2e483e-c23
+      command: cool
+      event_id: d55fd9f3-b9ee-4b6f-b07b-f880c51377f1
+      device_id: SITE-01
+    metadata:
+      source: automatic
+      actor_id: 13000000-0000-4000-8000-000000000001
+      group_id: GROUP-01
+      selected: false
+      target_id: GROUP-01
+      automation:
+        tick_id: accept-1d64288c8e9b4c31aba2dec3bfbf6649
+        selected_command: cool
+        selection_reason: manual_request
+        candidate_commands:
+        - cool
+        - cool
+      target_type: group
+      candidate_reason: temperature_above_28
+    report_count: 0
+    latest_report: null
+    latest_report_hash: null
+    report_status: awaiting_report
+  permission_denial_http_status: 403
+  browser:
+  - status: pass
+    case_id: S06-C23
+    run_id: p18-b823bacd2d2e483e-c23
+    observed_at: '2026-12-13T14:32:07.940Z'
+    readings:
+    - event_id: 1e7aa164-8ca2-45e5-972f-cf3698ef5e18
+      http_status: 200
+      displayed_text: 'FACILITIES WORKSPACE
+
+
+        Monitoring
+
+
+        Original sensor readings and their source details.
+
+
+        Run ID
+
+        Device / site
+
+        All sites
+
+        SITE-01
+
+        SITE-02
+
+        Sensor field
+
+        All fields
+
+        Room temperature
+
+        Room humidity
+
+        Motion status
+
+        Electricity consumption
+
+        Event ID (optional)
+
+        Retrieve readings
+
+        Event lookup
+
+        1 record
+
+
+        Telemetry acceptance is separate from device state.
+
+
+        Room temperature
+
+        Telemetry accepted
+
+
+        31 deg C
+
+
+        Original reading
+
+
+        Device / site
+
+        SITE-01
+
+        Event ID
+
+        1e7aa164-8ca2-45e5-972f-cf3698ef5e18
+
+        Run ID
+
+        p18-b823bacd2d2e483e-c23
+
+        Observed at (UTC)
+
+        2026-11-25T12:11:00Z
+
+        Supplier
+
+        Not supplied
+
+        Source ID
+
+        Not supplied
+
+        Source status
+
+        Not supplied
+
+        Fictional teaching data · S06 MacroController'
+    history_text: 'SITE-01 · cool
+
+      Run ID
+
+      p18-b823bacd2d2e483e-c23
+
+      Command ID
+
+      8da31089-7690-4fd7-ab60-6e5411ef1876
+
+      Recorded at (UTC)
+
+      2026-12-13T14:32:06.644243+00:00
+
+      Source
+
+      manual
+
+      Decision window
+
+      accept-1d64288c8e9b4c31aba2dec3bfbf6649
+
+      Decision
+
+      Selected
+
+      Winning command
+
+      cool
+
+      Selection reason
+
+      manual_request
+
+
+      Same-window candidates: cool / cool
+
+
+      Report status
+
+      applied
+
+      Report count
+
+      1
+
+      State report ID
+
+      8da31089-7690-4fd7-ab60-6e5411ef1876-state-SITE-01
+
+      Answers command ID
+
+      8da31089-7690-4fd7-ab60-6e5411ef1876
+
+      Device result
+
+      applied
+
+      Reported state
+
+      on
+
+      Reported at (UTC)
+
+      2026-12-13T14:32:07.064177Z
+
+      Device reason
+
+      Not supplied
+
+      Simulated effect from device report
+
+
+      room_temperature: 29 deg C
+
+
+      Reported actuator snapshot
+
+      lighting
+
+      off
+
+      air_conditioner
+
+      on
+
+      ventilation_fan
+
+      off
+
+      smart_power_switch
+
+      on
+
+      SITE-01 · cool
+
+      Run ID
+
+      p18-b823bacd2d2e483e-c23
+
+      Command ID
+
+      d55fd9f3-b9ee-4b6f-b07b-f880c51377f1
+
+      Recorded at (UTC)
+
+      2026-12-13T14:32:06.644243+00:00
+
+      Source
+
+      automatic
+
+      Decision window
+
+      accept-1d64288c8e9b4c31aba2dec3bfbf6649
+
+      Decision
+
+      Not selected — not dispatched
+
+      Winning command
+
+      cool
+
+      Selection reason
+
+      manual_request
+
+
+      Same-window candidates: cool / cool
+
+
+      This candidate was not dispatched; no effect is expected for it.'
+    screenshot: docs/pr18/submission-full-03/S06-C23-9c6b28a4-390.png
+  independent_mqtt:
+  - observed_at: '2026-12-13T14:32:05.195Z'
+    topic: 128-354/s06/p18-b823bacd2d2e483e-c23/telemetry/SITE-01
+    qos: 1
+    retain: false
+    event_id: 1e7aa164-8ca2-45e5-972f-cf3698ef5e18
+    payload:
+      event_id: 1e7aa164-8ca2-45e5-972f-cf3698ef5e18
+      run_id: p18-b823bacd2d2e483e-c23
+      device_id: SITE-01
+      timestamp: '2026-11-25T12:11:00Z'
+      failure: duplicate delivery
+      value: 31
+      unit: deg C
+      sensor_field: room_temperature
+  - observed_at: '2026-12-13T14:32:06.435Z'
+    topic: 128-354/s06/p18-b823bacd2d2e483e-c23/telemetry/SITE-01
+    qos: 1
+    retain: false
+    event_id: 1e7aa164-8ca2-45e5-972f-cf3698ef5e18
+    payload:
+      event_id: 1e7aa164-8ca2-45e5-972f-cf3698ef5e18
+      run_id: p18-b823bacd2d2e483e-c23
+      device_id: SITE-01
+      timestamp: '2026-11-25T12:11:00Z'
+      failure: duplicate delivery
+      value: 31
+      unit: deg C
+      sensor_field: room_temperature
+  - observed_at: '2026-12-13T14:32:07.064Z'
+    topic: 128-354/s06/p18-b823bacd2d2e483e-c23/command/SITE-01
+    qos: 1
+    retain: false
+    event_id: 8da31089-7690-4fd7-ab60-6e5411ef1876
+    payload:
+      event_id: 8da31089-7690-4fd7-ab60-6e5411ef1876
+      run_id: p18-b823bacd2d2e483e-c23
+      device_id: SITE-01
+      command: cool
+  - observed_at: '2026-12-13T14:32:07.406Z'
+    topic: 128-354/s06/p18-b823bacd2d2e483e-c23/state/SITE-01
+    qos: 1
+    retain: false
+    event_id: 8da31089-7690-4fd7-ab60-6e5411ef1876-state-SITE-01
+    payload:
+      event_id: 8da31089-7690-4fd7-ab60-6e5411ef1876-state-SITE-01
+      run_id: p18-b823bacd2d2e483e-c23
+      device_id: SITE-01
+      command_event_id: 8da31089-7690-4fd7-ab60-6e5411ef1876
+      command: cool
+      status: applied
+      reason: null
+      actuator: air_conditioner
+      reported_state: 'on'
+      effect:
+        field: room_temperature
+        value: 29
+        unit: deg C
+      actuators:
+        air_conditioner: 'on'
+        ventilation_fan: 'off'
+        lighting: 'off'
+        smart_power_switch: 'on'
+      reported_at: '2026-12-13T14:32:07.064177Z'
+service_logs:
+  ingestion.s06_main.log: 'connecting run=p18-b823bacd2d2e483e-c23
+
+    subscribed run=p18-b823bacd2d2e483e-c23 qos=1
+
+    stored run=p18-b823bacd2d2e483e-c23 event=1e7aa164-8ca2-45e5-972f-cf3698ef5e18
+
+    duplicate run=p18-b823bacd2d2e483e-c23 event=1e7aa164-8ca2-45e5-972f-cf3698ef5e18
+
+    '
+  ingestion.s06_state_main.log: 'connecting run=p18-b823bacd2d2e483e-c23
+
+    subscribed run=p18-b823bacd2d2e483e-c23 qos=1
+
+    stored run=p18-b823bacd2d2e483e-c23 report=8da31089-7690-4fd7-ab60-6e5411ef1876-state-SITE-01
+
+    '
+  s06_simulator.device.log: '2026-12-13 14:31:55,637 INFO s06.device starting run=p18-b823bacd2d2e483e-c23
+    broker=test.mosquitto.org:1883
+
+    2026-12-13 14:31:56,793 INFO s06.device subscribed to 128-354/s06/p18-b823bacd2d2e483e-c23/command/+
+    on test.mosquitto.org:1883 as s06-p18-b823bacd2d2e483e-c23-device granted_qos=[1]
+
+    2026-12-13 14:32:07,063 INFO s06.device applied run=p18-b823bacd2d2e483e-c23 device=SITE-01
+    command_event_id=8da31089-7690-4fd7-ab60-6e5411ef1876 command=''cool'' actuator=air_conditioner
+    state=on effect=room_temperature=29 deg C
+
+    2026-12-13 14:32:07,064 INFO s06.device reported run=p18-b823bacd2d2e483e-c23
+    device=SITE-01 event_id=8da31089-7690-4fd7-ab60-6e5411ef1876-state-SITE-01 command_event_id=8da31089-7690-4fd7-ab60-6e5411ef1876
+    status=applied rc=0
+
+    '
+  independent-observer.log: 'subscribed to 128-354/s06/p18-b823bacd2d2e483e-c23/telemetry/+,
+    128-354/s06/p18-b823bacd2d2e483e-c23/command/+, 128-354/s06/p18-b823bacd2d2e483e-c23/state/+
+    on test.mosquitto.org:1883 as s06-p18-b823bacd2d2e483e-c23-observer granted_qos=[1,
+    1, 1]
+
+    {"observed_at": "2026-12-13T14:32:05.195Z", "topic": "128-354/s06/p18-b823bacd2d2e483e-c23/telemetry/SITE-01",
+    "qos": 1, "retain": false, "event_id": "1e7aa164-8ca2-45e5-972f-cf3698ef5e18",
+    "payload": {"event_id": "1e7aa164-8ca2-45e5-972f-cf3698ef5e18", "run_id": "p18-b823bacd2d2e483e-c23",
+    "device_id": "SITE-01", "timestamp": "2026-11-25T12:11:00Z", "failure": "duplicate
+    delivery", "value": 31, "unit": "deg C", "sensor_field": "room_temperature"}}
+
+    {"observed_at": "2026-12-13T14:32:06.435Z", "topic": "128-354/s06/p18-b823bacd2d2e483e-c23/telemetry/SITE-01",
+    "qos": 1, "retain": false, "event_id": "1e7aa164-8ca2-45e5-972f-cf3698ef5e18",
+    "payload": {"event_id": "1e7aa164-8ca2-45e5-972f-cf3698ef5e18", "run_id": "p18-b823bacd2d2e483e-c23",
+    "device_id": "SITE-01", "timestamp": "2026-11-25T12:11:00Z", "failure": "duplicate
+    delivery", "value": 31, "unit": "deg C", "sensor_field": "room_temperature"}}
+
+    {"observed_at": "2026-12-13T14:32:07.064Z", "topic": "128-354/s06/p18-b823bacd2d2e483e-c23/command/SITE-01",
+    "qos": 1, "retain": false, "event_id": "8da31089-7690-4fd7-ab60-6e5411ef1876",
+    "payload": {"event_id": "8da31089-7690-4fd7-ab60-6e5411ef1876", "run_id": "p18-b823bacd2d2e483e-c23",
+    "device_id": "SITE-01", "command": "cool"}}
+
+    {"observed_at": "2026-12-13T14:32:07.406Z", "topic": "128-354/s06/p18-b823bacd2d2e483e-c23/state/SITE-01",
+    "qos": 1, "retain": false, "event_id": "8da31089-7690-4fd7-ab60-6e5411ef1876-state-SITE-01",
+    "payload": {"event_id": "8da31089-7690-4fd7-ab60-6e5411ef1876-state-SITE-01",
+    "run_id": "p18-b823bacd2d2e483e-c23", "device_id": "SITE-01", "command_event_id":
+    "8da31089-7690-4fd7-ab60-6e5411ef1876", "command": "cool", "status": "applied",
+    "reason": null, "actuator": "air_conditioner", "reported_state": "on", "effect":
+    {"field": "room_temperature", "value": 29, "unit": "deg C"}, "actuators": {"air_conditioner":
+    "on", "ventilation_fan": "off", "lighting": "off", "smart_power_switch": "on"},
+    "reported_at": "2026-12-13T14:32:07.064177Z"}}
+
+    '
+finished_at_utc: '2026-12-13T14:32:09.335262Z'
+final_counts:
+  s06_processed_readings: 1
+  s06_raw_events: 1
+  s06_state_reports: 1
+  s06_commands: 2

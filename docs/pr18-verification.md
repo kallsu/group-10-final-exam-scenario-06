@@ -1,7 +1,12 @@
 # PR 18 observed verification and remaining gates
 
-Current cost update: [the development estimate](development-cost-estimate.md) records
-22,500 THB using hypothetical hours, pending member confirmation. Annual operating
+Current technical status: two fresh complete 17-case runs and clean-environment
+checks now pass. See [the verification continuation](submission-verification.md).
+Earlier pending-run statements below are historical; final release validation,
+individual records and owner reviews remain pending.
+
+Current cost update: [the development cost calculation](development-cost-estimate.md) records
+22,500 THB using team-confirmed actual hours and a researched salary basis. Annual operating
 costs remain unknown. Earlier statements about deferred costs describe the prior
 state; owner reviews and individual records remain deferred.
 

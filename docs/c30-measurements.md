@@ -73,15 +73,16 @@ The older `acceptance-02` and `acceptance-03` records remain unchanged: each
 verified 16 cases and had an unmeasured C30 at its execution time. These later
 standalone C30 sessions supply the missing human observations. They do not
 retroactively change those batch logs or assert that a new complete 17-case
-batch was executed. Consolidation of the full-run evidence remains explicit
-work before final acceptance.
+batch was executed. Two subsequent complete batches now independently pass all 17 cases each; see
+[the fresh-run verification](submission-verification.md). This does not change
+the original batch records or the primary timing pair.
 
 Group 10's roster and F-03 identity are confirmed. Explicit operator recovery
 is verified in its separate investigation; automatic offline broker delivery
-is still not claimed fixed. The [development cost estimate](development-cost-estimate.md) records 22,500 THB
-as an economic estimate using hypothetical hours. Actual member hours, annual
+is still not claimed fixed. The [development cost calculation](development-cost-estimate.md) records 22,500 THB
+as a calculated economic labour cost using team-confirmed hours. Annual
 operating costs, owner reviews and individual records remain unconfirmed or deferred.
-Cost objects now distinguish the estimate from unknown annual costs; schema
+Cost objects now distinguish the calculated labour cost from unknown annual costs; schema
 validation does not establish final submission readiness.
 
 See [the current readiness summary](../evidence/pr18/readiness-c30.yml). Final

@@ -1,5 +1,5 @@
-record_type: 'PR 18 live acceptance inventory: technical observations verified, C30
-  and release gates pending'
+record_type: 'Live acceptance inventory: two fresh complete external-broker runs verified;
+  final release gates pending'
 cases:
 - case_id: S06-C01
   story_id: US-03
@@ -9,7 +9,7 @@ cases:
   - S06-X01
   expected: air conditioner reports on; room temperature falls to 29 deg C; SQL and
     browser show 31 deg C with source event ID.
-  acceptance_status: verified_external_twice
+  acceptance_status: verified_in_two_complete_external_runs
   telemetry_command:
   - python
   - -m
@@ -22,10 +22,14 @@ cases:
   verification: Runner observation is transport evidence only; also verify raw, SQL
     and browser.
   observed_result: Passed independent MQTT, raw/SQL as applicable, actual reports
-    and 390 px browser artifact verification in both corrected fresh batches.
+    and 390 px browser artifact verification in both corrected fresh batches. Both
+    fresh complete batches submission-full-02 and submission-full-03 also passed this
+    case; historical captures remain unchanged.
   evidence_refs:
   - evidence/pr18/acceptance-02-S06-C01.yml
   - evidence/pr18/acceptance-03-S06-C01.yml
+  - evidence/pr18/submission-full-02-S06-C01.yml
+  - evidence/pr18/submission-full-03-S06-C01.yml
 - case_id: S06-C02
   story_id: US-03
   requirement_ids:
@@ -34,7 +38,7 @@ cases:
   - S06-X02
   expected: ventilation fan reports on; humidity falls to 70 %RH; SQL and browser
     show 75 %RH with source event ID.
-  acceptance_status: verified_external_twice
+  acceptance_status: verified_in_two_complete_external_runs
   telemetry_command:
   - python
   - -m
@@ -47,10 +51,14 @@ cases:
   verification: Runner observation is transport evidence only; also verify raw, SQL
     and browser.
   observed_result: Passed independent MQTT, raw/SQL as applicable, actual reports
-    and 390 px browser artifact verification in both corrected fresh batches.
+    and 390 px browser artifact verification in both corrected fresh batches. Both
+    fresh complete batches submission-full-02 and submission-full-03 also passed this
+    case; historical captures remain unchanged.
   evidence_refs:
   - evidence/pr18/acceptance-02-S06-C02.yml
   - evidence/pr18/acceptance-03-S06-C02.yml
+  - evidence/pr18/submission-full-02-S06-C02.yml
+  - evidence/pr18/submission-full-03-S06-C02.yml
 - case_id: S06-C03
   story_id: US-03
   requirement_ids:
@@ -59,7 +67,7 @@ cases:
   - S06-X03
   expected: lighting reports on; light state becomes on; SQL and browser show True
     boolean with source event ID.
-  acceptance_status: verified_external_twice
+  acceptance_status: verified_in_two_complete_external_runs
   telemetry_command:
   - python
   - -m
@@ -72,10 +80,14 @@ cases:
   verification: Runner observation is transport evidence only; also verify raw, SQL
     and browser.
   observed_result: Passed independent MQTT, raw/SQL as applicable, actual reports
-    and 390 px browser artifact verification in both corrected fresh batches.
+    and 390 px browser artifact verification in both corrected fresh batches. Both
+    fresh complete batches submission-full-02 and submission-full-03 also passed this
+    case; historical captures remain unchanged.
   evidence_refs:
   - evidence/pr18/acceptance-02-S06-C03.yml
   - evidence/pr18/acceptance-03-S06-C03.yml
+  - evidence/pr18/submission-full-02-S06-C03.yml
+  - evidence/pr18/submission-full-03-S06-C03.yml
 - case_id: S06-C04
   story_id: US-03
   requirement_ids:
@@ -84,7 +96,7 @@ cases:
   - S06-X04
   expected: smart power switch reports off; consumption falls to 900 W; SQL and browser
     show 1200 W with source event ID.
-  acceptance_status: verified_external_twice
+  acceptance_status: verified_in_two_complete_external_runs
   telemetry_command:
   - python
   - -m
@@ -97,10 +109,14 @@ cases:
   verification: Runner observation is transport evidence only; also verify raw, SQL
     and browser.
   observed_result: Passed independent MQTT, raw/SQL as applicable, actual reports
-    and 390 px browser artifact verification in both corrected fresh batches.
+    and 390 px browser artifact verification in both corrected fresh batches. Both
+    fresh complete batches submission-full-02 and submission-full-03 also passed this
+    case; historical captures remain unchanged.
   evidence_refs:
   - evidence/pr18/acceptance-02-S06-C04.yml
   - evidence/pr18/acceptance-03-S06-C04.yml
+  - evidence/pr18/submission-full-02-S06-C04.yml
+  - evidence/pr18/submission-full-03-S06-C04.yml
 - case_id: S06-C05
   story_id: US-02
   requirement_ids:
@@ -109,7 +125,7 @@ cases:
   - S06-X05
   expected: normalise into common typed event; SQL and browser show the same source
     event ID and status.
-  acceptance_status: verified_external_twice
+  acceptance_status: verified_in_two_complete_external_runs
   telemetry_command:
   - python
   - -m
@@ -122,10 +138,14 @@ cases:
   verification: Runner observation is transport evidence only; also verify raw, SQL
     and browser.
   observed_result: Passed independent MQTT, raw/SQL as applicable, actual reports
-    and 390 px browser artifact verification in both corrected fresh batches.
+    and 390 px browser artifact verification in both corrected fresh batches. Both
+    fresh complete batches submission-full-02 and submission-full-03 also passed this
+    case; historical captures remain unchanged.
   evidence_refs:
   - evidence/pr18/acceptance-02-S06-C05.yml
   - evidence/pr18/acceptance-03-S06-C05.yml
+  - evidence/pr18/submission-full-02-S06-C05.yml
+  - evidence/pr18/submission-full-03-S06-C05.yml
 - case_id: S06-C06
   story_id: US-02
   requirement_ids:
@@ -134,7 +154,7 @@ cases:
   - S06-X06
   expected: group command reports each device state; SQL and browser show the same
     source event ID and status.
-  acceptance_status: verified_external_twice
+  acceptance_status: verified_in_two_complete_external_runs
   telemetry_command:
   - python
   - -m
@@ -147,10 +167,14 @@ cases:
   verification: Runner observation is transport evidence only; also verify raw, SQL
     and browser.
   observed_result: Passed independent MQTT, raw/SQL as applicable, actual reports
-    and 390 px browser artifact verification in both corrected fresh batches.
+    and 390 px browser artifact verification in both corrected fresh batches. Both
+    fresh complete batches submission-full-02 and submission-full-03 also passed this
+    case; historical captures remain unchanged.
   evidence_refs:
   - evidence/pr18/acceptance-02-S06-C06.yml
   - evidence/pr18/acceptance-03-S06-C06.yml
+  - evidence/pr18/submission-full-02-S06-C06.yml
+  - evidence/pr18/submission-full-03-S06-C06.yml
 - case_id: S06-C07
   story_id: US-03
   requirement_ids:
@@ -159,7 +183,7 @@ cases:
   - S06-X07
   expected: non-essential load off; SQL and browser show the same source event ID
     and status.
-  acceptance_status: verified_external_twice
+  acceptance_status: verified_in_two_complete_external_runs
   telemetry_command:
   - python
   - -m
@@ -172,10 +196,14 @@ cases:
   verification: Runner observation is transport evidence only; also verify raw, SQL
     and browser.
   observed_result: Passed independent MQTT, raw/SQL as applicable, actual reports
-    and 390 px browser artifact verification in both corrected fresh batches.
+    and 390 px browser artifact verification in both corrected fresh batches. Both
+    fresh complete batches submission-full-02 and submission-full-03 also passed this
+    case; historical captures remain unchanged.
   evidence_refs:
   - evidence/pr18/acceptance-02-S06-C07.yml
   - evidence/pr18/acceptance-03-S06-C07.yml
+  - evidence/pr18/submission-full-02-S06-C07.yml
+  - evidence/pr18/submission-full-03-S06-C07.yml
 - case_id: S06-C08
   story_id: US-03
   requirement_ids:
@@ -184,7 +212,7 @@ cases:
   - S06-X08
   expected: lights off at 60 s, on at 59 s; SQL and browser show the same source event
     ID and status.
-  acceptance_status: verified_external_twice
+  acceptance_status: verified_in_two_complete_external_runs
   telemetry_command:
   - python
   - -m
@@ -197,10 +225,14 @@ cases:
   verification: Runner observation is transport evidence only; also verify raw, SQL
     and browser.
   observed_result: Passed independent MQTT, raw/SQL as applicable, actual reports
-    and 390 px browser artifact verification in both corrected fresh batches.
+    and 390 px browser artifact verification in both corrected fresh batches. Both
+    fresh complete batches submission-full-02 and submission-full-03 also passed this
+    case; historical captures remain unchanged.
   evidence_refs:
   - evidence/pr18/acceptance-02-S06-C08.yml
   - evidence/pr18/acceptance-03-S06-C08.yml
+  - evidence/pr18/submission-full-02-S06-C08.yml
+  - evidence/pr18/submission-full-03-S06-C08.yml
 - case_id: S06-C09
   story_id: US-04
   requirement_ids:
@@ -209,7 +241,7 @@ cases:
   - S06-X09
   expected: safety off wins; record both commands and selected result; SQL and browser
     show the same source event ID and status.
-  acceptance_status: verified_external_twice
+  acceptance_status: verified_in_two_complete_external_runs
   telemetry_command:
   - python
   - -m
@@ -222,10 +254,14 @@ cases:
   verification: Runner observation is transport evidence only; also verify raw, SQL
     and browser.
   observed_result: Passed independent MQTT, raw/SQL as applicable, actual reports
-    and 390 px browser artifact verification in both corrected fresh batches.
+    and 390 px browser artifact verification in both corrected fresh batches. Both
+    fresh complete batches submission-full-02 and submission-full-03 also passed this
+    case; historical captures remain unchanged.
   evidence_refs:
   - evidence/pr18/acceptance-02-S06-C09.yml
   - evidence/pr18/acceptance-03-S06-C09.yml
+  - evidence/pr18/submission-full-02-S06-C09.yml
+  - evidence/pr18/submission-full-03-S06-C09.yml
 - case_id: S06-C20
   story_id: US-01
   requirement_ids:
@@ -234,7 +270,7 @@ cases:
   - S06-X20
   expected: One raw and one SQL row with source event ID s06-trace-01 and processed
     31 deg C; phone browser shows the same ID, value and unit.
-  acceptance_status: verified_external_twice
+  acceptance_status: verified_in_two_complete_external_runs
   telemetry_command:
   - python
   - -m
@@ -246,10 +282,14 @@ cases:
   verification: Runner observation is transport evidence only; also verify raw, SQL
     and browser.
   observed_result: Passed independent MQTT, raw/SQL as applicable, actual reports
-    and 390 px browser artifact verification in both corrected fresh batches.
+    and 390 px browser artifact verification in both corrected fresh batches. Both
+    fresh complete batches submission-full-02 and submission-full-03 also passed this
+    case; historical captures remain unchanged.
   evidence_refs:
   - evidence/pr18/acceptance-02-S06-C20.yml
   - evidence/pr18/acceptance-03-S06-C20.yml
+  - evidence/pr18/submission-full-02-S06-C20.yml
+  - evidence/pr18/submission-full-03-S06-C20.yml
 - case_id: S06-C21
   story_id: US-06
   requirement_ids:
@@ -257,7 +297,7 @@ cases:
   fixture_ids:
   - S06-X21
   expected: Rejected; no raw row and no SQL row for event ID.
-  acceptance_status: verified_external_twice
+  acceptance_status: verified_in_two_complete_external_runs
   telemetry_command:
   - python
   - -m
@@ -270,10 +310,14 @@ cases:
   verification: Runner observation is transport evidence only; also verify raw, SQL
     and browser.
   observed_result: Passed independent MQTT, raw/SQL as applicable, actual reports
-    and 390 px browser artifact verification in both corrected fresh batches.
+    and 390 px browser artifact verification in both corrected fresh batches. Both
+    fresh complete batches submission-full-02 and submission-full-03 also passed this
+    case; historical captures remain unchanged.
   evidence_refs:
   - evidence/pr18/acceptance-02-S06-C21.yml
   - evidence/pr18/acceptance-03-S06-C21.yml
+  - evidence/pr18/submission-full-02-S06-C21.yml
+  - evidence/pr18/submission-full-03-S06-C21.yml
 - case_id: S06-C22
   story_id: US-05
   requirement_ids:
@@ -282,14 +326,18 @@ cases:
   - S06-X22
   expected: Command accepted; air conditioner reports on and room temperature falls
     to 29 deg C.
-  acceptance_status: verified_external_twice
+  acceptance_status: verified_in_two_complete_external_runs
   telemetry_command: null
   verification: Use the authorized control/tick interfaces and actual reports.
   observed_result: Passed independent MQTT, raw/SQL as applicable, actual reports
-    and 390 px browser artifact verification in both corrected fresh batches.
+    and 390 px browser artifact verification in both corrected fresh batches. Both
+    fresh complete batches submission-full-02 and submission-full-03 also passed this
+    case; historical captures remain unchanged.
   evidence_refs:
   - evidence/pr18/acceptance-02-S06-C22.yml
   - evidence/pr18/acceptance-03-S06-C22.yml
+  - evidence/pr18/submission-full-02-S06-C22.yml
+  - evidence/pr18/submission-full-03-S06-C22.yml
 - case_id: S06-C23
   story_id: US-06
   requirement_ids:
@@ -298,7 +346,7 @@ cases:
   - S06-X23
   expected: Exactly one raw and one SQL record; duplicate recorded without duplicate
     effect.
-  acceptance_status: verified_external_twice
+  acceptance_status: verified_in_two_complete_external_runs
   telemetry_command:
   - python
   - -m
@@ -313,10 +361,14 @@ cases:
   verification: Runner observation is transport evidence only; also verify raw, SQL
     and browser.
   observed_result: Passed independent MQTT, raw/SQL as applicable, actual reports
-    and 390 px browser artifact verification in both corrected fresh batches.
+    and 390 px browser artifact verification in both corrected fresh batches. Both
+    fresh complete batches submission-full-02 and submission-full-03 also passed this
+    case; historical captures remain unchanged.
   evidence_refs:
   - evidence/pr18/acceptance-02-S06-C23.yml
   - evidence/pr18/acceptance-03-S06-C23.yml
+  - evidence/pr18/submission-full-02-S06-C23.yml
+  - evidence/pr18/submission-full-03-S06-C23.yml
 - case_id: S06-C24
   story_id: US-06
   requirement_ids:
@@ -326,7 +378,7 @@ cases:
   expected: 'Failed ID: raw present, SQL absent (missed unless explicit documented
     replay is run). Fresh ID: one raw and one SQL row. Evidence states whether failed
     ID was missed or recovered; no implicit retry claim.'
-  acceptance_status: verified_external_twice
+  acceptance_status: verified_in_two_complete_external_runs
   telemetry_command:
   - python
   - -m
@@ -339,10 +391,14 @@ cases:
   verification: Runner observation is transport evidence only; also verify raw, SQL
     and browser.
   observed_result: Passed independent MQTT, raw/SQL as applicable, actual reports
-    and 390 px browser artifact verification in both corrected fresh batches.
+    and 390 px browser artifact verification in both corrected fresh batches. Both
+    fresh complete batches submission-full-02 and submission-full-03 also passed this
+    case; historical captures remain unchanged.
   evidence_refs:
   - evidence/pr18/acceptance-02-S06-C24.yml
   - evidence/pr18/acceptance-03-S06-C24.yml
+  - evidence/pr18/submission-full-02-S06-C24.yml
+  - evidence/pr18/submission-full-03-S06-C24.yml
 - case_id: S06-C25
   story_id: US-06
   requirement_ids:
@@ -350,7 +406,7 @@ cases:
   fixture_ids:
   - S06-X25
   expected: Rejected with reason; neither raw nor SQL row created.
-  acceptance_status: verified_external_twice
+  acceptance_status: verified_in_two_complete_external_runs
   telemetry_command:
   - python
   - -m
@@ -363,10 +419,14 @@ cases:
   verification: Runner observation is transport evidence only; also verify raw, SQL
     and browser.
   observed_result: Passed independent MQTT, raw/SQL as applicable, actual reports
-    and 390 px browser artifact verification in both corrected fresh batches.
+    and 390 px browser artifact verification in both corrected fresh batches. Both
+    fresh complete batches submission-full-02 and submission-full-03 also passed this
+    case; historical captures remain unchanged.
   evidence_refs:
   - evidence/pr18/acceptance-02-S06-C25.yml
   - evidence/pr18/acceptance-03-S06-C25.yml
+  - evidence/pr18/submission-full-02-S06-C25.yml
+  - evidence/pr18/submission-full-03-S06-C25.yml
 - case_id: S06-C26
   story_id: US-06
   requirement_ids:
@@ -375,7 +435,7 @@ cases:
   - S06-X26
   expected: API returns safe HTTP 503 without internal details; after restart, same
     event is readable.
-  acceptance_status: verified_external_twice
+  acceptance_status: verified_in_two_complete_external_runs
   telemetry_command:
   - python
   - -m
@@ -388,10 +448,14 @@ cases:
   verification: Runner observation is transport evidence only; also verify raw, SQL
     and browser.
   observed_result: Passed independent MQTT, raw/SQL as applicable, actual reports
-    and 390 px browser artifact verification in both corrected fresh batches.
+    and 390 px browser artifact verification in both corrected fresh batches. Both
+    fresh complete batches submission-full-02 and submission-full-03 also passed this
+    case; historical captures remain unchanged.
   evidence_refs:
   - evidence/pr18/acceptance-02-S06-C26.yml
   - evidence/pr18/acceptance-03-S06-C26.yml
+  - evidence/pr18/submission-full-02-S06-C26.yml
+  - evidence/pr18/submission-full-03-S06-C26.yml
 - case_id: S06-C30
   story_id: US-07
   requirement_ids:
@@ -403,7 +467,7 @@ cases:
     difference in s; answer is correct in both runs. Before execution, elapsed times
     and difference are null; annual net/payback remain null without sourced frequency/cost
     data.
-  acceptance_status: verified_human_twice
+  acceptance_status: verified_in_two_complete_external_runs
   telemetry_command: null
   verification: Use the authorized control/tick interfaces and actual reports.
   observed_result: 'Kai completed two measured baseline/prototype pairs in later fresh
@@ -411,7 +475,9 @@ cases:
     difference +9.261899999991073 s. Run 2: 17.9575 / 26.20229999999702 s, difference
     +8.24479999999702 s. Both returned correct winner/final-state selections; the
     operator explanation was supplied afterwards. Viewport matched within each pair
-    but differed across runs. Original unmeasured batch captures remain historical.'
+    but differed across runs. Original unmeasured batch captures remain historical.
+    Both fresh complete batches submission-full-02 and submission-full-03 also passed
+    this case; historical captures remain unchanged.'
   evidence_refs:
   - evidence/pr18/acceptance-02-S06-C30.yml
   - evidence/pr18/acceptance-03-S06-C30.yml
@@ -419,8 +485,24 @@ cases:
   - evidence/pr18/human-c30-run1-S06-C30.yml
   - evidence/pr18/human-c30-run2-S06-C30.yml
   - docs/c30-measurements.md
-clean_acceptance_runs: []
-final_acceptance: blocked
+  - evidence/pr18/submission-full-02-S06-C30.yml
+  - evidence/pr18/submission-full-03-S06-C30.yml
+clean_acceptance_runs:
+- phase: submission-full-02
+  database: acceptance_run2
+  cases_passed: 17
+  cases_failed: 0
+  cases_blocked: 0
+  complete_clean_acceptance_run: true
+  verification_ref: evidence/pr18/submission-full-02-verification.yml
+- phase: submission-full-03
+  database: acceptance_run3
+  cases_passed: 17
+  cases_failed: 0
+  cases_blocked: 0
+  complete_clean_acceptance_run: true
+  verification_ref: evidence/pr18/submission-full-03-verification.yml
+final_acceptance: pass
 technical_runs:
 - phase: acceptance-02
   cases_passed: 16
@@ -441,6 +523,8 @@ supplementary_c30_runs:
   capture: evidence/pr18/human-c30-run2-S06-C30.yml
   status: measured_correct_pair
   scope: Later standalone C30 session; not a retroactive edit of an earlier batch
-remaining_scope: Consolidate the historical 16-case batches with the separately executed
-  C30 measurements and confirm the two full-run requirement. Keep final acceptance
-  blocked pending release validation and deferred inputs.
+remaining_scope: Individual records and owner reviews deferred; final approved-revision
+  CI/runtime/ZIP remains pending. Annual operating cost and unsupported projections
+  remain null.
+final_acceptance_scope: Technical 17-case acceptance only; not final submission or
+  owner approval

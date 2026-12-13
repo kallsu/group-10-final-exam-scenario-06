@@ -1,15 +1,21 @@
-source_commit: 15faa1d49289c21996e1976c0758ea8eeed1bb7e
-scope: Documentation update with retained human C30 observations; not final release acceptance
+scope: Current submission readiness after two fresh complete runs and clean-environment
+  verification
 group_id: group-10
 submission_ready: false
 completed:
-  - Two standalone human C30 pairs pass the existing capture verifier.
-  - Raw captures and 390 px automated screenshots match the isolated session byte-for-byte.
-  - Run 1 timings populate the primary cost-benefit comparison; Run 2 remains separate.
-  - Both differences are positive; no time savings or monetary benefit is claimed.
-  - Estimated one-time economic development cost is 22500 THB; no cash payment is claimed.
-  - Group roster and assembled F-03 identity are confirmed in merged main.
-  - Explicit operator recovery is separately verified; automatic offline delivery is not claimed fixed.
+- Two standalone human C30 pairs pass the existing capture verifier.
+- Raw captures and 390 px automated screenshots match the isolated session byte-for-byte.
+- Run 1 timings populate the primary cost-benefit comparison; Run 2 remains separate.
+- Both differences are positive; no time savings or monetary benefit is claimed.
+- Calculated one-time economic development cost is 22500 THB; no cash payment is claimed.
+- Group roster and assembled F-03 identity are confirmed in merged main.
+- Explicit operator recovery is separately verified; automatic offline delivery is
+  not claimed fixed.
+- Two fresh complete external-broker runs each passed all 17 cases, including human
+  C30.
+- Clean declared dependencies, compilation, 309 Python tests (49 skipped), and 10
+  frontend tests verified.
+- Team lead confirmed 24 actual hours per member, 120 person-hours total.
 validation:
   c30_cases_passed: 2
   c30_cases_failed: 0
@@ -18,25 +24,35 @@ validation:
   debugging_schema_and_references: pass
   strict_cost_schema: pass
   strict_cost_errors: []
+  complete_clean_acceptance_runs: 2
+  python_tests_total: 309
+  python_tests_skipped: 49
+  python_tests_failed: 0
+  frontend_tests_passed: 10
 deferred:
-  - Member confirmation of actual development hours; 120 person-hours are hypothetical
-  - Sourced annual operating costs and monetary projection inputs
-  - Owner reviews
-  - Individual submission records
+- Sourced annual operating costs and monetary projection inputs
+- Owner reviews
+- Individual submission records
 remaining_release_work:
-  - Consolidate the two historical 16-case batches and later standalone C30 sessions against the two full-run requirement; do not rewrite historical captures as complete 17-case runs.
-  - Verify clean-environment dependency installation, including dashboard dependencies, before release.
-  - Resolve deferred release inputs and run strict validation on the approved final revision.
-  - Run final CI and generate and verify submission records and ZIP from the approved merged revision.
+- Resolve deferred release inputs and run strict validation on the approved final
+  revision.
+- Run final CI and generate and verify submission records and ZIP from the approved
+  merged revision.
 historical_status:
   acceptance_02: 16 passed and C30 blocked when executed; unchanged
   acceptance_03: 16 passed and C30 blocked when executed; unchanged
-  note: Later C30 verification does not retroactively change these batch results.
+  note: Historical results unchanged; new submission-full-02 and submission-full-03
+    independently satisfy the two complete-run requirement.
 evidence_refs:
-  - docs/c30-measurements.md
-  - evidence/pr18/c30-measurements.yml
-  - evidence/pr18/c30-verification.yml
-  - evidence/pr18/acceptance.yml
-  - evidence/cost-benefit.yml
-  - docs/development-cost-estimate.md
-  - docs/pr18-operator-recovery.md
+- docs/c30-measurements.md
+- evidence/pr18/c30-measurements.yml
+- evidence/pr18/c30-verification.yml
+- evidence/pr18/acceptance.yml
+- evidence/cost-benefit.yml
+- docs/development-cost-estimate.md
+- docs/pr18-operator-recovery.md
+- evidence/pr18/submission-full-runs.yml
+- evidence/pr18/submission-clean-environment.yml
+- docs/submission-verification.md
+original_c30_source_commit: 15faa1d49289c21996e1976c0758ea8eeed1bb7e
+continuation_source_main_commit: bf749d5f111f33cb8e54cce09b3dc9a3aa349030

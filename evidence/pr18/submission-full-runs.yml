@@ -1,0 +1,159 @@
+record_type: Two fresh complete external-broker acceptance runs
+source_main_commit: bf749d5f111f33cb8e54cce09b3dc9a3aa349030
+runtime_application_code: Unchanged from source main; evidence coordinator adds bounded
+  independent report wait
+source_hashes:
+- path: group.yml
+  sha256: 001a066816a7c00a361c5bae3c95da7e749c2f46e3ee4a5192dc64060179953a
+- path: tools/pr18_live.py
+  sha256: bac982888ba8d647dd24d446c7ad21b1d59d8e6092b9edf14db1604cdad6bb8f
+- path: tests/test_pr18_live.py
+  sha256: 878f245eb5dbe56c2a8f97a6b7ee49cb842f40f36b947cb32a2ad4e716831e18
+- path: tests/test_submission_contract.py
+  sha256: 7417ee8ea839954a12aa9804d266f7dec518a767274685cd5353ebf3c284fff6
+complete_clean_acceptance_runs: 2
+distinct_case_namespaces: 34
+broker: test.mosquitto.org:1883
+qos: 1
+runs:
+- phase: submission-full-02
+  database: acceptance_run2
+  cases_passed: 17
+  cases_failed: 0
+  cases_blocked: 0
+  complete_clean_acceptance_run: true
+  verification_ref: evidence/pr18/submission-full-02-verification.yml
+  c30:
+    capture: evidence/pr18/submission-full-02-S06-C30.yml
+    baseline_seconds: 23.5555
+    prototype_seconds: 20.31919999999553
+    difference_seconds: -3.2363000000044693
+    operator: Kai
+    viewport:
+      width: 736
+      height: 686
+- phase: submission-full-03
+  database: acceptance_run3
+  cases_passed: 17
+  cases_failed: 0
+  cases_blocked: 0
+  complete_clean_acceptance_run: true
+  verification_ref: evidence/pr18/submission-full-03-verification.yml
+  c30:
+    capture: evidence/pr18/submission-full-03-S06-C30.yml
+    baseline_seconds: 7.28470000000298
+    prototype_seconds: 21.10379999999702
+    difference_seconds: 13.81909999999404
+    operator: Kai
+    viewport:
+      width: 736
+      height: 686
+browser_transport:
+  submission-full-02: Host loopback port 18218 to container port 18218
+  submission-full-03: Host loopback port 18228 to container port 18218; temporary
+    worker changes only task URL port; identical assertions and screenshot viewport
+diagnostic_attempt:
+  phase: submission-full-01
+  counted_as_clean: false
+  reason: C02 independent observer report was absent at capture; batch interrupted
+    during C05. Captures retained unchanged.
+  verification_ref: evidence/pr18/submission-full-01-verification.yml
+setup_note: Second fresh batch initially started before PostgreSQL readiness; no case
+  began. Restarted after pg_isready passed.
+measurement_context: Human baseline then prototype; prior familiarity and practice
+  retained; all elapsed time preserved. Original primary cost timing pair unchanged;
+  repeat results are not averaged or selected for a savings claim.
+release_status: Technical two-run requirement verified; individual records and owner
+  reviews remain deferred; final release build pending
+evidence_refs:
+- docs/submission-verification.md
+- evidence/pr18/submission-clean-environment.yml
+- evidence/pr18/submission-full-02-verification.yml
+- evidence/pr18/submission-full-03-verification.yml
+operator_explanation:
+  text: In both C30 runs, the automatic safety-OFF command overrode the manual ON
+    command because power consumption exceeded 1,000 W, and both SITE-01 and SITE-02
+    reported a final state of OFF.
+  source: Kai, supplied in chat after completing both new timed pairs
+  timing: Separate post-session statement; not included in stopwatch measurement
+  verification: Consistent with both captured decisions and per-site actual OFF reports
+cleanup: Both owned SQL containers and runtime/test containers stopped/removed with
+  their disposable volumes; both host browser workers signalled to stop. No shared
+  database reset.
+artifact_hashes:
+- path: docs/pr18/submission-full-02/S06-C01-fc3c7447-390.png
+  sha256: 21453f361c53513d394b5cb0ccd86bdd4f2244999f0f8f1fd6cacc4ed5947163
+- path: docs/pr18/submission-full-02/S06-C02-da20f9e7-390.png
+  sha256: 7f1be36a2dc050d5e19b6fc0616de2153bba25dda2e3c230192503259e334b92
+- path: docs/pr18/submission-full-02/S06-C03-7d8da372-390.png
+  sha256: 0e3b20bfcae3c436c81401c031f14ea63a50623ab9fae8fcc429bc026b3fcbfa
+- path: docs/pr18/submission-full-02/S06-C04-9ed9b537-390.png
+  sha256: b6fd8ca936a8d8d24fb0ac9f6754dd65f5a757f1b19917f86a76b8f4cbfcf3bd
+- path: docs/pr18/submission-full-02/S06-C05-387a49c5-390.png
+  sha256: dd3859e20737362b884e5eec6598dcc582f1c1c739e3a868c2902f397cc35f5c
+- path: docs/pr18/submission-full-02/S06-C06-4f95824c-390.png
+  sha256: 25d401537b77f9f880939fb5eeed392ccfc1d8d6195bbb252e7eaae50fd26c5f
+- path: docs/pr18/submission-full-02/S06-C07-c92ea0f6-390.png
+  sha256: aacec20637da023689abdc2ef29bd066bb4933215bac7f8bd69d0c1f79668d99
+- path: docs/pr18/submission-full-02/S06-C08-56bb20dd-390.png
+  sha256: a9c9e387bf90b1cde75c499b53a4205ebb32580704b17101d8825509afcf3bca
+- path: docs/pr18/submission-full-02/S06-C09-f8b95207-390.png
+  sha256: 1db030f81c6b928a9824151f4488fda4fb93b01e5a05e41e5eafd6c8cc459aee
+- path: docs/pr18/submission-full-02/S06-C20-a3c1b2e3-390.png
+  sha256: 9442ef2752cbd7ec58c141a671b95f61283dd8e41697401e64c5189ea954ee06
+- path: docs/pr18/submission-full-02/S06-C21-6703e94a-390.png
+  sha256: 87fd736ba3035e117184c7fab37467e7e8263e85da781da3893a7c7f97a66add
+- path: docs/pr18/submission-full-02/S06-C22-9b5b77f1-390.png
+  sha256: 0e7281ccc43a01d838a6f4341936e8f5729c49fc24c3a7e0d576475bd2d94a60
+- path: docs/pr18/submission-full-02/S06-C23-64080eb9-390.png
+  sha256: 6645e9e1bf0ac0e7ace39f0184e8934f9750c3d446365260ff51aa689572d307
+- path: docs/pr18/submission-full-02/S06-C24-bcb5cc73-390.png
+  sha256: ae0c0475afe5aa002eb1d64dc82e24f0513763eef12db1f1b231ba03658eee6d
+- path: docs/pr18/submission-full-02/S06-C25-3e6af774-390.png
+  sha256: 8ef48e679e448e9d4ccbec9533c7c48b121a9da9f54674b644b1c4ef4052f3c2
+- path: docs/pr18/submission-full-02/S06-C26-1ad3e0e0-390.png
+  sha256: f7ffd954ea91c4b9408efacc6651d871633e5a040a4c6f1fd9d1d562211b6212
+- path: docs/pr18/submission-full-02/S06-C26-500902d5-390.png
+  sha256: 39ee5a732c5a762a45c66b4e4fe4b70b66d1ed5cf961b626c7e7e4475d519e10
+- path: docs/pr18/submission-full-02/S06-C26-64e23a65-390.png
+  sha256: 00dc7292c2c0f3837d58555536abe8098ed3ff7cfdd924d02c76749fe01736ee
+- path: docs/pr18/submission-full-02/S06-C30-8530909f-390.png
+  sha256: fa5fc025217017a22645c42ff3212b54ba4044473942c67339432278d2f6d0a6
+- path: docs/pr18/submission-full-03/S06-C01-e85735e1-390.png
+  sha256: 0c2683df38fb68b5fcbad3a53a819aa1d14780da7822cd9ace5e65d8cbccf8ef
+- path: docs/pr18/submission-full-03/S06-C02-d22abed0-390.png
+  sha256: 5b3a4cea587d7f9854b39dba2186a3ccc70613d2e28419e9e730066da859a662
+- path: docs/pr18/submission-full-03/S06-C03-b3fc5986-390.png
+  sha256: eb34dc5ec59e32b708f781c45c6116ab0d9dce1c2f5dec08bc258419b01ef073
+- path: docs/pr18/submission-full-03/S06-C04-5f891331-390.png
+  sha256: 6d46fcab80e3afe9c5952c60317f7830ff977ad291408ac540ec705f879c3e0a
+- path: docs/pr18/submission-full-03/S06-C05-cf7f39aa-390.png
+  sha256: e2d2f2af4a80d962fbec717191f80eb79ef384c038a32600a845fe00886a58aa
+- path: docs/pr18/submission-full-03/S06-C06-9cbdb4cf-390.png
+  sha256: cfbb7d886406b7667c8bbfc3336f739135b825f096973b7d72804ff9398855d2
+- path: docs/pr18/submission-full-03/S06-C07-d99c327b-390.png
+  sha256: 795c420cee5ca40e53a72ea95f7e1e756ae961baff55ff5944e1e55152ae0816
+- path: docs/pr18/submission-full-03/S06-C08-1840bbcb-390.png
+  sha256: 4634884f993dd9e032bd9a6e28d4fbd15b07d839b8d114017fc1d2a40cf8cbe1
+- path: docs/pr18/submission-full-03/S06-C09-270959e0-390.png
+  sha256: 198302c648287426310c35f964123b94d014e1bd4def94b83e4cd2badae131a6
+- path: docs/pr18/submission-full-03/S06-C20-0cd838e1-390.png
+  sha256: 0155893611af90a70b4e643d521a930c8c5197dea4a78dbe55b25fa9b659ac59
+- path: docs/pr18/submission-full-03/S06-C21-fd1846aa-390.png
+  sha256: 362a77418f24377a6c613713504b8020cd656bc656de5c34e9ece4cc4887eaeb
+- path: docs/pr18/submission-full-03/S06-C22-53efabab-390.png
+  sha256: df7ebec60108e968a9b4cd775678eaa221077f2d910a664fdbe0be6b55531ab5
+- path: docs/pr18/submission-full-03/S06-C23-9c6b28a4-390.png
+  sha256: f8b92d8830f51bb1c76ea302b06254f3805af5b03a7f787f0ac25200814e69bc
+- path: docs/pr18/submission-full-03/S06-C24-63691b78-390.png
+  sha256: 5e98d986a9533a0cbb6d2de073fb141e240fc5e4750895f2daf39ae27c2d64cb
+- path: docs/pr18/submission-full-03/S06-C25-8a9eb57e-390.png
+  sha256: 8265a98b1b5288f2332a7ab863cae8e027bf937fff79d3743dd64f8384e05d4c
+- path: docs/pr18/submission-full-03/S06-C26-15b0c925-390.png
+  sha256: 6e240f6f5797dd7533fb4218971872e32c9513b20175b7747c88ebf97cae8141
+- path: docs/pr18/submission-full-03/S06-C26-87123bf1-390.png
+  sha256: e9b7439c4eea538f397e00d5f849db4ca327587e0f5f6955d7c51c46e51b2681
+- path: docs/pr18/submission-full-03/S06-C26-fbaf19da-390.png
+  sha256: 6e240f6f5797dd7533fb4218971872e32c9513b20175b7747c88ebf97cae8141
+- path: docs/pr18/submission-full-03/S06-C30-dd94f112-390.png
+  sha256: 3e2424d521fef5e4c4d2e9576b8570240920802cf5ebc1a703ce0b5fc2b271c3

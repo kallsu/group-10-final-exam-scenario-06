@@ -1,4 +1,4 @@
-# C30 timings are measured; labour cost is estimated; actual hours remain unconfirmed.
+# C30 timings are measured; labour cost is calculated from team-confirmed hours and a sourced salary benchmark.
 requirement_id: S06-R30
 intended_user: Authorized facilities operator
 activity: Identify the selected group command and actual final device states
@@ -31,14 +31,14 @@ one_time_cost:
   value: 22500
   currency: THB
   source: >-
-    Estimated economic development labour for five members at 24 hours each,
+    Calculated economic development labour for five members at 24 actual hours each,
     totaling 120 person-hours. The rate of 187.50 THB/hour uses the lower
     30000 THB/month benchmark for full-stack developers with 0-3 years of
     experience from Adecco Thailand Salary Guide 2026, page 53, divided by
     an assumed 160 working hours/month.
     https://www.adecco.com/-/jssmedia/Project/Adecco/AdeccoTH/adeccothailand_salaryguide2026#page=53
     No additional hardware or setup purchases are assumed. Development hours
-    are hypothetical estimates pending confirmation by each member.
+    were confirmed by the team lead; no independent timesheets were supplied.
     Breakdown and scope: docs/development-cost-estimate.md.
 annual_operating_cost:
   value: null
@@ -60,11 +60,10 @@ assumptions:
   are descriptive of these sessions.
 - The operator explanation was provided after both timed submissions; the timer captured
   correct winner/final-state selections.
-- The 120 person-hours and 160 working hours/month are estimation assumptions, not measured hours.
+- The team lead confirmed 120 actual person-hours; 160 working hours/month is the salary conversion assumption.
 - One-time cost values development economically; it is not an actual salary payment.
 - Annual operating costs remain unknown; all monetary projections remain null.
 missing_inputs:
-- Member confirmation of actual development hours
 - Sourced annual operating costs
 - Task frequency and valued labour basis for monetary projections
 - Owner review of measurements and cost record (deferred)
