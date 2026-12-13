@@ -1,0 +1,68 @@
+record_type: PR 18 delegated PR 12 transport capture
+source:
+  base_commit: b733c6a9fdcce13cdcb4d868bb5ed1c9f2956924
+  working_tree_modified: true
+case_id: S06-C20
+run_id: pr18-trace-00cd35399e5a448e9ed31b170a9f56b8
+namespace: 128-354/s06/pr18-trace-00cd35399e5a448e9ed31b170a9f56b8
+broker:
+  host: test.mosquitto.org
+  port: 1883
+native_result:
+  command:
+  - /usr/local/bin/python
+  - -m
+  - s06_simulator.runner
+  - --case
+  - S06-C20
+  - --run-id
+  - pr18-trace-00cd35399e5a448e9ed31b170a9f56b8
+  - --timeout
+  - '10'
+  - --output
+  - <temporary native capture>
+  started_at_utc: '2026-12-13T09:33:19.679276Z'
+  finished_at_utc: '2026-12-13T09:33:23.795783Z'
+  elapsed_seconds: 4.116
+  exit_code: 0
+  status: pass
+  tests_run: null
+  tests_skipped: null
+  output: 'run_id=pr18-trace-00cd35399e5a448e9ed31b170a9f56b8 target=S06-C20 events=s06-trace-01
+    deliveries=1
+
+    known state: storage check skipped: S06_RAW_DB and DATABASE_URL are not set
+
+    capturing 128-354/s06/pr18-trace-00cd35399e5a448e9ed31b170a9f56b8/telemetry/+,
+    128-354/s06/pr18-trace-00cd35399e5a448e9ed31b170a9f56b8/command/+, 128-354/s06/pr18-trace-00cd35399e5a448e9ed31b170a9f56b8/state/+
+    as s06-pr18-trace-00cd35399e5a448e9ed31b170a9f56b8-runner
+
+    published S06-X20 event_id=s06-trace-01 topic=128-354/s06/pr18-trace-00cd35399e5a448e9ed31b170a9f56b8/telemetry/SITE-01
+    at=2026-12-13T09:33:23.780Z broker_ack=yes
+
+    WARNING MQTT disconnected: Normal disconnection
+
+    WARNING MQTT disconnected: Normal disconnection
+
+    observed event_id=s06-trace-01 topic=128-354/s06/pr18-trace-00cd35399e5a448e9ed31b170a9f56b8/telemetry/SITE-01
+    copies=1 first_at=2026-12-13T09:33:23.780Z
+
+    result=pass captured=1 storage_check=skipped
+
+    '
+  output_truncated: false
+mqtt_observations:
+- observed_at: '2026-12-13T09:33:23.780Z'
+  topic: 128-354/s06/pr18-trace-00cd35399e5a448e9ed31b170a9f56b8/telemetry/SITE-01
+  qos: 1
+  retain: false
+  event_id: s06-trace-01
+  payload:
+    event_id: s06-trace-01
+    run_id: pr18-trace-00cd35399e5a448e9ed31b170a9f56b8
+    device_id: SITE-01
+    timestamp: '2026-11-25T12:01:00Z'
+    value: 31
+    unit: deg C
+    sensor_field: room_temperature
+acceptance_status: unverified

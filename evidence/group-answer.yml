@@ -1,0 +1,102 @@
+architecture: >-
+  S06 retains the Lesson 11 baseline and adds the existing supplier adapters and
+  SITE-01/SITE-02 registry. Ryuu's simulator publishes fictional telemetry through
+  MQTT; James's ingestion validates it, commits the durable SQLite raw journal,
+  then writes raw-mirror and processed PostgreSQL records. Kai's Python monitoring
+  page reads original SQL values. Kass's control page delegates to Ponha's
+  authorized controller and deterministic tick arbitration. Device commands travel
+  through MQTT; the separate device process reports state/effects and James's state
+  subscriber persists correlation. The PR 18 runner only coordinates the existing
+  fixture runner and tests; it neither publishes commands directly nor fabricates
+  reports. Current investigation handoffs use local MQTT; final external-broker
+  acceptance is not established by this record.
+requirements:
+  - id: US-01
+    implementation: >-
+      S06-C20 / R20 / X20: the SQL-backed monitoring page supports run/site/event
+      lookup and original source ID/value/unit/status/time at 390 px. Kai's F-04
+      handoff records local-broker trace and recovery observations. These are owner
+      observations. PR 18 separately observed external C20 transport; its capture
+      skipped storage and does not establish a complete external trace pass.
+    evidence_refs: [docs/f04-investigation.md, evidence/f04-investigation.yml, dashboard/monitoring.py, docs/pr18-verification.md]
+  - id: US-02
+    implementation: >-
+      S06-C05/R05/X05 uses SUP-A/SUP-B normalization. S06-C06/R06/X06 uses GROUP-01
+      across both sites, controller candidates and actual per-device reports. The
+      native supplier/device/control tests and control browser suite exercise these
+      interfaces. PR 18 recorded two public-broker control browser passes, but
+      these are not two complete clean scenario acceptance runs.
+    evidence_refs: [docs/device-gateway.md, docs/control-dashboard-11.md, tests/test_s06_simulator.py, tests/test_control_dashboard_browser.cjs, docs/pr18-verification.md]
+  - id: US-03
+    implementation: >-
+      C01-C04/R01-R04/X01-X04 retain original 31 deg C, 75 percent RH, Boolean
+      motion and 1200 W separately from actual device effects of 29 deg C,
+      70 percent RH, lighting state and 900 W. C07/R07/X07 and C08/R08/X08 use
+      backend UTC schedule and the 59/60-second vacancy boundary. PR 18 delegates
+      those checks to the owners' tests; no backend rule logic is reimplemented.
+    evidence_refs: [docs/controller-10.md, tests/test_s06_device.py, tests/test_s06_automation.py, tests/test_dashboard_sql.py]
+  - id: US-04
+    implementation: >-
+      S06-C09/R09/X09: the backend collects a complete logical tick, records both
+      candidates and dispatches the selected safety OFF. Control and history views
+      display backend selection/reason and actual correlated state. Regression
+      checks verify both arrival orders. PR 18's public-broker control browser
+      observations are recorded separately from full final acceptance.
+    evidence_refs: [docs/controller-10.md, docs/control-dashboard-11.md, tests/test_s06_tick_regressions.py, tests/test_control_dashboard_browser.cjs, docs/pr18-verification.md]
+  - id: US-05
+    implementation: >-
+      S06-C22/R22/X22: the application server checks demo identity/group permission
+      before accepting control. The UI distinguishes collection, dispatch/PUBACK,
+      awaiting reports and actual reported state/effect; denial dispatches nothing.
+      Identity changes clear old results and invalidate pending work. Production
+      presentation never generates state reports.
+    evidence_refs: [docs/controller-09.md, tests/test_dashboard_control.py, tests/test_control_identity_browser.cjs, docs/control-dashboard-11.md, docs/pr18-verification.md]
+  - id: US-06
+    implementation: >-
+      S06-C21/R21/X21 rejects missing numerics before writes. Existing W1-W4
+      handoffs document C23-C26/R23-R26/X23-X26, including one stored duplicate,
+      raw survival and missed SQL after write failure, invalid-number rejection,
+      and safe read 503 with same-event recovery. Debugging assembly preserves
+      each owner's text and local-broker limitations; missing identity and release
+      inputs remain blockers rather than invented evidence.
+    evidence_refs: [evidence/debugging.yml, docs/f01-investigation.md, docs/f02-investigation.md, docs/f03-investigation.md, docs/f04-investigation.md]
+  - id: US-07
+    implementation: >-
+      S06-C30/R30/X30/X31 requires the same human operator and conditions, timing
+      task presentation to the correct safety-OFF/final-OFF answer. No stopwatch
+      measurements, operator details, development hours or cost inputs were supplied
+      for PR 18. Timings/difference and unsupported projections remain null. This
+      story is prepared for measurement, not accepted as complete.
+    evidence_refs: [docs/pr18-reproducibility.md, evidence/cost-benefit.yml, evidence/pr18/acceptance.yml]
+baseline_differences: >-
+  Code inspection of the retained Lesson 11 baseline shows device registration,
+  home telemetry, raw/typed fields on a PostgreSQL telemetry row and manual
+  actuator controls. S06 adds supplier normalization, multi-site grouping,
+  separate durable raw journaling, authorized ticks, schedule/vacancy/power
+  arbitration, separate device reports and the Python dashboard. A same-input
+  baseline/prototype observed comparison has not been supplied; this inspection
+  is not timing evidence and makes no measured savings claim.
+startup_refs: [README.md, docs/pr18-reproducibility.md, docs/recovery-13.md, docs/pr18-verification.md]
+responsible_data_handling: >-
+  Use only fictional sites, suppliers, demo actors and readings. The public MQTT
+  broker is unauthenticated test transport: publish no real identities, credentials
+  or protected information. Credentials stay in server configuration or control
+  authorization headers, not captured URLs/payloads. Command permission is enforced
+  at the backend; read-only services and the teaching dashboard are loopback
+  interfaces, not a new authenticated public deployment. Readings, source IDs,
+  timestamps, command IDs, demo actor references and reported effects are retained
+  for traceability. Run-scoped reset deletes only the selected run's journal/SQL
+  records; retention has no automatic expiry. Dispose of isolated runtime data
+  when reviewed and no longer needed. Real PDPA access/correction/deletion requests
+  and a real retention period require a designated human process before any real
+  deployment; this prototype does not implement or claim that process.
+limitations: >-
+  PR 18 is not submission-ready. A public-broker offline-session recovery test
+  failed; the local-broker equivalent passed and the owner code is unchanged.
+  Required external-broker acceptance and two full clean scenario runs remain
+  pending; regression/transport/control-browser captures do not replace
+  them. C30 operator/timings, roster, hours, costs, personal AI-use/reflection inputs
+  were deferred. The supplied cost schema rejects truthful null timings and the
+  supplied packager excludes supporting capture files referenced by the canonical
+  records. Supplied schema/packager and teammates' handoffs are unchanged. Audit
+  output/checklist records these blockers. No merged-main submission ZIP is claimed.

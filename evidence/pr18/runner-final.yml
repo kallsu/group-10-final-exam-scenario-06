@@ -1,0 +1,123 @@
+record_type: PR 18 final evidence-runner regression
+source:
+  base_commit: b733c6a9fdcce13cdcb4d868bb5ed1c9f2956924
+  working_tree_modified: true
+  file_sha256:
+    tools/s06_evidence.py: b81c4cf810e02a1fec571caf65c0b67f02bb5d9941e72cbbb86436e13b99de98
+    tests/test_s06_evidence.py: b90cacb2156be3fed644212613b88c6aac451768c2f9732d3b7582e963ff534d
+    fixtures/scenario-cases.yml: 7732fe9243b3ec33b0be6ef0885c03c8d50d46bc18feb0a692dc3a0b9591dbf0
+native_result:
+  command:
+  - docker
+  - run
+  - --rm
+  - -v
+  - C:\Users\Kassandra\Documents\Codex\2026-12-12\working-repository-https-github-com-kallsu\work\repository:/repo
+  - s06-pr18-tests
+  - python
+  - -m
+  - unittest
+  - tests.test_s06_evidence
+  - -v
+  started_at_utc: '2026-12-13T09:39:04.926278Z'
+  finished_at_utc: '2026-12-13T09:39:06.403659Z'
+  elapsed_seconds: 1.477
+  exit_code: 0
+  status: pass
+  tests_run: 9
+  tests_skipped: null
+  output: 'test_command_and_stopwatch_capture_cannot_bypass_owner_refusal (tests.test_s06_evidence.EvidenceTests.test_command_and_stopwatch_capture_cannot_bypass_owner_refusal)
+    ... ok
+
+    test_cost_difference_retains_both_signs_and_unknowns (tests.test_s06_evidence.EvidenceTests.test_cost_difference_retains_both_signs_and_unknowns)
+    ... ok
+
+    test_execute_reports_skips_failures_and_redacts_output (tests.test_s06_evidence.EvidenceTests.test_execute_reports_skips_failures_and_redacts_output)
+    ... ok
+
+    test_inventory_covers_the_matrix_without_invented_observations (tests.test_s06_evidence.EvidenceTests.test_inventory_covers_the_matrix_without_invented_observations)
+    ... ok
+
+    test_no_capture_side_effects_when_output_already_exists (tests.test_s06_evidence.EvidenceTests.test_no_capture_side_effects_when_output_already_exists)
+    ... Choose a fresh YAML output path before running a capture
+
+    ok
+
+    test_regressions_call_owner_tests_and_never_promote_acceptance (tests.test_s06_evidence.EvidenceTests.test_regressions_call_owner_tests_and_never_promote_acceptance)
+    ... Checking test_s06_simulator.py
+
+    test_s06_simulator.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_s06_device.py
+
+    test_s06_device.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_s06_storage.py
+
+    test_s06_storage.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_s06_ingestion.py
+
+    test_s06_ingestion.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_s06_runner.py
+
+    test_s06_runner.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_s06_state.py
+
+    test_s06_state.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_s06_control_api.py
+
+    test_s06_control_api.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_s06_automation.py
+
+    test_s06_automation.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_s06_tick_regressions.py
+
+    test_s06_tick_regressions.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_s06_fault_proxy.py
+
+    test_s06_fault_proxy.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_dashboard*.py
+
+    test_dashboard*.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_control_dashboard_cleanup.py
+
+    test_control_dashboard_cleanup.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_submission_contract.py
+
+    test_submission_contract.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_s06_evidence.py
+
+    test_s06_evidence.py: pass_with_skips (tests=1, skipped=1)
+
+    ok
+
+    test_release_audit_rejects_deferred_inputs_and_zip_reference_gaps (tests.test_s06_evidence.EvidenceTests.test_release_audit_rejects_deferred_inputs_and_zip_reference_gaps)
+    ... ok
+
+    test_timeout_and_missing_executable_are_blocked_not_passed (tests.test_s06_evidence.EvidenceTests.test_timeout_and_missing_executable_are_blocked_not_passed)
+    ... ok
+
+    test_yaml_captures_are_append_only_and_size_bounded (tests.test_s06_evidence.EvidenceTests.test_yaml_captures_are_append_only_and_size_bounded)
+    ... ok
+
+
+    ----------------------------------------------------------------------
+
+    Ran 9 tests in 0.688s
+
+
+    OK
+
+    '
+  output_truncated: false

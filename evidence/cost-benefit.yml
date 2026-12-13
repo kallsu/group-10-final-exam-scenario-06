@@ -1,0 +1,31 @@
+# Deliberately incomplete: no operator, hours, currency or cost inputs were supplied.
+# Truthful null readings conflict with the supplied numeric-only timing schema.
+requirement_id: S06-R30
+intended_user: Authorized facilities operator
+activity: Identify the selected group command and actual final device states
+procedure: >-
+  Follow docs/pr18-reproducibility.md. Use the same operator and conditions for
+  baseline manual lookup and prototype lookup. Start at task presentation and stop
+  at a correct safety-OFF/final-OFF answer. Record actual stopwatch seconds and
+  prototype minus baseline, including positive differences. No measurement has
+  been performed or claimed in this draft.
+evidence_refs: [docs/pr18-reproducibility.md, fixtures/scenario-cases.yml]
+baseline:
+  value: null
+  unit: s
+prototype:
+  value: null
+  unit: s
+difference: null
+annual_benefit: null
+annual_net_benefit: null
+simple_payback_years: null
+assumptions:
+  - No synthetic example timing is substituted for an actual observation.
+  - Operator, development hours and cost inputs remain unfilled as requested.
+missing_inputs:
+  - Actual comparable C30 stopwatch observations and correctness checks
+  - Operator and conditions; measurement source/type and reviewer
+  - Actual development hours, currency and sourced deployment/labour/operating costs
+  - Task frequency and valued labour basis for monetary projections
+  - Course-approved resolution of the null-timing/schema conflict

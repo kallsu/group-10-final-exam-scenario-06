@@ -1,0 +1,96 @@
+# Assembled from merged owner handoffs without invented fields.
+# F-03 has no student_id in its handoff; validation remains blocked.
+cases:
+- id: F-01
+  student_id: '6704864001'
+  trigger: 'S06-X23: Publish same event ID twice. From a known state (0 rows for the
+    run in the raw journal and the four S06 tables), python -m s06_simulator.runner
+    --case S06-C23 --deliveries 2 published s06-failure-01 twice with QoS 1 (run f01640d14306a694ff0,
+    2026-12-13, project Compose Mosquitto).'
+  observed: Both copies were acknowledged by the broker and captured by the runner
+    and a separate observer. Ingestion logged stored once and duplicate once. The
+    raw journal, s06_raw_events and s06_processed_readings each held one row (31 deg
+    C, accepted). One authorised tick with that reading gave one cool command; finalizing
+    it again returned the same cached response and published nothing. The device logged
+    one applied and sent one state report (29 deg C); SQL held one command and one
+    state report.
+  diagnosis: 'QoS 1 is at-least-once, so the same event can arrive twice. Ingestion
+    inserts into the raw journal with ON CONFLICT (run_id, event_id) DO NOTHING; the
+    second copy inserted nothing, was logged as duplicate and was not written to SQL.
+    Telemetry does not send commands; one controller tick produced one command, so
+    the effect occurred once. Limitation: the tick reading was entered by hand from
+    the stored value. No defect found.'
+  rerun_outcome: Scoped reset deleted 1 row in each of the 5 places for this run only,
+    then the device was restarted. Rerunning S06-C23 gave copies=2, stored plus duplicate,
+    one row in each table, and a fresh tick (f01-tick-2) gave one cool command, one
+    applied report at 29 deg C and one stored state report.
+  evidence_refs:
+  - fixtures/scenario-cases.yml
+  - docs/f01-investigation.md
+- id: F-02
+  student_id: '6704864008'
+  trigger: 'S06-C24 / S06-X24: interrupt the disposable writer TCP gate with the PR
+    13 fault tool, then publish s06-failure-02 through the PR 12 runner at QoS 1 in
+    namespace 128-354/s06/f02-95d148be5a4a43e1.'
+  observed: In both the initial pass and clean rerun, independent MQTT observation
+    saw the original and fresh IDs. During interruption the original had one durable
+    SQLite raw row, zero SQL raw-mirror rows and zero processed rows; ingestion logged
+    sql_failed raw_retained. The read path stayed reachable and returned HTTP 200
+    with no reading.
+  diagnosis: 'The interrupted write proxy prevents a PostgreSQL connection before
+    the SQL raw-mirror transaction. SQLite commits first and survives the SQL failure.
+    Restoring connectivity permits new connections but performs no replay. Explicit
+    requery found the original ID still absent from SQL: missed, not recovered. No
+    replay was attempted and no implementation defect was found.'
+  rerun_outcome: Restore/check succeeded, the original remained missed, and new ID
+    s06-failure-02-fresh stored one SQL raw row and one accepted processed row with
+    original value 31 deg C. Scoped reset removed only the target run; a separate
+    control run was unchanged. Repeating from zero counts produced the same result.
+    Gates and processes were restored/stopped, and both owned containers removed.
+    Local broker only; test.mosquitto.org:1883 timed out after 60 seconds, so external-broker
+    acceptance remains unverified.
+  evidence_refs:
+  - docs/f02-investigation.md
+  - evidence/f02-investigation.yml
+- id: F-03
+  trigger: 'S06-C25 / S06-X25: from a known state, publish the fixture with value
+    "invalid" at QoS 1 to 128-354/s06/f03-20261213-ponha/telemetry/SITE-01.'
+  observed: Both the initial pass and clean rerun were independently captured at QoS
+    1 with retain false. Ingestion logged rejected with reason numeric_value_required.
+    For event s06-failure-03, SQLite raw, SQL raw and processed counts were all zero.
+    The read API returned HTTP 200 with readings empty; Mosquitto and PostgreSQL stayed
+    healthy.
+  diagnosis: The validator requires a JSON number for numeric sensor fields. The fixture
+    supplies a string, so validate_message rejects it before constructing a RawEvent.
+    IngestionPipeline handles that rejection before either storage call. The fixed
+    reason is logged without the supplied value or payload. No defect was found.
+  rerun_outcome: The scoped reset previewed and cleared only run f03-20261213-ponha;
+    all three relevant stores were already empty. Publishing the same fixture/event
+    ID again produced the same independent QoS 1 capture, rejection reason, zero raw/SQL
+    counts and HTTP 200 empty API result. Services stayed healthy; no outage was injected.
+  evidence_refs:
+  - docs/f03-investigation.md
+  - fixtures/scenario-cases.yml
+  - ingestion/s06_validation.py
+  - ingestion/s06_pipeline.py
+  - evidence/f03-investigation.yml
+- id: F-04
+  student_id: '6704864028'
+  trigger: Seed S06-X26 through QoS 1 MQTT, then interrupt the disposable read gate
+    with tools/s06_fault_proxy.py. Reload the same 390 px monitoring lookup.
+  observed: Read API and dashboard return HTTP 503. API says Read service unavailable;
+    browser says Readings could not be retrieved and offers Retry same request. No
+    stale card or connection details. Direct raw/SQL counts stay one.
+  diagnosis: The deliberately interrupted read connection prevents retrieval, not
+    ingestion or storage. Both existing read boundaries return safe errors. Dashboard
+    SQL reads and the JSON API are separate consumers of the same interrupted read
+    gate.
+  rerun_outcome: Initial and clean local-broker rerun passed. Restoring reads and
+    clicking Retry same request returns the same s06-failure-04 event at 31 deg C
+    without republishing. C20 s06-trace-01 agrees across observer, raw, SQL and 390
+    px UI. External-broker acceptance remains pending.
+  evidence_refs:
+  - docs/f04-investigation.md
+  - evidence/f04-investigation.yml
+  - evidence/f04/initial-outage-390.png
+  - evidence/f04/clean-rerun-restored-390.png

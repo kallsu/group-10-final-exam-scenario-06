@@ -1,0 +1,9 @@
+record_type: PR 18 broker subscription probe, not scenario evidence
+run_id: pr18-probe-9439fd8e1a0e4426acf46b93f3e9afdb
+host: test.mosquitto.org
+port: 1883
+started_at_utc: '2026-12-13T09:30:47.081103Z'
+fixture_published: false
+status: pass
+error_type: null
+finished_at_utc: '2026-12-13T09:30:48.278215Z'

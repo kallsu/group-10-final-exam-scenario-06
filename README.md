@@ -70,6 +70,17 @@ For the assessed prototype, adapt the application-side transport to `test.mosqui
 
 Document the prototype injection, raw and processed lookups, 390 px browser view, authorised command, separate reported state referencing the command ID, and run-scoped reset. Use the [synthetic cases](fixtures/scenario-cases.yml) and preserve the observables when adapting the baseline.
 
+## PR 18 verification and submission preparation
+
+The [PR 18 guide](docs/pr18-reproducibility.md) coordinates the existing fixture,
+reset, recovery and owner-test tools. Run `python -m tools.s06_evidence plan` for
+the 17-case inventory and `python -m tools.s06_evidence audit` for release blockers.
+Regression success does not imply final external-broker acceptance. C30 timings
+remain null until an actual comparable operator measurement is supplied; roster,
+hours and cost inputs remain unfilled. The supplied schema currently rejects null
+timings, so the evidence is a truthful draft and is not submission-ready. Follow
+the guide's two-clean-run, privacy and approved-main ZIP checklist.
+
 ## Project materials
 
 - [Simulator configuration](configurations/) and source for [devices](devices/), [sensors](sensors/), [actuators](actuators/), [Environment](environment/), [Gateway](gateway/), [ingestion](ingestion/), [API](backend-api/) and [dashboard](frontend-web/)

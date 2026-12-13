@@ -1,0 +1,45 @@
+record_type: PR 18 control browser verification; not a full 17-case acceptance run
+phase: '01'
+source:
+  base_commit: b733c6a9fdcce13cdcb4d868bb5ed1c9f2956924
+  working_tree_modified: true
+broker:
+  host: test.mosquitto.org
+  port: 1883
+identity_resolution: test-only fixture; production authorization service unchanged
+actual_device_transport: true
+commands:
+- command:
+  - node
+  - tests/test_control_dashboard_browser.cjs
+  started_at_utc: '2026-12-13T09:33:53.042830Z'
+  finished_at_utc: '2026-12-13T09:34:26.189827Z'
+  elapsed_seconds: 33.147
+  exit_code: 0
+  status: pass
+  tests_run: null
+  tests_skipped: null
+  output: '390px: C06 group reports, C22 correlation, C09 candidates/OFF, permission
+    denial, history/error recovery and layout passed
+
+    1440px: C06 group reports, C22 correlation, C09 candidates/OFF, permission denial,
+    history/error recovery and layout passed
+
+    '
+  output_truncated: false
+- command:
+  - node
+  - tests/test_control_identity_browser.cjs
+  started_at_utc: '2026-12-13T09:34:26.190189Z'
+  finished_at_utc: '2026-12-13T09:34:30.523908Z'
+  elapsed_seconds: 4.334
+  exit_code: 0
+  status: pass
+  tests_run: null
+  tests_skipped: null
+  output: '390px: identity clearing, abort signals, stale success/error/finally/history,
+    in-flight and scheduled poll regressions passed
+
+    '
+  output_truncated: false
+final_acceptance: unverified
