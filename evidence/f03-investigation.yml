@@ -1,0 +1,65 @@
+record_type: PR 16 isolated F-03 investigation capture; not the complete four-case debugging submission
+case_id: S06-C25
+acceptance_id: AC15
+fixture_id: S06-X25
+owner: Ponha
+debugging_case:
+  id: F-03
+  trigger: 'S06-C25 / S06-X25: from a known state, publish the fixture with value "invalid" at QoS 1 to
+    128-354/s06/f03-20261213-ponha/telemetry/SITE-01.'
+  observed: Both the initial pass and clean rerun were independently captured at QoS 1 with retain false. Ingestion
+    logged rejected with reason numeric_value_required. For event s06-failure-03, SQLite raw, SQL raw and processed
+    counts were all zero. The read API returned HTTP 200 with readings empty; Mosquitto and PostgreSQL stayed healthy.
+  diagnosis: 'The validator requires a JSON number for numeric sensor fields. The fixture supplies a string, so
+    validate_message rejects it before constructing a RawEvent. IngestionPipeline handles that rejection before
+    either storage call. The fixed reason is logged without the supplied value or payload. No defect was found.'
+  rerun_outcome: The scoped reset previewed and cleared only run f03-20261213-ponha; all three relevant stores were
+    already empty. Publishing the same fixture/event ID again produced the same independent QoS 1 capture, rejection
+    reason, zero raw/SQL counts and HTTP 200 empty API result. Services stayed healthy; no outage was injected.
+  evidence_refs:
+  - docs/f03-investigation.md
+  - fixtures/scenario-cases.yml
+  - ingestion/s06_validation.py
+  - ingestion/s06_pipeline.py
+environment:
+  revision: 3f03bae8e97d8d4008c67a62c720a6c76c2f4336
+  run_id: f03-20261213-ponha
+  namespace: 128-354/s06/f03-20261213-ponha
+  event_id: s06-failure-03
+  broker: eclipse-mosquitto:2 (isolated local Compose service)
+  broker_port: 11886
+  sql: PostgreSQL 18.6 (isolated local Compose service)
+  sql_port: 25446
+  api: http://127.0.0.1:18086
+  raw_database: /tmp/s06-pr16-f03-evidence/raw.sqlite3
+  passes:
+  - phase: initial
+    published_at: '2026-12-13T06:22:39.476Z'
+    observed_at: '2026-12-13T06:22:39.476Z'
+    reason: numeric_value_required
+    raw_rows: 0
+    sql_raw_rows: 0
+    sql_processed_rows: 0
+    api_status: 200
+    api_body: '{"readings":[]}'
+    runner_result: pass
+    observer_qos: 1
+    observer_retain: false
+  - phase: clean_rerun
+    published_at: '2026-12-13T06:24:01.997Z'
+    observed_at: '2026-12-13T06:24:01.997Z'
+    reason: numeric_value_required
+    raw_rows: 0
+    sql_raw_rows: 0
+    sql_processed_rows: 0
+    api_status: 200
+    api_body: '{"readings":[]}'
+    runner_result: pass
+    observer_qos: 1
+    observer_retain: false
+  external_broker:
+    host: test.mosquitto.org
+    port: 1883
+    result: not_attempted in this investigation
+    status: unverified
+  cleanup: Isolated Compose containers, network, and PostgreSQL volume removed after final zero-row check; temporary raw journal and captures retained under /tmp/s06-pr16-f03-evidence.
