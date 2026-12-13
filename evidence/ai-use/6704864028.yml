@@ -1,29 +1,254 @@
-# Unfilled personal template; not verified submission evidence.
-# Replace every placeholder with your own actual record before submission.
 student_id: "6704864028"
-
 entries:
-  - id: AI-01
-    date_utc: "<actual UTC timestamp>"
-    task_ref: "<scenario requirement or task ID>"
-    tool: ChatGPT
-    model: "<model used>"
-    purpose: >-
-      Describe the purpose of the AI assistance.
-    prompt_excerpt: >-
-      Include an excerpt from the actual prompt.
-    response_excerpt: >-
-      Summarize or quote the relevant AI response.
-    decision: adapted
-    reason: >-
-      Explain why the suggestion was used or modified.
-    output_used: >-
-      Describe which part of the suggestion was used.
-    verification_method: >-
-      Describe how the suggestion was independently checked.
-    verification_result: >-
-      Record the actual verification result.
-    evidence_refs:
-      - "<repository-relative file path>"
-    limitations: >-
-      Describe any relevant limitations.
+- id: AI-01
+  date_utc: "2026-12-10T05:26:45Z"
+  task_ref: "Scenario analysis / PR-04 / PR-06 / PR-17"
+  tool: Codex
+  model: "GPT 6 Astra"
+  purpose: >-
+    Understand the scenario, assigned monitoring responsibilities and acceptance
+    criteria.
+  prompt_excerpt: >-
+    Review SCENARIO.md, TEAM-CONTRIBUTIONS.md and DEVELOPMENT-TIMELINE.md. Explain
+    my responsibilities as Kai and the dependencies on other members.
+  response_excerpt: >-
+    Focus on shared dashboard components, SQL-backed monitoring, C20 trace and C26
+    read failure recovery. Coordinate interfaces with James and shared layout with
+    Kass.
+  decision: adapted
+  reason: >-
+    The suggested breakdown matches the assigned ownership boundaries.
+  output_used: >-
+    Proposed use: Requirements mapping and dependency checklist for PR 04, PR 06
+    and PR 17.
+  verification_method: >-
+    Compare the task breakdown against the scenario and team planning documents.
+  verification_result: >-
+    The supplied planning documents assign these three PRs to Kai. The repository
+    documents the monitoring adapter and F-04 investigation.
+  evidence_refs:
+  - SCENARIO.md
+  - group.yml
+  - dashboard/README.md
+  - docs/f04-investigation.md
+  
+- id: AI-02
+  date_utc: "2026-12-10T05:38:45Z"
+  task_ref: "PR-04 / W4 Shared Dashboard"
+  tool: Codex
+  model: "GPT 6 Astra"
+  purpose: >-
+    Plan reusable Python dashboard components and responsive layout.
+  prompt_excerpt: >-
+    Suggest a shared dashboard structure, navigation and responsive styles for a
+    390 px viewport while keeping monitoring and control components separate.
+  response_excerpt: >-
+    Reuse shared templates and styles, stack cards and filters on narrow screens,
+    wrap long identifiers and keep temporary fixture providers outside production.
+  decision: adapted
+  reason: >-
+    Shared components reduce duplication while keeping monitoring and control ownership
+    distinct.
+  output_used: >-
+    Proposed use: Shared layout organization, navigation conventions and responsive
+    design guidance.
+  verification_method: >-
+    Inspect the shared templates and compare browser layout at 390 px with the scenario
+    requirements.
+  verification_result: >-
+    The monitoring README documents stacked cards, wrapping identifiers and accessible
+    controls. F-04 evidence records no horizontal overflow at 390 px.
+  evidence_refs:
+  - dashboard/templates/base.html
+  - dashboard/templates/components.html
+  - dashboard/static/styles.css
+  - tests/test_dashboard_browser.cjs
+  - dashboard/README.md
+  - evidence/f04/initial-outage-390.png
+  - docs/f04-investigation.md
+  
+- id: AI-03
+  date_utc: "2026-12-10T12:11:16Z"
+  task_ref: "PR-06 / Read-only PostgreSQL Adapter"
+  tool: Codex
+  model: "GPT 6 Astra"
+  purpose: >-
+    Understand how to wire the monitoring dashboard to the existing processed-reading
+    contract.
+  prompt_excerpt: >-
+    Review ProcessedReadingStore and suggest how to implement a separate read-only
+    PostgreSQL adapter without modifying existing ingestion, migration or write
+    logic.
+  response_excerpt: >-
+    Use the existing get and list_readings contract, parameterized queries, read-only
+    transactions, connection cleanup and bounded timeouts. Preserve typed original
+    data.
+  decision: adapted
+  reason: >-
+    The proposed approach respects the narrow PR 06 ownership exception.
+  output_used: >-
+    Proposed use: Read-only adapter integration, run-scoped queries and retrieval
+    error handling guidance.
+  verification_method: >-
+    Inspect the adapter and run SQL integration checks against a disposable database.
+    Compare returned fields with stored rows.
+  verification_result: >-
+    The monitoring README documents read-only transactions, parameterized queries,
+    five-second timeouts and typed readings. The F-04 record documents unchanged
+    persisted rows and successful same-event retrieval.
+  evidence_refs:
+  - dashboard/sql_reader.py
+  - dashboard/app.py
+  - dashboard/README.md
+  - tests/test_dashboard_sql.py
+  - tests/test_dashboard_sql_browser.cjs
+  - evidence/f04-investigation.yml
+  
+- id: AI-04
+  date_utc: "2026-12-10T12:18:16Z"
+  task_ref: "PR-06 / Monitoring UI / S06-C01-C04"
+  tool: Codex
+  model: "GPT 6 Astra"
+  purpose: >-
+    Review filters, exact event lookup, original readings and retrieval states.
+  prompt_excerpt: >-
+    Review my monitoring implementation and suggest improvements to filtering, event
+    lookup, original reading presentation and loading, empty and error states.
+  response_excerpt: >-
+    Keep queries run-scoped, distinguish missing rows from retrieval failures, preserve
+    original sensor values and metadata, and retain the same request for retry after
+    HTTP 503.
+  decision: adapted
+  reason: >-
+    The approach prevents misleading readings and supports recovery without changing
+    the original event.
+  output_used: >-
+    Proposed use: Filter validation, exact lookup, original metadata display and
+    safe retry presentation.
+  verification_method: >-
+    Compare displayed fields with processed SQL rows and inspect empty, loading
+    and error states.
+  verification_result: >-
+    The monitoring README documents exact lookup, run and site/field filters and
+    safe 503 handling. F-04 records no stale cards during outage and restoration
+    of the same event at 31 degrees C.
+  evidence_refs:
+  - dashboard/monitoring.py
+  - dashboard/templates/monitoring.html
+  - dashboard/static/monitoring.js
+  - tests/test_dashboard_monitoring.py
+  - dashboard/README.md
+  - evidence/f04-investigation.yml
+  
+- id: AI-05
+  date_utc: "2026-12-10T12:25:16Z"
+  task_ref: "PR-04 / PR-06 / PR-17 Monitoring Tests"
+  tool: Codex
+  model: "GPT 6 Astra"
+  purpose: >-
+    Identify monitoring unit, SQL integration and browser test coverage.
+  prompt_excerpt: >-
+    Suggest test cases and assertions for filtering, event lookup, original metadata,
+    read failures and responsive layout without duplicating backend tests.
+  response_excerpt: >-
+    Check valid and unknown IDs, run isolation, typed values including false and
+    zero, safe errors, same-event recovery and browser agreement at 390 px. Distinguish
+    contract tests from actual fault tests.
+  decision: adapted
+  reason: >-
+    These checks target the monitoring boundary and avoid treating simulated errors
+    as live fault evidence.
+  output_used: >-
+    Proposed use: Test case selection, SQL/browser field comparisons and responsive
+    verification assertions.
+  verification_method: >-
+    Review test files and fixture matrix; execute relevant tests and compare browser
+    output with SQL.
+  verification_result: >-
+    The F-04 investigation records successful initial and clean local-broker runs,
+    safe errors, same-event recovery and C20 agreement at 390 px. Later project
+    acceptance records two complete runs with 17 passing cases each.
+  evidence_refs:
+  - fixtures/scenario-cases.yml
+  - tests/test_dashboard_monitoring.py
+  - tests/test_dashboard_sql.py
+  - tests/test_dashboard_sql_browser.cjs
+  - tests/test_monitoring_f04_browser.cjs
+  - evidence/f04-investigation.yml
+  - evidence/pr18/submission-full-runs.yml
+  
+- id: AI-06
+  date_utc: "2026-12-13T08:48:30Z"
+  task_ref: "PR-17 / W4 F-04 / S06-C26 / S06-C20"
+  tool: Codex
+  model: "GPT 6 Astra"
+  purpose: >-
+    Plan SQL read interruption, recovery and end-to-end monitoring trace.
+  prompt_excerpt: >-
+    Guide me through C26 and C20 verification, including the approved fault hook,
+    same-event recovery, independent MQTT observation and evidence collection.
+  response_excerpt: >-
+    Seed known events, interrupt only the read gate, verify safe HTTP 503 and unchanged
+    storage, restore reads and retry the same event. Trace s06-trace-01 through
+    observer, raw storage, SQL and browser, then rerun cleanly.
+  decision: adapted
+  reason: >-
+    The procedure distinguishes temporary retrieval failure from data loss and retains
+    the original event.
+  output_used: >-
+    Proposed use: Fault investigation sequence, same-event checks, trace comparison
+    and evidence checklist.
+  verification_method: >-
+    Compare pre-fault, outage and restored HTTP responses and storage records; inspect
+    independent observation and 390 px screenshots.
+  verification_result: >-
+    PR 17 documents initial and clean local-broker passes, HTTP 503 during read
+    interruption, recovery of s06-failure-04 without republishing, and C20 agreement.
+    The external broker failed during PR 17; later PR 18 records two complete external-broker
+    acceptance runs.
+  evidence_refs:
+  - tools/s06_fault_proxy.py
+  - docs/f04-investigation.md
+  - evidence/f04-investigation.yml
+  - evidence/f04/initial-outage-390.png
+  - evidence/f04/clean-rerun-restored-390.png
+  - evidence/f04/clean-rerun-trace-390.png
+  - evidence/pr18/submission-full-runs.yml
+  
+- id: AI-07
+  date_utc: "2026-12-13T09:01:30Z"
+  task_ref: "PR-04 / PR-06 / PR-17 Documentation and Review"
+  tool: Codex
+  model: "GPT 6 Astra"
+  purpose: >-
+    Review monitoring documentation, evidence and implementation scope.
+  prompt_excerpt: >-
+    Review monitoring documentation, test coverage and investigation records against
+    assigned requirements. Suggest missing verification details and improvements
+    to README and PR descriptions.
+  response_excerpt: >-
+    Document startup, filters, original metadata, responsive behavior, retrieval
+    errors, fault diagnosis, recovery and clean rerun. Keep actual observations
+    separate from expected results and preserve owner boundaries.
+  decision: adapted
+  reason: >-
+    A structured checklist supports reproducibility and clear evidence attribution.
+  output_used: >-
+    Proposed use: Monitoring documentation outline, investigation evidence checklist
+    and scoped review guidance.
+  verification_method: >-
+    Cross-check documentation against implementation, fixture matrix, investigation
+    records and submission guide.
+  verification_result: >-
+    The repository contains monitoring setup and verification instructions, F-04
+    diagnosis and recovery records, screenshots and later acceptance summaries.
+    Final release completion and personal AI verification are not established by
+    these records.
+  evidence_refs:
+  - dashboard/README.md
+  - docs/f04-investigation.md
+  - evidence/f04-investigation.yml
+  - README.md
+  - evidence/group-answer.yml
+  - docs/submission-verification.md
+  
