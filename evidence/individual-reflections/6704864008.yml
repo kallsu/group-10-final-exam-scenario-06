@@ -1,0 +1,390 @@
+student_id: "6704864008"
+reflections:
+
+  - topic: role_and_responsibilities
+    reflection: |-
+      I am James (Thu Ta Zaw), student ID 6704864008, in Group 10 for S06 — MacroController.
+      My assigned scope was W2 ingestion/raw storage and W3 persistence, delivered through
+      planned PRs 03, 05, 08 and 15. The actual GitHub PRs are #4, #6, #10 and #21. Their
+      tasks are summarized separately in the PR task map below. I set the scope and approval
+      boundaries in this chat; the coding agent generated the implementation and executed the
+      recorded checks. I do not present those actions as manually typed code or personally
+      executed terminal tests. My responsibilities were preserving accepted readings and their
+      identities, providing SQL persistence and read contracts, correlating actual reports,
+      and leading the F-02 write-failure investigation. Controller decisions, device
+      simulation and dashboard presentation remained with their owners.
+    evidence_refs:
+      - SCENARIO.md
+      - docs/ingestion-storage-03.md
+      - docs/ingestion-storage-05.md
+      - docs/ingestion-storage-08.md
+      - docs/f02-investigation.md
+
+  - topic: pr_task_map_planned_numbers_and_actual_github_prs
+    reflection: |-
+      PR 03 — Raw and processed SQL schemas, migrations, data interfaces and typed fixtures.
+      Actual GitHub PR: #4. Commit: 57f0ff9.
+      My scope: additive raw/processed tables, run/event identity, original-value/type
+      constraints, repeatable migration and early fixture/read contracts.
+
+      PR 05 — MQTT ingestion, validation, durable raw storage, deduplication and SQL
+      processing.
+      Actual GitHub PR: #6. Commit: 1f1458d.
+      My scope: strict UTF-8 JSON/event checks before storage, durable SQLite journal, raw and
+      processed PostgreSQL writes, original values and C21 rejection tests. No automatic
+      replay.
+
+      PR 08 — Actual device-state ingestion, state persistence, command correlation/history
+      and read interfaces.
+      Actual GitHub PR: #10. Commit: c2919a3.
+      My scope: real report ingestion, per-run/device/command correlation, immutable report
+      versions, command history, monitoring/control read adapters, safe HTTP 503 and
+      same-record recovery after SQL restart. No dashboard presentation or command policy.
+
+      PR 15 — W2 F-02 SQL write-failure investigation and recovery evidence (C24 / AC14).
+      Actual GitHub PR: #21. Commit: 2deae8f. Investigation issue: #20.
+      My scope: approved isolated write failure, MQTT/log/query captures, original raw
+      survival and missed SQL event after restore, fresh-ID success, scoped reset and repeated
+      local pass. External-broker verification remained unavailable.
+    evidence_refs:
+      - docs/ingestion-storage-03.md
+      - docs/ingestion-storage-05.md
+      - docs/ingestion-storage-08.md
+      - docs/f02-investigation.md
+
+  - topic: technical_contribution_PR03
+    reflection: |-
+      For planned PR 03, I commissioned and accepted additive raw/processed schemas,
+      repeatable migrations, typed interfaces and temporary typed fixtures. The change is
+      https://github.com/kallsu/group-10-final-exam-scenario-06/pull/4 at
+      https://github.com/kallsu/group-10-final-exam-scenario-06/commit/57f0ff9. The storage
+      uses (run_id, event_id) because fixture IDs recur across isolated runs; event IDs remain
+      strings rather than being replaced with generated IDs. Raw JSON retains source metadata
+      and timestamp text, while processed records expose typed numeric or Boolean values and
+      separate observation/processing times. The schema restricts field/unit pairs, finite
+      numerics and accepted status, and ties processed rows to matching raw identity. Separate
+      raw acceptance and processing transactions protect raw data from a processed rollback.
+      The fixtures supported early UI contracts; they were not final SQL-backed dashboard
+      evidence.
+    evidence_refs:
+      - database/s06_003_storage.sql
+      - ingestion/s06_data.py
+      - ingestion/s06_schema.py
+      - ingestion/s06_fixtures.py
+      - tests/test_s06_storage.py
+      - docs/ingestion-storage-03.md
+
+  - topic: technical_contribution_PR05
+    reflection: |-
+      For planned PR 05, I approved a durable SQLite raw journal and the agent implemented the
+      actual telemetry subscriber and SQL sink:
+      https://github.com/kallsu/group-10-final-exam-scenario-06/pull/6 at
+      https://github.com/kallsu/group-10-final-exam-scenario-06/commit/1f1458d. Strict UTF-8
+      JSON and event validation happen before any raw write. The checks distinguish Boolean
+      motion from numeric readings, reject missing/invalid numeric values, and validate topic,
+      run, device, field, unit and timestamp. Accepted wire JSON commits to SQLite WAL with
+      synchronous=FULL before SQL is contacted. The SQL raw mirror commits separately before
+      processed insertion. Run/event primary keys and conflict handling prevent duplicate
+      records and payload overwrite across restart. Decimal handling preserves original
+      numeric values. The trade-off is explicit: durable raw acceptance does not imply
+      automatic replay; a raw-only event stays missed in SQL unless a documented recovery
+      actually processes it.
+    evidence_refs:
+      - ingestion/s06_validation.py
+      - ingestion/s06_raw_store.py
+      - ingestion/s06_pipeline.py
+      - ingestion/s06_sql_store.py
+      - ingestion/s06_main.py
+      - tests/test_s06_ingestion.py
+      - docs/ingestion-storage-05.md
+
+  - topic: technical_contribution_PR08
+    reflection: |-
+      For planned PR 08, the agent implemented actual state-report ingestion, command/history
+      persistence and read interfaces:
+      https://github.com/kallsu/group-10-final-exam-scenario-06/pull/10 at
+      https://github.com/kallsu/group-10-final-exam-scenario-06/commit/c2919a3. A command can
+      target two devices under one command ID, so correlation uses run ID, device ID and
+      command ID, then compares command names. Reports can arrive before their command record,
+      so they are retained and later reads classify them as matched, unmatched or mismatched
+      without fabricating authorization. I explicitly approved immutable versions after the
+      agent identified that a rejection and later applied report could share an event ID.
+      Payload hashes distinguish changed report payloads while exact redeliveries are
+      deduplicated. The latest report and latest applied report are separate. Original
+      telemetry remains in its own tables; simulated effects are read from actual received
+      reports. I did not implement the device effects or the control policy.
+    evidence_refs:
+      - database/s06_008_state.sql
+      - ingestion/s06_state_store.py
+      - ingestion/s06_state_validation.py
+      - ingestion/s06_state_main.py
+      - ingestion/s06_read_store.py
+      - ingestion/s06_read_api.py
+      - tests/test_s06_state.py
+      - docs/ingestion-storage-08.md
+
+  - topic: technical_decisions_read_boundaries_and_failure_handling
+    reflection: |-
+      The PR 08 read service uses bounded, read-only SQL access and exposes readings, reports,
+      command history and per-device state. The monitoring adapter reuses Kai’s existing
+      PostgreSQL reader; the control adapter exposes data for Ponha and Kass. Interrupted or
+      unconfigured SQL reads return HTTP 503 with only {"error":"Read service unavailable"}
+      and Cache-Control: no-store. SQL exception text, credentials and stale success data are
+      not exposed. A later request reconnects, allowing the same records to be read after SQL
+      service restoration. This API behavior is different from the C24 write-only outage: its
+      unaffected read gate returned HTTP 200 with an empty readings list for the missed event.
+      I keep the two failure cases separate rather than claiming that an empty list proves a
+      read outage was handled.
+    evidence_refs:
+      - ingestion/s06_read_api.py
+      - ingestion/s06_read_store.py
+      - tests/test_s06_state.py
+      - docs/ingestion-storage-08.md
+      - evidence/f02-investigation.yml
+
+  - topic: technical_contribution_PR15_F02_C24
+    reflection: |-
+      For planned PR 15, the agent ran the approved isolated F-02 investigation and produced
+      actual evidence: https://github.com/kallsu/group-10-final-exam-scenario-06/pull/21 at
+      https://github.com/kallsu/group-10-final-exam-scenario-06/commit/2deae8f; issue
+      https://github.com/kallsu/group-10-final-exam-scenario-06/issues/20. In run
+      f02-95d148be5a4a43e1 the write proxy was interrupted before publishing s06-failure-02.
+      Independent MQTT observation confirmed the publication. The SQLite raw row survived;
+      both the SQL raw mirror and processed row were absent because the connection failed
+      before SQL mirroring. The log said sql_failed raw_retained. After restoring/checking
+      writes, explicit queries showed the original still absent from SQL, so it was recorded
+      as missed. No replay was attempted. A fresh s06-failure-02-fresh then produced an
+      accepted SQL reading of 31 deg C while the original remained missed. The scoped reset
+      preserved an unrelated control run, and the repeated local pass had the same results.
+      Owned clients, proxy and containers were cleaned up. No application defect required a
+      code change.
+    evidence_refs:
+      - evidence/f02-investigation.yml
+      - docs/f02-investigation.md
+      - tools/s06_fault_proxy.py
+      - s06_simulator/runner.py
+      - s06_simulator/observe.py
+      - s06_simulator/reset.py
+      - tests/test_s06_fault_proxy.py
+      - tests/test_s06_runner.py
+
+  - topic: testing_or_debugging_contribution
+    reflection: |-
+      I requested relevant tests before each approval to publish; the coding agent executed
+      them. The recorded PR 03 result was 9 SQL/contract tests passed, with full Python 150
+      run/3 skipped. PR 05’s retained final integration log records 32 tests OK, including C21
+      rejection before storage, live local MQTT, duplicate restart and SQL-failure retention;
+      full Python was 179 run/4 skipped. PR 08’s retained final state log records 18 tests OK,
+      including actual device reports, correlation, history and SQL stop/start with safe HTTP
+      503 and same-record restoration; full Python was 223 run/9 skipped. PR 15’s committed
+      evidence records two local C24 passes, focused tests 50 run/3 skipped and full Python
+      285 run/11 skipped. Each historical handoff also recorded 10 frontend tests passed.
+      Skips are not passes. Initial PR 15 sandbox binding errors were superseded by the
+      authorized rerun. These are historical observations, not new test executions for these
+      YAML drafts. Reproducible commands are in each referenced storage/investigation
+      document.
+    evidence_refs:
+      - tests/test_s06_storage.py
+      - tests/test_s06_ingestion.py
+      - tests/test_s06_state.py
+      - tests/test_s06_fault_proxy.py
+      - tests/test_s06_runner.py
+      - tests/test_personal_access_frontend.mjs
+      - docs/ingestion-storage-03.md
+      - docs/ingestion-storage-05.md
+      - docs/ingestion-storage-08.md
+      - evidence/f02-investigation.yml
+
+  - topic: assigned_acceptance_cases_and_supported_cases
+    reflection: |-
+      My assigned cases include C02/AC05, C21/AC12 and C24/AC14. For C02, my persistence work
+      preserves the original humidity reading of 75 %RH separately from the ventilate effect
+      of 70 %RH; the state tests cover that distinction. Ponha owns the above-70
+      rule/dispatch, Ryuu owns the simulated fan effect, and Kai owns the monitoring
+      presentation. This storage/state support does not by itself prove the complete C02
+      external-MQTT-to-phone acceptance case. C21 is supported by the actual PR 05
+      invalid/missing-numeric rejection tests and local subscriber test showing no raw or SQL
+      record. C24 has the committed F-02 observations described above. My contracts/tests also
+      support original readings in C01/C03/C04, supplier metadata in C05, device/run
+      correlation used by C06/C22, duplicate persistence used by C23, validation used by C25,
+      read failures used by C26 and event lookup used by C20. I do not claim that I led every
+      supporting case or performed the other owners’ final acceptance investigations.
+    evidence_refs:
+      - fixtures/scenario-cases.yml
+      - tests/test_s06_storage.py
+      - tests/test_s06_ingestion.py
+      - tests/test_s06_state.py
+      - docs/f02-investigation.md
+
+  - topic: collaboration_evidence_Ryuu
+    reflection: |-
+      My recorded integration with Ryuu’s work is through the shared event/command/report
+      contracts and existing tools. PR 03 accepted the registry’s string IDs and preserved
+      supplier source payloads. PR 05 used the simulator’s run namespace and telemetry topics.
+      PR 08 was tested against the actual PR 07 device process, including one command ID
+      across two devices. The reused rejection/applied report ID was handled by immutable
+      versions after my explicit approval. PR 15 used Ryuu’s fixture runner, independent
+      observer and run-scoped reset rather than duplicating them. Ryuu owns simulation,
+      supplier adapters, transport fixtures and F-01. The available record establishes code
+      integration and my approval decision; I do not claim an undocumented meeting, message,
+      peer review or joint manual test.
+    evidence_refs:
+      - s06_simulator/device.py
+      - s06_simulator/runner.py
+      - s06_simulator/observe.py
+      - s06_simulator/reset.py
+      - docs/device-gateway.md
+      - tests/test_s06_state.py
+      - docs/f01-investigation.md
+      - evidence/f02-investigation.yml
+
+  - topic: collaboration_evidence_Ponha
+    reflection: |-
+      Ponha owns runtime infrastructure, authorization, automation, arbitration and
+      fault/recovery orchestration. My StateRepository.record_command interface persists the
+      controller’s original payload and metadata without authorizing or dispatching it. The
+      storage/read interfaces are consumed by the controller and its tests. For F-02 I
+      authorized the agent-operated investigation using Ponha’s existing isolated read/write
+      proxy and recovery runbook, including gate restoration and outcome queries, without
+      changing his tool. I own the schema/data-access
+      side and the F-02 record; I do not claim ownership of his F-03 investigation or rule
+      implementations. No private review or conversation is asserted where the available
+      records only demonstrate interface integration.
+    evidence_refs:
+      - ingestion/s06_state_store.py
+      - ingestion/s06_read_store.py
+      - tests/test_s06_control_api.py
+      - tests/test_s06_automation.py
+      - tools/s06_fault_proxy.py
+      - docs/recovery-13.md
+      - evidence/f02-investigation.yml
+
+  - topic: collaboration_evidence_Kai_and_Kass
+    reflection: |-
+      Kai owns the monitoring UI and shared dashboard foundation; Kass owns the control UI and
+      state/conflict presentation. My PR 03 typed fixtures provided the early display
+      contract, and PR 08 reused Kai’s SQL reader through MonitoringReadAdapter.
+      ControlReadAdapter supplies command history, reports and per-device state for the
+      control integration. The SQL restoration test exercised Kai’s monitoring application
+      through that adapter. I supplied persistence/read boundaries and safe API errors, not
+      dashboard layout, browser screenshots or presentation. Kass’s control integration
+      consumes the available backend contracts. These are repository-supported integration
+      relationships; I do not claim that Kai or Kass personally reviewed my work or that I
+      authored their UI code.
+    evidence_refs:
+      - ingestion/s06_read_store.py
+      - ingestion/s06_read_api.py
+      - dashboard/sql_reader.py
+      - dashboard/monitoring.py
+      - docs/control-dashboard-11.md
+      - tests/test_s06_state.py
+
+  - topic: individual_ai_use
+    reflection: |-
+      I used the Codex desktop coding agent materially across all four assigned PRs for
+      planning, implementation, debugging, tests, operational documentation and evidence
+      preparation. The companion AI-use file contains four consolidated entries: AI-PR03 for
+      SQL schemas/migrations/interfaces/fixtures, AI-PR05 for MQTT validation and durable
+      raw/SQL processing, AI-PR08 for state/history/read interfaces and safe HTTP 503, and
+      AI-PR15 for the F-02/C24 SQL write-failure investigation. Each entry summarizes the
+      relevant planning, implementation or investigation, clarification, verification and
+      publishing records. I supplied the
+      task boundaries, explicitly approved the SQLite journal scope, approved distinct
+      state-report versions, and approved the documented investigation and publishing steps.
+      Those recorded decisions are attributable to me; generated code and automated commands
+      are attributed to the agent. I am not claiming to have manually implemented or run those
+      actions. I requested an evidence-based account and explicitly confirmed these records
+      and their integrity declaration in this chat. The official AI guide describes browser
+      WebChat preparation; the actual workflow used a coding agent with tools. I disclose that
+      difference and do not assert that this record alone establishes permission under the
+      published assessment policy.
+    evidence_refs:
+      - evidence/ai-use/6704864008.yml
+      - AI-EVIDENCE.md
+      - STUDENT-GUIDE.md
+      - RUBRIC.md
+
+  - topic: source_acknowledgements
+    reflection: |-
+      I acknowledge the Lesson 11 starter and the S06 scenario, rubric, student guide,
+      AI-evidence guide, fixture matrix and official YAML schemas. The local
+      DEVELOPMENT-TIMELINE.md and TEAM-CONTRIBUTIONS.md supplied the planned ownership/PR
+      sequence; their local paths are not submitted as checkout-relative evidence. Actual
+      PR/commit references for my work are
+      https://github.com/kallsu/group-10-final-exam-scenario-06/pull/4
+      (https://github.com/kallsu/group-10-final-exam-scenario-06/commit/57f0ff9),
+      https://github.com/kallsu/group-10-final-exam-scenario-06/pull/6
+      (https://github.com/kallsu/group-10-final-exam-scenario-06/commit/1f1458d),
+      https://github.com/kallsu/group-10-final-exam-scenario-06/pull/10
+      (https://github.com/kallsu/group-10-final-exam-scenario-06/commit/c2919a3) and
+      https://github.com/kallsu/group-10-final-exam-scenario-06/pull/21
+      (https://github.com/kallsu/group-10-final-exam-scenario-06/commit/2deae8f). The F-02
+      issue is https://github.com/kallsu/group-10-final-exam-scenario-06/issues/20. These
+      links were established by the recorded publishing history and inspected commit history;
+      no GitHub access was made after I requested local outputs only. I also acknowledge
+      Ryuu’s simulator/tools, Ponha’s runtime/controller/fault tools, Kai’s SQL
+      reader/monitoring UI and Kass’s control UI as separate contributions. Codex generated
+      these evidence drafts from the available records. No previous SOA-project sources are
+      used.
+    evidence_refs:
+      - SCENARIO.md
+      - STUDENT-GUIDE.md
+      - AI-EVIDENCE.md
+      - RUBRIC.md
+      - fixtures/scenario-cases.yml
+      - template/ai-use.schema.yml
+      - template/individual-reflections.schema.yml
+      - docs/runtime-foundation.md
+      - docs/device-gateway.md
+      - docs/controller-09.md
+      - docs/control-dashboard-11.md
+
+  - topic: limitations_and_integrity_confirmation
+    reflection: |-
+      The public broker test.mosquitto.org:1883 failed before subscription in the recorded PR
+      05/08 checks and the PR 15 probe. Successful live exercises used local brokers, so
+      external-broker acceptance remains unverified. The F-02 clean rerun reused its fixed
+      fixture IDs and run namespace after a target-only reset; the student guide recommends a
+      fresh UUID for each rerun, so I do not describe that record as meeting the fresh-run
+      guidance. Tests and code establish only the outcomes actually observed, not a final
+      390-pixel dashboard trace, all group acceptance cases, Canvas peer reviews or policy
+      approval. There were no teammates’ individual AI/reflection files on the inspected
+      merged-main tree; the official schemas/examples governed these drafts. I explicitly
+      confirmed these records in this chat and authorized integrity_confirmation: true. I
+      acknowledge the generated assistance and the stated limitations; the declaration does
+      not claim that I manually performed agent-executed work or that every final group
+      acceptance gate passed.
+    evidence_refs:
+      - STUDENT-GUIDE.md
+      - AI-EVIDENCE.md
+      - docs/ingestion-storage-05.md
+      - docs/ingestion-storage-08.md
+      - docs/f02-investigation.md
+      - evidence/f02-investigation.yml
+
+  - topic: ai_record_scope_and_recording_method
+    reflection: |-
+      I requested four consolidated AI-use entries corresponding to my assigned planned PRs
+      03, 05, 08 and 15. Each combines shortened task instructions, the relevant
+      implementation/investigation approval, material technical decisions, generated output
+      and actual verification results. The report-version clarification is included within PR
+      08. Routine publication approvals, student-ID replies and evidence-formatting
+      instructions are not separate entries. The first-person account still acknowledges
+      material AI assistance and agent-executed commands. Each date_utc is the recorded
+      implementation/investigation turn start; a consolidated entry covers multiple
+      interactions and does not claim that every prompt, response, edit or test happened at
+      that instant. Shortened excerpts are not full transcripts. Unavailable evidence, manual
+      execution and test results are not invented. My four ai_entry_ids exactly match the
+      companion AI-use file. Both files retain the official fields, quoted student ID,
+      two-space indentation and readable multiline YAML.
+    evidence_refs:
+      - evidence/ai-use/6704864008.yml
+      - template/ai-use.schema.yml
+      - template/individual-reflections.schema.yml
+      - AI-EVIDENCE.md
+ai_entry_ids:
+  - AI-PR03
+  - AI-PR05
+  - AI-PR08
+  - AI-PR15
+integrity_confirmation: true
