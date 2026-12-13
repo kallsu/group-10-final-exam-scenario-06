@@ -81,10 +81,13 @@ Group 10's roster and F-03 identity are confirmed. Explicit operator recovery
 is verified in its separate investigation; automatic offline broker delivery
 is still not claimed fixed. The [development cost calculation](development-cost-estimate.md) records 22,500 THB
 as a calculated economic labour cost using team-confirmed hours. Annual
-operating costs, owner reviews and individual records remain unconfirmed or deferred.
-Cost objects now distinguish the calculated labour cost from unknown annual costs; schema
-validation does not establish final submission readiness.
+operating costs remain unquantified and owner reviews remain deferred. All five
+members' individual records are now committed. Cost objects distinguish the
+calculated labour cost from unknown annual costs.
 
-See [the current readiness summary](../evidence/pr18/readiness-c30.yml). Final
-generated records and the release ZIP must come from an approved merged revision
-after all release gates are satisfied; none is produced by this documentation change.
+Release `d29f5fdbee1b02d926a2a8fac033235a6091eb32` passed runtime checks and
+produced an uploaded, verified submission ZIP with generated records linked to
+that revision. See [the current readiness summary](../evidence/pr18/readiness-c30.yml)
+for the workflow, checksum and verification results. A later merged revision must
+have its own successful build and ZIP verification before Canvas upload. The
+historical C30 captures, timing pairs and limitations above remain unchanged.

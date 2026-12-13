@@ -1,5 +1,5 @@
 record_type: 'Live acceptance inventory: two fresh complete external-broker runs verified;
-  final release gates pending'
+  successful release packaging recorded in readiness-c30.yml'
 cases:
 - case_id: S06-C01
   story_id: US-03
@@ -523,8 +523,10 @@ supplementary_c30_runs:
   capture: evidence/pr18/human-c30-run2-S06-C30.yml
   status: measured_correct_pair
   scope: Later standalone C30 session; not a retroactive edit of an earlier batch
-remaining_scope: Individual records and owner reviews deferred; final approved-revision
-  CI/runtime/ZIP remains pending. Annual operating cost and unsupported projections
-  remain null.
+remaining_scope: All individual records are committed. CI, runtime and ZIP verification
+  passed for the release identified in evidence/pr18/readiness-c30.yml. A later revision
+  requires its own successful build and ZIP verification. Canvas submission remains
+  a separate action. Owner reviews remain deferred; annual operating cost and
+  unsupported projections remain null.
 final_acceptance_scope: Technical 17-case acceptance only; not final submission or
   owner approval
