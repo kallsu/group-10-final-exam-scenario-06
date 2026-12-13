@@ -403,13 +403,22 @@ cases:
     difference in s; answer is correct in both runs. Before execution, elapsed times
     and difference are null; annual net/payback remain null without sourced frequency/cost
     data.
-  acceptance_status: blocked
+  acceptance_status: verified_human_twice
   telemetry_command: null
   verification: Use the authorized control/tick interfaces and actual reports.
-  observed_result: null
+  observed_result: 'Kai completed two measured baseline/prototype pairs in later fresh
+    external-broker C30 sessions. Run 1: 132.14280000000446 / 141.40469999999553 s,
+    difference +9.261899999991073 s. Run 2: 17.9575 / 26.20229999999702 s, difference
+    +8.24479999999702 s. Both returned correct winner/final-state selections; the
+    operator explanation was supplied afterwards. Viewport matched within each pair
+    but differed across runs. Original unmeasured batch captures remain historical.'
   evidence_refs:
   - evidence/pr18/acceptance-02-S06-C30.yml
   - evidence/pr18/acceptance-03-S06-C30.yml
+  - evidence/pr18/c30-measurements.yml
+  - evidence/pr18/human-c30-run1-S06-C30.yml
+  - evidence/pr18/human-c30-run2-S06-C30.yml
+  - docs/c30-measurements.md
 clean_acceptance_runs: []
 final_acceptance: blocked
 technical_runs:
@@ -423,3 +432,15 @@ technical_runs:
   cases_blocked: 1
   complete_clean_acceptance_run: false
   verification_ref: evidence/pr18/acceptance-03-verification-final.yml
+supplementary_c30_runs:
+- phase: human-c30-run1
+  capture: evidence/pr18/human-c30-run1-S06-C30.yml
+  status: measured_correct_pair
+  scope: Later standalone C30 session; not a retroactive edit of an earlier batch
+- phase: human-c30-run2
+  capture: evidence/pr18/human-c30-run2-S06-C30.yml
+  status: measured_correct_pair
+  scope: Later standalone C30 session; not a retroactive edit of an earlier batch
+remaining_scope: Consolidate the historical 16-case batches with the separately executed
+  C30 measurements and confirm the two full-run requirement. Keep final acceptance
+  blocked pending release validation and deferred inputs.

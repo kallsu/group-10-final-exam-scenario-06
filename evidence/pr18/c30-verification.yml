@@ -1,0 +1,26 @@
+source_commit: 15faa1d49289c21996e1976c0758ea8eeed1bb7e
+checked_at_utc: '2026-12-13T13:57:57.123051Z'
+verification: Existing tools.pr18_verify.verify_case against retained captures; no
+  new live execution
+scope: Two standalone human C30 sessions; not two new full 17-case batches
+cases_passed: 2
+cases_failed: 0
+cases:
+- case_id: S06-C30
+  run_id: p18-70d252e818ec4990-c30
+  technical_status: pass
+  acceptance_status: pass
+  blockers: []
+  capture: evidence/pr18/human-c30-run1-S06-C30.yml
+  sha256: 2994bbd497bfbef7602bd1cacf79edb6c693a57a94e8f573c86232d04e0ae617
+  source_copy_identical: true
+  screenshots_hash_and_390px_width_verified: true
+- case_id: S06-C30
+  run_id: p18-af52df71eb9a42cd-c30
+  technical_status: pass
+  acceptance_status: pass
+  blockers: []
+  capture: evidence/pr18/human-c30-run2-S06-C30.yml
+  sha256: 3ddec65789d6cca67b4fba4907a6a4aaaca8b8d0800647f587fa4e0780e4fa7c
+  source_copy_identical: true
+  screenshots_hash_and_390px_width_verified: true

@@ -1,5 +1,21 @@
 # PR 18 observed verification and remaining gates
 
+Current cost update: [the development estimate](development-cost-estimate.md) records
+22,500 THB using hypothetical hours, pending member confirmation. Annual operating
+costs remain unknown. Earlier statements about deferred costs describe the prior
+state; owner reviews and individual records remain deferred.
+
+## Current C30 measurements after merge
+
+PR #24 was merged as `15faa1d`. Kai subsequently completed two paired human C30
+sessions using that unchanged revision. Both pass individual capture verification;
+the prototype-minus-baseline differences are +9.261899999991073 s and
++8.24479999999702 s. See [the measured results and conditions](c30-measurements.md)
+and `evidence/pr18/readiness-c30.yml` for current status. Hours/costs, owner reviews
+and individual records remain deferred. Earlier continuation sections below retain
+their historical status at capture time, including the then-unmeasured C30 and
+then-draft PR; they are not the current readiness summary.
+
 ## Subsequent approved operator-recovery policy
 
 The team lead selected explicit operator recovery instead of relying on automatic

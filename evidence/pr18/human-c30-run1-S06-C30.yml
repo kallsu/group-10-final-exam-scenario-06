@@ -1,0 +1,672 @@
+case_id: S06-C30
+run_id: p18-70d252e818ec4990-c30
+namespace: 128-354/s06/p18-70d252e818ec4990-c30
+started_at_utc: '2026-12-13T13:42:15.959099Z'
+status: pass
+observations:
+  known_state:
+    s06_processed_readings: 0
+    s06_raw_events: 0
+    s06_state_reports: 0
+    s06_commands: 0
+  decisions:
+  - run_id: p18-70d252e818ec4990-c30
+    group_id: GROUP-01
+    tick_id: accept-b0ac8dfe27c242c3a11e2423dc530ba3
+    devices:
+    - device_id: SITE-01
+      candidates:
+      - command_event_id: b62618e0-b590-49f3-a6c3-2e867b678899
+        command: switch non-essential load off
+        source: automatic
+        reason: power_above_1000
+        selected: true
+        dispatch_status: acknowledged
+      - command_event_id: c7a15d73-b7c9-40f2-bf87-ba2595444b46
+        command: switch non-essential load on
+        source: manual
+        reason: manual_request
+        selected: false
+      selected_commands:
+      - command: switch non-essential load off
+        reason: power_above_1000
+    - device_id: SITE-02
+      candidates:
+      - command_event_id: b62618e0-b590-49f3-a6c3-2e867b678899
+        command: switch non-essential load off
+        source: automatic
+        reason: power_above_1000
+        selected: true
+        dispatch_status: acknowledged
+      - command_event_id: c7a15d73-b7c9-40f2-bf87-ba2595444b46
+        command: switch non-essential load on
+        source: manual
+        reason: manual_request
+        selected: false
+      selected_commands:
+      - command: switch non-essential load off
+        reason: power_above_1000
+  commands_and_reports:
+  - run_id: p18-70d252e818ec4990-c30
+    device_id: SITE-01
+    command_event_id: b62618e0-b590-49f3-a6c3-2e867b678899
+    command: switch non-essential load off
+    recorded_at: '2026-12-13T13:42:45.838227+00:00'
+    payload:
+      run_id: p18-70d252e818ec4990-c30
+      command: switch non-essential load off
+      event_id: b62618e0-b590-49f3-a6c3-2e867b678899
+      device_id: SITE-01
+    metadata:
+      source: automatic
+      actor_id: 13000000-0000-4000-8000-000000000001
+      group_id: GROUP-01
+      selected: true
+      target_id: GROUP-01
+      automation:
+        tick_id: accept-b0ac8dfe27c242c3a11e2423dc530ba3
+        selected_command: switch non-essential load off
+        selection_reason: power_above_1000
+        candidate_commands:
+        - switch non-essential load off
+        - switch non-essential load on
+      target_type: group
+      candidate_reason: power_above_1000
+    report_count: 1
+    latest_report:
+      effect:
+        unit: W
+        field: electricity_consumption
+        value: 900
+      reason: null
+      run_id: p18-70d252e818ec4990-c30
+      status: applied
+      command: switch non-essential load off
+      actuator: smart_power_switch
+      event_id: b62618e0-b590-49f3-a6c3-2e867b678899-state-SITE-01
+      actuators:
+        lighting: 'off'
+        air_conditioner: 'off'
+        ventilation_fan: 'off'
+        smart_power_switch: 'off'
+      device_id: SITE-01
+      reported_at: '2026-12-13T13:42:46.287404Z'
+      reported_state: 'off'
+      command_event_id: b62618e0-b590-49f3-a6c3-2e867b678899
+    latest_report_hash: 8a3f3e627f92a9a64475a91ce4d310044300820d1f215cf688894f3f6bb4e9ea
+    report_status: applied
+  - run_id: p18-70d252e818ec4990-c30
+    device_id: SITE-01
+    command_event_id: c7a15d73-b7c9-40f2-bf87-ba2595444b46
+    command: switch non-essential load on
+    recorded_at: '2026-12-13T13:42:45.838227+00:00'
+    payload:
+      run_id: p18-70d252e818ec4990-c30
+      command: switch non-essential load on
+      event_id: c7a15d73-b7c9-40f2-bf87-ba2595444b46
+      device_id: SITE-01
+    metadata:
+      source: manual
+      actor_id: 13000000-0000-4000-8000-000000000001
+      group_id: GROUP-01
+      selected: false
+      target_id: GROUP-01
+      automation:
+        tick_id: accept-b0ac8dfe27c242c3a11e2423dc530ba3
+        selected_command: switch non-essential load off
+        selection_reason: power_above_1000
+        candidate_commands:
+        - switch non-essential load off
+        - switch non-essential load on
+      target_type: group
+      candidate_reason: manual_request
+    report_count: 0
+    latest_report: null
+    latest_report_hash: null
+    report_status: awaiting_report
+  - run_id: p18-70d252e818ec4990-c30
+    device_id: SITE-02
+    command_event_id: b62618e0-b590-49f3-a6c3-2e867b678899
+    command: switch non-essential load off
+    recorded_at: '2026-12-13T13:42:45.838227+00:00'
+    payload:
+      run_id: p18-70d252e818ec4990-c30
+      command: switch non-essential load off
+      event_id: b62618e0-b590-49f3-a6c3-2e867b678899
+      device_id: SITE-02
+    metadata:
+      source: automatic
+      actor_id: 13000000-0000-4000-8000-000000000001
+      group_id: GROUP-01
+      selected: true
+      target_id: GROUP-01
+      automation:
+        tick_id: accept-b0ac8dfe27c242c3a11e2423dc530ba3
+        selected_command: switch non-essential load off
+        selection_reason: power_above_1000
+        candidate_commands:
+        - switch non-essential load off
+        - switch non-essential load on
+      target_type: group
+      candidate_reason: power_above_1000
+    report_count: 1
+    latest_report:
+      effect:
+        unit: W
+        field: electricity_consumption
+        value: 900
+      reason: null
+      run_id: p18-70d252e818ec4990-c30
+      status: applied
+      command: switch non-essential load off
+      actuator: smart_power_switch
+      event_id: b62618e0-b590-49f3-a6c3-2e867b678899-state-SITE-02
+      actuators:
+        lighting: 'off'
+        air_conditioner: 'off'
+        ventilation_fan: 'off'
+        smart_power_switch: 'off'
+      device_id: SITE-02
+      reported_at: '2026-12-13T13:42:46.601066Z'
+      reported_state: 'off'
+      command_event_id: b62618e0-b590-49f3-a6c3-2e867b678899
+    latest_report_hash: 67d5128cac236897c13a37ca74ee62fbbc960f661c82907cbe8baacacb0562c1
+    report_status: applied
+  - run_id: p18-70d252e818ec4990-c30
+    device_id: SITE-02
+    command_event_id: c7a15d73-b7c9-40f2-bf87-ba2595444b46
+    command: switch non-essential load on
+    recorded_at: '2026-12-13T13:42:45.838227+00:00'
+    payload:
+      run_id: p18-70d252e818ec4990-c30
+      command: switch non-essential load on
+      event_id: c7a15d73-b7c9-40f2-bf87-ba2595444b46
+      device_id: SITE-02
+    metadata:
+      source: manual
+      actor_id: 13000000-0000-4000-8000-000000000001
+      group_id: GROUP-01
+      selected: false
+      target_id: GROUP-01
+      automation:
+        tick_id: accept-b0ac8dfe27c242c3a11e2423dc530ba3
+        selected_command: switch non-essential load off
+        selection_reason: power_above_1000
+        candidate_commands:
+        - switch non-essential load off
+        - switch non-essential load on
+      target_type: group
+      candidate_reason: manual_request
+    report_count: 0
+    latest_report: null
+    latest_report_hash: null
+    report_status: awaiting_report
+  permission_denial_http_status: 403
+  browser:
+  - status: pass
+    case_id: S06-C30
+    run_id: p18-70d252e818ec4990-c30
+    observed_at: '2026-12-13T13:42:48.513Z'
+    readings: []
+    history_text: 'SITE-01 · switch non-essential load off
+
+      Run ID
+
+      p18-70d252e818ec4990-c30
+
+      Command ID
+
+      b62618e0-b590-49f3-a6c3-2e867b678899
+
+      Recorded at (UTC)
+
+      2026-12-13T13:42:45.838227+00:00
+
+      Source
+
+      automatic
+
+      Decision window
+
+      accept-b0ac8dfe27c242c3a11e2423dc530ba3
+
+      Decision
+
+      Selected
+
+      Winning command
+
+      switch non-essential load off
+
+      Selection reason
+
+      power_above_1000
+
+
+      Same-window candidates: switch non-essential load off / switch non-essential
+      load on
+
+
+      Report status
+
+      applied
+
+      Report count
+
+      1
+
+      State report ID
+
+      b62618e0-b590-49f3-a6c3-2e867b678899-state-SITE-01
+
+      Answers command ID
+
+      b62618e0-b590-49f3-a6c3-2e867b678899
+
+      Device result
+
+      applied
+
+      Reported state
+
+      off
+
+      Reported at (UTC)
+
+      2026-12-13T13:42:46.287404Z
+
+      Device reason
+
+      Not supplied
+
+      Simulated effect from device report
+
+
+      electricity_consumption: 900 W
+
+
+      Reported actuator snapshot
+
+      lighting
+
+      off
+
+      air_conditioner
+
+      off
+
+      ventilation_fan
+
+      off
+
+      smart_power_switch
+
+      off
+
+      SITE-01 · switch non-essential load on
+
+      Run ID
+
+      p18-70d252e818ec4990-c30
+
+      Command ID
+
+      c7a15d73-b7c9-40f2-bf87-ba2595444b46
+
+      Recorded at (UTC)
+
+      2026-12-13T13:42:45.838227+00:00
+
+      Source
+
+      manual
+
+      Decision window
+
+      accept-b0ac8dfe27c242c3a11e2423dc530ba3
+
+      Decision
+
+      Not selected — not dispatched
+
+      Winning command
+
+      switch non-essential load off
+
+      Selection reason
+
+      power_above_1000
+
+
+      Same-window candidates: switch non-essential load off / switch non-essential
+      load on
+
+
+      This candidate was not dispatched; no effect is expected for it.
+
+
+      SITE-02 · switch non-essential load off
+
+      Run ID
+
+      p18-70d252e818ec4990-c30
+
+      Command ID
+
+      b62618e0-b590-49f3-a6c3-2e867b678899
+
+      Recorded at (UTC)
+
+      2026-12-13T13:42:45.838227+00:00
+
+      Source
+
+      automatic
+
+      Decision window
+
+      accept-b0ac8dfe27c242c3a11e2423dc530ba3
+
+      Decision
+
+      Selected
+
+      Winning command
+
+      switch non-essential load off
+
+      Selection reason
+
+      power_above_1000
+
+
+      Same-window candidates: switch non-essential load off / switch non-essential
+      load on
+
+
+      Report status
+
+      applied
+
+      Report count
+
+      1
+
+      State report ID
+
+      b62618e0-b590-49f3-a6c3-2e867b678899-state-SITE-02
+
+      Answers command ID
+
+      b62618e0-b590-49f3-a6c3-2e867b678899
+
+      Device result
+
+      applied
+
+      Reported state
+
+      off
+
+      Reported at (UTC)
+
+      2026-12-13T13:42:46.601066Z
+
+      Device reason
+
+      Not supplied
+
+      Simulated effect from device report
+
+
+      electricity_consumption: 900 W
+
+
+      Reported actuator snapshot
+
+      lighting
+
+      off
+
+      air_conditioner
+
+      off
+
+      ventilation_fan
+
+      off
+
+      smart_power_switch
+
+      off
+
+      SITE-02 · switch non-essential load on
+
+      Run ID
+
+      p18-70d252e818ec4990-c30
+
+      Command ID
+
+      c7a15d73-b7c9-40f2-bf87-ba2595444b46
+
+      Recorded at (UTC)
+
+      2026-12-13T13:42:45.838227+00:00
+
+      Source
+
+      manual
+
+      Decision window
+
+      accept-b0ac8dfe27c242c3a11e2423dc530ba3
+
+      Decision
+
+      Not selected — not dispatched
+
+      Winning command
+
+      switch non-essential load off
+
+      Selection reason
+
+      power_above_1000
+
+
+      Same-window candidates: switch non-essential load off / switch non-essential
+      load on
+
+
+      This candidate was not dispatched; no effect is expected for it.'
+    screenshot: docs/pr18/human-c30-run1/S06-C30-9883f26e-390.png
+  human_stopwatch:
+    baseline:
+      operator: Kai
+      mode: baseline
+      seconds: 132.14280000000446
+      winner: safety_off
+      state: 'off'
+      same_operator: true
+      viewport:
+        width: 638
+        height: 686
+      started_at_utc: '2026-12-13T13:43:37.152Z'
+      submitted_at_utc: '2026-12-13T13:45:49.295Z'
+      timer: Human Start click to correct Submit click, performance.now()
+      prior_familiarity: Expected scenario outcome was already discussed in the task
+        conversation
+      received_at_utc: '2026-12-13T13:45:49.314138Z'
+      source: Human browser stopwatch task
+    prototype:
+      operator: Kai
+      mode: prototype
+      seconds: 141.40469999999553
+      winner: safety_off
+      state: 'off'
+      same_operator: true
+      viewport:
+        width: 638
+        height: 686
+      started_at_utc: '2026-12-13T13:46:30.798Z'
+      submitted_at_utc: '2026-12-13T13:48:52.202Z'
+      timer: Human Start click to correct Submit click, performance.now()
+      prior_familiarity: Expected scenario outcome was already discussed in the task
+        conversation
+      received_at_utc: '2026-12-13T13:48:52.209244Z'
+      source: Human browser stopwatch task
+  difference_seconds: 9.261899999991073
+  independent_mqtt:
+  - observed_at: '2026-12-13T13:42:46.283Z'
+    topic: 128-354/s06/p18-70d252e818ec4990-c30/command/SITE-01
+    qos: 1
+    retain: false
+    event_id: b62618e0-b590-49f3-a6c3-2e867b678899
+    payload:
+      event_id: b62618e0-b590-49f3-a6c3-2e867b678899
+      run_id: p18-70d252e818ec4990-c30
+      device_id: SITE-01
+      command: switch non-essential load off
+  - observed_at: '2026-12-13T13:42:46.597Z'
+    topic: 128-354/s06/p18-70d252e818ec4990-c30/state/SITE-01
+    qos: 1
+    retain: false
+    event_id: b62618e0-b590-49f3-a6c3-2e867b678899-state-SITE-01
+    payload:
+      event_id: b62618e0-b590-49f3-a6c3-2e867b678899-state-SITE-01
+      run_id: p18-70d252e818ec4990-c30
+      device_id: SITE-01
+      command_event_id: b62618e0-b590-49f3-a6c3-2e867b678899
+      command: switch non-essential load off
+      status: applied
+      reason: null
+      actuator: smart_power_switch
+      reported_state: 'off'
+      effect:
+        field: electricity_consumption
+        value: 900
+        unit: W
+      actuators:
+        air_conditioner: 'off'
+        ventilation_fan: 'off'
+        lighting: 'off'
+        smart_power_switch: 'off'
+      reported_at: '2026-12-13T13:42:46.287404Z'
+  - observed_at: '2026-12-13T13:42:46.599Z'
+    topic: 128-354/s06/p18-70d252e818ec4990-c30/command/SITE-02
+    qos: 1
+    retain: false
+    event_id: b62618e0-b590-49f3-a6c3-2e867b678899
+    payload:
+      event_id: b62618e0-b590-49f3-a6c3-2e867b678899
+      run_id: p18-70d252e818ec4990-c30
+      device_id: SITE-02
+      command: switch non-essential load off
+  - observed_at: '2026-12-13T13:42:46.900Z'
+    topic: 128-354/s06/p18-70d252e818ec4990-c30/state/SITE-02
+    qos: 1
+    retain: false
+    event_id: b62618e0-b590-49f3-a6c3-2e867b678899-state-SITE-02
+    payload:
+      event_id: b62618e0-b590-49f3-a6c3-2e867b678899-state-SITE-02
+      run_id: p18-70d252e818ec4990-c30
+      device_id: SITE-02
+      command_event_id: b62618e0-b590-49f3-a6c3-2e867b678899
+      command: switch non-essential load off
+      status: applied
+      reason: null
+      actuator: smart_power_switch
+      reported_state: 'off'
+      effect:
+        field: electricity_consumption
+        value: 900
+        unit: W
+      actuators:
+        air_conditioner: 'off'
+        ventilation_fan: 'off'
+        lighting: 'off'
+        smart_power_switch: 'off'
+      reported_at: '2026-12-13T13:42:46.601066Z'
+service_logs:
+  ingestion.s06_main.log: 'connecting run=p18-70d252e818ec4990-c30
+
+    subscribed run=p18-70d252e818ec4990-c30 qos=1
+
+    '
+  ingestion.s06_state_main.log: 'connecting run=p18-70d252e818ec4990-c30
+
+    subscribed run=p18-70d252e818ec4990-c30 qos=1
+
+    stored run=p18-70d252e818ec4990-c30 report=b62618e0-b590-49f3-a6c3-2e867b678899-state-SITE-01
+
+    stored run=p18-70d252e818ec4990-c30 report=b62618e0-b590-49f3-a6c3-2e867b678899-state-SITE-02
+
+    '
+  s06_simulator.device.log: '2026-12-13 13:42:25,218 INFO s06.device starting run=p18-70d252e818ec4990-c30
+    broker=test.mosquitto.org:1883
+
+    2026-12-13 13:42:26,255 INFO s06.device subscribed to 128-354/s06/p18-70d252e818ec4990-c30/command/+
+    on test.mosquitto.org:1883 as s06-p18-70d252e818ec4990-c30-device granted_qos=[1]
+
+    2026-12-13 13:42:46,286 INFO s06.device applied run=p18-70d252e818ec4990-c30 device=SITE-01
+    command_event_id=b62618e0-b590-49f3-a6c3-2e867b678899 command=''switch non-essential
+    load off'' actuator=smart_power_switch state=off effect=electricity_consumption=900
+    W
+
+    2026-12-13 13:42:46,288 INFO s06.device reported run=p18-70d252e818ec4990-c30
+    device=SITE-01 event_id=b62618e0-b590-49f3-a6c3-2e867b678899-state-SITE-01 command_event_id=b62618e0-b590-49f3-a6c3-2e867b678899
+    status=applied rc=0
+
+    2026-12-13 13:42:46,600 INFO s06.device applied run=p18-70d252e818ec4990-c30 device=SITE-02
+    command_event_id=b62618e0-b590-49f3-a6c3-2e867b678899 command=''switch non-essential
+    load off'' actuator=smart_power_switch state=off effect=electricity_consumption=900
+    W
+
+    2026-12-13 13:42:46,601 INFO s06.device reported run=p18-70d252e818ec4990-c30
+    device=SITE-02 event_id=b62618e0-b590-49f3-a6c3-2e867b678899-state-SITE-02 command_event_id=b62618e0-b590-49f3-a6c3-2e867b678899
+    status=applied rc=0
+
+    '
+  independent-observer.log: 'subscribed to 128-354/s06/p18-70d252e818ec4990-c30/telemetry/+,
+    128-354/s06/p18-70d252e818ec4990-c30/command/+, 128-354/s06/p18-70d252e818ec4990-c30/state/+
+    on test.mosquitto.org:1883 as s06-p18-70d252e818ec4990-c30-observer granted_qos=[1,
+    1, 1]
+
+    {"observed_at": "2026-12-13T13:42:46.283Z", "topic": "128-354/s06/p18-70d252e818ec4990-c30/command/SITE-01",
+    "qos": 1, "retain": false, "event_id": "b62618e0-b590-49f3-a6c3-2e867b678899",
+    "payload": {"event_id": "b62618e0-b590-49f3-a6c3-2e867b678899", "run_id": "p18-70d252e818ec4990-c30",
+    "device_id": "SITE-01", "command": "switch non-essential load off"}}
+
+    {"observed_at": "2026-12-13T13:42:46.597Z", "topic": "128-354/s06/p18-70d252e818ec4990-c30/state/SITE-01",
+    "qos": 1, "retain": false, "event_id": "b62618e0-b590-49f3-a6c3-2e867b678899-state-SITE-01",
+    "payload": {"event_id": "b62618e0-b590-49f3-a6c3-2e867b678899-state-SITE-01",
+    "run_id": "p18-70d252e818ec4990-c30", "device_id": "SITE-01", "command_event_id":
+    "b62618e0-b590-49f3-a6c3-2e867b678899", "command": "switch non-essential load
+    off", "status": "applied", "reason": null, "actuator": "smart_power_switch", "reported_state":
+    "off", "effect": {"field": "electricity_consumption", "value": 900, "unit": "W"},
+    "actuators": {"air_conditioner": "off", "ventilation_fan": "off", "lighting":
+    "off", "smart_power_switch": "off"}, "reported_at": "2026-12-13T13:42:46.287404Z"}}
+
+    {"observed_at": "2026-12-13T13:42:46.599Z", "topic": "128-354/s06/p18-70d252e818ec4990-c30/command/SITE-02",
+    "qos": 1, "retain": false, "event_id": "b62618e0-b590-49f3-a6c3-2e867b678899",
+    "payload": {"event_id": "b62618e0-b590-49f3-a6c3-2e867b678899", "run_id": "p18-70d252e818ec4990-c30",
+    "device_id": "SITE-02", "command": "switch non-essential load off"}}
+
+    {"observed_at": "2026-12-13T13:42:46.900Z", "topic": "128-354/s06/p18-70d252e818ec4990-c30/state/SITE-02",
+    "qos": 1, "retain": false, "event_id": "b62618e0-b590-49f3-a6c3-2e867b678899-state-SITE-02",
+    "payload": {"event_id": "b62618e0-b590-49f3-a6c3-2e867b678899-state-SITE-02",
+    "run_id": "p18-70d252e818ec4990-c30", "device_id": "SITE-02", "command_event_id":
+    "b62618e0-b590-49f3-a6c3-2e867b678899", "command": "switch non-essential load
+    off", "status": "applied", "reason": null, "actuator": "smart_power_switch", "reported_state":
+    "off", "effect": {"field": "electricity_consumption", "value": 900, "unit": "W"},
+    "actuators": {"air_conditioner": "off", "ventilation_fan": "off", "lighting":
+    "off", "smart_power_switch": "off"}, "reported_at": "2026-12-13T13:42:46.601066Z"}}
+
+    '
+finished_at_utc: '2026-12-13T13:48:52.674276Z'
+final_counts:
+  s06_processed_readings: 0
+  s06_raw_events: 0
+  s06_state_reports: 2
+  s06_commands: 4

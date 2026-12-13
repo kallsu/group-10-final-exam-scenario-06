@@ -1,31 +1,70 @@
-# Deliberately incomplete: no operator, hours, currency or cost inputs were supplied.
-# Truthful null readings conflict with the supplied numeric-only timing schema.
+# C30 timings are measured; labour cost is estimated; actual hours remain unconfirmed.
 requirement_id: S06-R30
 intended_user: Authorized facilities operator
 activity: Identify the selected group command and actual final device states
-procedure: >-
-  Follow docs/pr18-reproducibility.md. Use the same operator and conditions for
-  baseline manual lookup and prototype lookup. Start at task presentation and stop
-  at a correct safety-OFF/final-OFF answer. Record actual stopwatch seconds and
-  prototype minus baseline, including positive differences. No measurement has
-  been performed or claimed in this draft.
-evidence_refs: [docs/pr18-reproducibility.md, fixtures/scenario-cases.yml]
+procedure: Kai performed baseline manual backend-record lookup followed by prototype
+  dashboard-history lookup on the same live conflict/report dataset. The browser measured
+  human Start to correct Submit with performance.now(). Run 1 is the primary pair;
+  Run 2 is retained separately as a repeat. No pauses are subtracted and no average
+  is used. See docs/c30-measurements.md for conditions, viewports, prior familiarity
+  and the later operator explanation.
+evidence_refs:
+- docs/development-cost-estimate.md
+- docs/c30-measurements.md
+- evidence/pr18/c30-measurements.yml
+- evidence/pr18/human-c30-run1-S06-C30.yml
+- evidence/pr18/human-c30-run2-S06-C30.yml
+- fixtures/scenario-cases.yml
 baseline:
-  value: null
+  value: 132.14280000000446
   unit: s
+  source: 'Kai, human-c30-run1; browser performance.now() from Start to correct Submit;
+    retained capture: evidence/pr18/human-c30-run1-S06-C30.yml'
+  kind: measured
 prototype:
-  value: null
+  value: 141.40469999999553
   unit: s
-difference: null
+  source: 'Kai, human-c30-run1; browser performance.now() from Start to correct Submit;
+    retained capture: evidence/pr18/human-c30-run1-S06-C30.yml'
+  kind: measured
+one_time_cost:
+  value: 22500
+  currency: THB
+  source: >-
+    Estimated economic development labour for five members at 24 hours each,
+    totaling 120 person-hours. The rate of 187.50 THB/hour uses the lower
+    30000 THB/month benchmark for full-stack developers with 0-3 years of
+    experience from Adecco Thailand Salary Guide 2026, page 53, divided by
+    an assumed 160 working hours/month.
+    https://www.adecco.com/-/jssmedia/Project/Adecco/AdeccoTH/adeccothailand_salaryguide2026#page=53
+    No additional hardware or setup purchases are assumed. Development hours
+    are hypothetical estimates pending confirmation by each member.
+    Breakdown and scope: docs/development-cost-estimate.md.
+annual_operating_cost:
+  value: null
+  currency: THB
+  source: >-
+    Not yet estimated or sourced. Zero additional initial setup purchases
+    does not establish zero annual hosting, maintenance or operating cost.
+difference: 9.261899999991073
 annual_benefit: null
 annual_net_benefit: null
 simple_payback_years: null
 assumptions:
-  - No synthetic example timing is substituted for an actual observation.
-  - Operator, development hours and cost inputs remain unfilled as requested.
+- Primary timing pair is the initial measured run; both raw pairs remain available.
+- Prototype minus baseline is positive in both runs; no time savings or financial
+  benefit is claimed.
+- Same operator and matching viewport within each pair; viewport width changed between
+  runs.
+- The expected outcome was already known; Run 2 followed practice in Run 1. Measurements
+  are descriptive of these sessions.
+- The operator explanation was provided after both timed submissions; the timer captured
+  correct winner/final-state selections.
+- The 120 person-hours and 160 working hours/month are estimation assumptions, not measured hours.
+- One-time cost values development economically; it is not an actual salary payment.
+- Annual operating costs remain unknown; all monetary projections remain null.
 missing_inputs:
-  - Actual comparable C30 stopwatch observations and correctness checks
-  - Operator and conditions; measurement source/type and reviewer
-  - Actual development hours, currency and sourced deployment/labour/operating costs
-  - Task frequency and valued labour basis for monetary projections
-  - Course-approved resolution of the null-timing/schema conflict
+- Member confirmation of actual development hours
+- Sourced annual operating costs
+- Task frequency and valued labour basis for monetary projections
+- Owner review of measurements and cost record (deferred)

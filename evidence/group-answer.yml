@@ -17,7 +17,8 @@ requirements:
       lookup and original source ID/value/unit/status/time at 390 px. Kai's F-04
       handoff records local-broker trace and recovery observations. These are owner
       observations. PR 18 now independently verified external C20 MQTT, raw/SQL and 390 px
-      browser trace in both corrected technical batches; C30 remains blocked.
+      browser trace in both corrected technical batches. Later human C30 pairs are
+      recorded separately; full-run evidence consolidation remains pending.
     evidence_refs: [docs/f04-investigation.md, evidence/f04-investigation.yml, dashboard/monitoring.py, docs/pr18-verification.md]
   - id: US-02
     implementation: >-
@@ -58,25 +59,33 @@ requirements:
       handoffs document C23-C26/R23-R26/X23-X26, including one stored duplicate,
       raw survival and missed SQL after write failure, invalid-number rejection,
       and safe read 503 with same-event recovery. Debugging assembly preserves
-      each owner's text and local-broker limitations; missing identity and release
-      inputs remain blockers rather than invented evidence.
+      each owner's text and local-broker limitations. The roster and assembled F-03
+      identity are confirmed; deferred release inputs remain unfilled.
     evidence_refs: [evidence/debugging.yml, docs/f01-investigation.md, docs/f02-investigation.md, docs/f03-investigation.md, docs/f04-investigation.md]
   - id: US-07
     implementation: >-
       S06-C30/R30/X30/X31 requires the same human operator and conditions, timing
-      task presentation to the correct safety-OFF/final-OFF answer. No stopwatch
-      measurements, operator details, development hours or cost inputs were supplied
-      for PR 18. Timings/difference and unsupported projections remain null. This
-      story is prepared for measurement, not accepted as complete.
-    evidence_refs: [docs/pr18-reproducibility.md, evidence/cost-benefit.yml, evidence/pr18/acceptance.yml]
+      task presentation to the correct safety-OFF/final-OFF answer. Kai completed
+      two later paired human stopwatch sessions. Baseline/prototype were
+      132.14280000000446/141.40469999999553 s and 17.9575/26.20229999999702 s;
+      prototype-minus-baseline was positive in both. Each pair used the same
+      operator and matching viewport; viewport width changed between sessions.
+      Correct selections and actual OFF reports are retained; the operator supplied
+      the power-rule explanation after both timed pairs. Run 1 is the primary cost
+      timing pair, with Run 2 retained separately. One-time development cost is estimated at 22500 THB using hypothetical
+      hours; actual hours remain unconfirmed. Annual costs and projections remain
+      unfilled; no savings or final submission acceptance is claimed.
+    evidence_refs: [docs/c30-measurements.md, evidence/pr18/c30-measurements.yml, evidence/cost-benefit.yml, evidence/pr18/acceptance.yml]
 baseline_differences: >-
   Code inspection of the retained Lesson 11 baseline shows device registration,
   home telemetry, raw/typed fields on a PostgreSQL telemetry row and manual
   actuator controls. S06 adds supplier normalization, multi-site grouping,
   separate durable raw journaling, authorized ticks, schedule/vacancy/power
   arbitration, separate device reports and the Python dashboard. A same-input
-  baseline/prototype observed comparison has not been supplied; this inspection
-  is not timing evidence and makes no measured savings claim.
+  baseline/prototype end-to-end starter comparison has not been supplied. The
+  separate C30 measurements compare manual backend-record lookup with dashboard
+  history lookup on the same input within each pair. They do not time the entire
+  Lesson 11 application. Neither code inspection nor those timings claim savings.
 startup_refs: [evidence/pr18/live-continuation-summary.yml, README.md, docs/pr18-reproducibility.md, docs/recovery-13.md, docs/pr18-verification.md]
 responsible_data_handling: >-
   Use only fictional sites, suppliers, demo actors and readings. The public MQTT
@@ -92,15 +101,13 @@ responsible_data_handling: >-
   and a real retention period require a designated human process before any real
   deployment; this prototype does not implement or claim that process.
 limitations: >-
-  PR 18 is not submission-ready. A public-broker offline-session recovery test
-  failed; the local-broker equivalent passed and the owner code is unchanged.
-  Required external-broker acceptance and two full clean scenario runs remain
-  pending; regression/transport/control-browser captures do not replace
-  them. C30 operator/timings, roster, hours, costs, personal AI-use/reflection inputs
-  were deferred. The final cost schema rejects truthful null timings. Approved draft-only
-  validation preserves unknowns and cannot pass final release; approved supporting-
-  file ZIP inclusion resolves the reference gap without changing owner handoffs.
-  Two corrected external batches each verified 16 cases, but C30 stays blocked;
-  zero complete 17-case runs are claimed. Owner review and personal records are
-  pending. Audit output/checklist records the remaining blockers. No merged-main
-  submission ZIP is claimed.
+  Submission readiness remains blocked. The automatic offline-session regression
+  still fails; the approved explicit operator-recovery path passed twice on the
+  external broker without claiming automatic delivery of the old command. Group 10,
+  the roster and F-03 identity are confirmed. Two historical external batches each
+  verified 16 cases; two later human C30 pairs now pass individually. The original
+  batches are not rewritten as complete; full-run evidence consolidation remains
+  pending. One-time development cost is estimated in THB; actual member hours,
+  annual operating costs, owner reviews and individual records remain deferred;
+  draft validation does not waive final requirements. Supporting-file ZIP inclusion
+  is addressed. No final generated records or release ZIP is claimed.
