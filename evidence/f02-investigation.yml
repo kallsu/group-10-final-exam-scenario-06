@@ -1,0 +1,1698 @@
+record_type: PR 15 isolated F-02 investigation capture; not the complete four-case debugging submission
+case_id: S06-C24
+acceptance_id: AC14
+fixture_id: S06-X24
+owner: James
+debugging_case:
+  id: F-02
+  student_id: '6704864008'
+  trigger: 'S06-C24 / S06-X24: interrupt the disposable writer TCP gate with the PR 13 fault tool, then publish
+    s06-failure-02 through the PR 12 runner at QoS 1 in namespace 128-354/s06/f02-95d148be5a4a43e1.'
+  observed: In both the initial pass and clean rerun, independent MQTT observation saw the original and fresh IDs.
+    During interruption the original had one durable SQLite raw row, zero SQL raw-mirror rows and zero processed
+    rows; ingestion logged sql_failed raw_retained. The read path stayed reachable and returned HTTP 200 with no
+    reading.
+  diagnosis: 'The interrupted write proxy prevents a PostgreSQL connection before the SQL raw-mirror transaction.
+    SQLite commits first and survives the SQL failure. Restoring connectivity permits new connections but performs
+    no replay. Explicit requery found the original ID still absent from SQL: missed, not recovered. No replay was
+    attempted and no implementation defect was found.'
+  rerun_outcome: Restore/check succeeded, the original remained missed, and new ID s06-failure-02-fresh stored one
+    SQL raw row and one accepted processed row with original value 31 deg C. Scoped reset removed only the target
+    run; a separate control run was unchanged. Repeating from zero counts produced the same result. Gates and processes
+    were restored/stopped, and both owned containers removed. Local broker only; test.mosquitto.org:1883 timed out
+    after 60 seconds, so external-broker acceptance remains unverified.
+  evidence_refs:
+  - docs/f02-investigation.md
+  - evidence/f02-investigation.yml
+environment:
+  run_id: f02-95d148be5a4a43e1
+  control_run_id: f02-control-59472cc3036b
+  sql_container: s06-pr15-sql-2b391336e1
+  mqtt_container: s06-pr15-mqtt-2b206f666f
+  revision: 04e2dc0c50386f36ad43d1a0f5d5a2624f3c2825
+  direct_port: 32772
+  read_port: 62566
+  write_port: 62567
+  api_port: 62568
+  broker_host: 127.0.0.1
+  broker_port: 32773
+  namespace: 128-354/s06/f02-95d148be5a4a43e1
+  failed_event_id: s06-failure-02
+  fresh_event_id: s06-failure-02-fresh
+public_broker_probe:
+  command: python -m s06_simulator.observe --run-id f02-public-probe --timeout 1
+  exit_code: 1
+  result: Connection to test.mosquitto.org:1883 failed within the transport 60-second connection timeout; observation
+    timeout starts only after connection. No fixture published on the public broker. Local fallback explicitly used.
+  stderr: 'WARNING MQTT disconnected: Unspecified error
+
+    WARNING MQTT disconnected: Unspecified error
+
+    WARNING MQTT disconnected: Unspecified error
+
+    WARNING MQTT disconnected: Unspecified error
+
+    WARNING MQTT disconnected: Unspecified error
+
+    WARNING MQTT disconnected: Unspecified error
+
+    WARNING MQTT disconnected: Unspecified error
+
+    WARNING MQTT disconnected: Unspecified error
+
+    WARNING MQTT disconnected: Unspecified error
+
+    WARNING MQTT disconnected: Unspecified error
+
+    WARNING MQTT disconnected: Unspecified error
+
+    WARNING MQTT disconnected: Unspecified error
+
+    WARNING MQTT disconnected: Unspecified error
+
+    WARNING MQTT disconnected: Unspecified error
+
+    WARNING MQTT disconnected: Unspecified error
+
+    error: Could not connect to MQTT broker test.mosquitto.org:1883 within 60 s
+
+    '
+observations:
+- at: '2026-12-13T05:44:16.338041Z'
+  kind: investigation_started
+  run_id: f02-95d148be5a4a43e1
+  control_run_id: f02-control-59472cc3036b
+  sql_container: s06-pr15-sql-2b391336e1
+  mqtt_container: s06-pr15-mqtt-2b206f666f
+  revision: 04e2dc0c50386f36ad43d1a0f5d5a2624f3c2825
+  direct_port: 32772
+  read_port: 62566
+  write_port: 62567
+  api_port: 62568
+  broker_host: 127.0.0.1
+  broker_port: 32773
+  namespace: 128-354/s06/f02-95d148be5a4a43e1
+  failed_event_id: s06-failure-02
+  fresh_event_id: s06-failure-02-fresh
+- at: '2026-12-13T05:44:16.382831Z'
+  kind: sql_version
+  result: PostgreSQL 18.6 (Debian 18.6-1.pgdg13+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19)
+    14.2.0, 64-bit
+- at: '2026-12-13T05:44:16.385722Z'
+  kind: process_started
+  label: proxy
+  pid: 83729
+  argv:
+  - tools/s06_fault_proxy.py
+  - serve
+  - --upstream-port
+  - '32772'
+  - --read-port
+  - '62566'
+  - --write-port
+  - '62567'
+  - --control-socket
+  - /Users/thutazaw/Documents/Codex/2026-12-10/new-chat/work/pr15-runtime/control.sock
+- at: '2026-12-13T05:44:16.562303Z'
+  kind: command
+  label: initial_connectivity
+  argv:
+  - tools/s06_fault_proxy.py
+  - check
+  - --control-socket
+  - /Users/thutazaw/Documents/Codex/2026-12-10/new-chat/work/pr15-runtime/control.sock
+  exit_code: 0
+  stdout: '{"read": "reachable", "write": "reachable"}
+
+    '
+  stderr: ''
+- at: '2026-12-13T05:44:16.564127Z'
+  kind: process_started
+  label: read-api
+  pid: 83731
+  argv:
+  - -m
+  - uvicorn
+  - ingestion.s06_read_api:app
+  - --host
+  - 127.0.0.1
+  - --port
+  - '62568'
+  - --no-access-log
+- at: '2026-12-13T05:44:16.865896Z'
+  kind: control_run_seeded
+  run_id: f02-control-59472cc3036b
+  counts:
+    raw_journal: 1
+    s06_processed_readings: 1
+    s06_raw_events: 1
+    s06_state_reports: 0
+    s06_commands: 0
+- at: '2026-12-13T05:44:16.868116Z'
+  kind: process_started
+  label: initial-ingestion
+  pid: 83732
+  argv:
+  - -m
+  - ingestion.s06_main
+- at: '2026-12-13T05:44:16.983124Z'
+  kind: process_started
+  label: initial-observer
+  pid: 83733
+  argv:
+  - -m
+  - s06_simulator.observe
+  - --output
+  - /Users/thutazaw/Documents/Codex/2026-12-10/new-chat/work/pr15-runtime/initial-observer.jsonl
+  - --count
+  - '2'
+  - --timeout
+  - '90'
+- at: '2026-12-13T05:44:17.173739Z'
+  kind: command
+  label: initial_known_state
+  argv:
+  - -m
+  - s06_simulator.reset
+  - --run-id
+  - f02-95d148be5a4a43e1
+  - --dry-run
+  exit_code: 0
+  stdout: 'run_id=f02-95d148be5a4a43e1 dry_run=yes
+
+    before raw journal raw_events: 0
+
+    before postgres s06_processed_readings: 0
+
+    before postgres s06_raw_events: 0
+
+    before postgres s06_state_reports: 0
+
+    before postgres s06_commands: 0
+
+    '
+  stderr: ''
+- at: '2026-12-13T05:44:17.225548Z'
+  kind: snapshot
+  phase: initial
+  label: before_fault
+  event_id: s06-failure-02
+  raw_journal:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM raw_events WHERE run_id=? AND event_id=?
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows: []
+  s06_raw_events:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM s06_raw_events WHERE run_id=%s
+      AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows: []
+  s06_processed_readings:
+    query: SELECT run_id,event_id,device_id,sensor_field,numeric_value,boolean_value,unit,status,observed_at,processed_at
+      FROM s06_processed_readings WHERE run_id=%s AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows: []
+  http:
+    status: 200
+    body:
+      readings: []
+- at: '2026-12-13T05:44:17.246255Z'
+  kind: snapshot
+  phase: initial
+  label: before_fault
+  event_id: s06-failure-02-fresh
+  raw_journal:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM raw_events WHERE run_id=? AND event_id=?
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02-fresh
+    rows: []
+  s06_raw_events:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM s06_raw_events WHERE run_id=%s
+      AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02-fresh
+    rows: []
+  s06_processed_readings:
+    query: SELECT run_id,event_id,device_id,sensor_field,numeric_value,boolean_value,unit,status,observed_at,processed_at
+      FROM s06_processed_readings WHERE run_id=%s AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02-fresh
+    rows: []
+  http:
+    status: 200
+    body:
+      readings: []
+- at: '2026-12-13T05:44:17.276187Z'
+  kind: command
+  label: interrupt_write
+  argv:
+  - tools/s06_fault_proxy.py
+  - control
+  - --control-socket
+  - /Users/thutazaw/Documents/Codex/2026-12-10/new-chat/work/pr15-runtime/control.sock
+  - interrupt
+  - write
+  exit_code: 0
+  stdout: '{"write": {"active_connections": 0, "blocked": true}}
+
+    '
+  stderr: ''
+- at: '2026-12-13T05:44:17.386884Z'
+  kind: command
+  label: initial_check_during_fault
+  argv:
+  - tools/s06_fault_proxy.py
+  - check
+  - --control-socket
+  - /Users/thutazaw/Documents/Codex/2026-12-10/new-chat/work/pr15-runtime/control.sock
+  exit_code: 1
+  stdout: '{"read": "reachable", "write": "interrupted"}
+
+    '
+  stderr: ''
+- at: '2026-12-13T05:44:18.168440Z'
+  kind: command
+  label: initial_inject_failed
+  argv:
+  - -m
+  - s06_simulator.runner
+  - --case
+  - S06-C24
+  - --timeout
+  - '15'
+  - --linger
+  - '0.5'
+  - --output
+  - /Users/thutazaw/Documents/Codex/2026-12-10/new-chat/work/pr15-runtime/initial-runner-failed.jsonl
+  exit_code: 0
+  stdout: 'run_id=f02-95d148be5a4a43e1 target=S06-C24 events=s06-failure-02 deliveries=1
+
+    known state: raw journal: 0 stored
+
+    known state: postgres s06_raw_events: 0 stored
+
+    known state: postgres s06_processed_readings: 0 stored
+
+    capturing 128-354/s06/f02-95d148be5a4a43e1/telemetry/+, 128-354/s06/f02-95d148be5a4a43e1/command/+, 128-354/s06/f02-95d148be5a4a43e1/state/+
+    as s06-f02-95d148be5a4a43e1-runner
+
+    published S06-X24 event_id=s06-failure-02 topic=128-354/s06/f02-95d148be5a4a43e1/telemetry/SITE-01 at=2026-12-13T05:44:17.499Z
+    broker_ack=yes
+
+    observed event_id=s06-failure-02 topic=128-354/s06/f02-95d148be5a4a43e1/telemetry/SITE-01 copies=1 first_at=2026-12-13T05:44:17.538Z
+
+    result=pass captured=1 storage_check=absent
+
+    '
+  stderr: 'WARNING MQTT disconnected: Normal disconnection
+
+    WARNING MQTT disconnected: Normal disconnection
+
+    '
+- at: '2026-12-13T05:44:18.189579Z'
+  kind: snapshot
+  phase: initial
+  label: during_write_fault
+  event_id: s06-failure-02
+  raw_journal:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM raw_events WHERE run_id=? AND event_id=?
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows:
+    - run_id: f02-95d148be5a4a43e1
+      event_id: s06-failure-02
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:12:00+00:00'
+      received_at: '2026-12-13T05:44:17.499621+00:00'
+      payload: '{"event_id": "s06-failure-02", "run_id": "f02-95d148be5a4a43e1", "device_id": "SITE-01", "timestamp":
+        "2026-11-25T12:12:00Z", "failure": "failed database write", "value": 31, "unit": "deg C", "write_fault":
+        "single_injected_sql_write_error", "fresh_event_id": "s06-failure-02-fresh", "fresh_timestamp": "2026-11-25T12:24:01Z",
+        "sensor_field": "room_temperature", "fresh_payload": {"event_id": "s06-failure-02-fresh", "run_id": "synthetic-run-01",
+        "device_id": "SITE-01", "timestamp": "2026-11-25T12:24:01Z", "sensor_field": "room_temperature", "value":
+        31, "unit": "deg C"}}'
+  s06_raw_events:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM s06_raw_events WHERE run_id=%s
+      AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows: []
+  s06_processed_readings:
+    query: SELECT run_id,event_id,device_id,sensor_field,numeric_value,boolean_value,unit,status,observed_at,processed_at
+      FROM s06_processed_readings WHERE run_id=%s AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows: []
+  http:
+    status: 200
+    body:
+      readings: []
+- at: '2026-12-13T05:44:18.190002Z'
+  kind: error_log
+  phase: initial
+  text: 'connecting run=f02-95d148be5a4a43e1
+
+    subscribed run=f02-95d148be5a4a43e1 qos=1
+
+    sql_failed raw_retained run=f02-95d148be5a4a43e1 event=s06-failure-02
+
+    '
+- at: '2026-12-13T05:44:18.220868Z'
+  kind: command
+  label: restore_write
+  argv:
+  - tools/s06_fault_proxy.py
+  - control
+  - --control-socket
+  - /Users/thutazaw/Documents/Codex/2026-12-10/new-chat/work/pr15-runtime/control.sock
+  - restore
+  - write
+  exit_code: 0
+  stdout: '{"write": {"active_connections": 0, "blocked": false}}
+
+    '
+  stderr: ''
+- at: '2026-12-13T05:44:18.334751Z'
+  kind: command
+  label: initial_check_after_restore
+  argv:
+  - tools/s06_fault_proxy.py
+  - check
+  - --control-socket
+  - /Users/thutazaw/Documents/Codex/2026-12-10/new-chat/work/pr15-runtime/control.sock
+  exit_code: 0
+  stdout: '{"read": "reachable", "write": "reachable"}
+
+    '
+  stderr: ''
+- at: '2026-12-13T05:44:18.351438Z'
+  kind: snapshot
+  phase: initial
+  label: original_after_restore
+  event_id: s06-failure-02
+  raw_journal:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM raw_events WHERE run_id=? AND event_id=?
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows:
+    - run_id: f02-95d148be5a4a43e1
+      event_id: s06-failure-02
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:12:00+00:00'
+      received_at: '2026-12-13T05:44:17.499621+00:00'
+      payload: '{"event_id": "s06-failure-02", "run_id": "f02-95d148be5a4a43e1", "device_id": "SITE-01", "timestamp":
+        "2026-11-25T12:12:00Z", "failure": "failed database write", "value": 31, "unit": "deg C", "write_fault":
+        "single_injected_sql_write_error", "fresh_event_id": "s06-failure-02-fresh", "fresh_timestamp": "2026-11-25T12:24:01Z",
+        "sensor_field": "room_temperature", "fresh_payload": {"event_id": "s06-failure-02-fresh", "run_id": "synthetic-run-01",
+        "device_id": "SITE-01", "timestamp": "2026-11-25T12:24:01Z", "sensor_field": "room_temperature", "value":
+        31, "unit": "deg C"}}'
+  s06_raw_events:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM s06_raw_events WHERE run_id=%s
+      AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows: []
+  s06_processed_readings:
+    query: SELECT run_id,event_id,device_id,sensor_field,numeric_value,boolean_value,unit,status,observed_at,processed_at
+      FROM s06_processed_readings WHERE run_id=%s AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows: []
+  http:
+    status: 200
+    body:
+      readings: []
+- at: '2026-12-13T05:44:18.351785Z'
+  kind: classification
+  phase: initial
+  event_id: s06-failure-02
+  result: missed
+  replay_attempted: false
+- at: '2026-12-13T05:44:19.137665Z'
+  kind: command
+  label: initial_inject_fresh
+  argv:
+  - -m
+  - s06_simulator.runner
+  - --case
+  - S06-C24
+  - --follow-up
+  - --timeout
+  - '15'
+  - --linger
+  - '0.5'
+  - --output
+  - /Users/thutazaw/Documents/Codex/2026-12-10/new-chat/work/pr15-runtime/initial-runner-fresh.jsonl
+  exit_code: 0
+  stdout: 'run_id=f02-95d148be5a4a43e1 target=S06-C24 events=s06-failure-02-fresh deliveries=1
+
+    known state: raw journal: 0 stored
+
+    known state: postgres s06_raw_events: 0 stored
+
+    known state: postgres s06_processed_readings: 0 stored
+
+    capturing 128-354/s06/f02-95d148be5a4a43e1/telemetry/+, 128-354/s06/f02-95d148be5a4a43e1/command/+, 128-354/s06/f02-95d148be5a4a43e1/state/+
+    as s06-f02-95d148be5a4a43e1-runner
+
+    published S06-X24 event_id=s06-failure-02-fresh topic=128-354/s06/f02-95d148be5a4a43e1/telemetry/SITE-01 at=2026-12-13T05:44:18.457Z
+    broker_ack=yes
+
+    observed event_id=s06-failure-02-fresh topic=128-354/s06/f02-95d148be5a4a43e1/telemetry/SITE-01 copies=1 first_at=2026-12-13T05:44:18.497Z
+
+    result=pass captured=1 storage_check=absent
+
+    '
+  stderr: 'WARNING MQTT disconnected: Normal disconnection
+
+    WARNING MQTT disconnected: Normal disconnection
+
+    '
+- at: '2026-12-13T05:44:19.166994Z'
+  kind: snapshot
+  phase: initial
+  label: fresh_after_restore
+  event_id: s06-failure-02-fresh
+  raw_journal:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM raw_events WHERE run_id=? AND event_id=?
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02-fresh
+    rows:
+    - run_id: f02-95d148be5a4a43e1
+      event_id: s06-failure-02-fresh
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:24:01+00:00'
+      received_at: '2026-12-13T05:44:18.457910+00:00'
+      payload: '{"event_id": "s06-failure-02-fresh", "run_id": "f02-95d148be5a4a43e1", "device_id": "SITE-01", "timestamp":
+        "2026-11-25T12:24:01Z", "sensor_field": "room_temperature", "value": 31, "unit": "deg C"}'
+  s06_raw_events:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM s06_raw_events WHERE run_id=%s
+      AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02-fresh
+    rows:
+    - run_id: f02-95d148be5a4a43e1
+      event_id: s06-failure-02-fresh
+      device_id: SITE-01
+      observed_at: '2026-11-25 12:24:01+00:00'
+      received_at: '2026-12-13 05:44:18.457910+00:00'
+      payload:
+        unit: deg C
+        value: 31
+        run_id: f02-95d148be5a4a43e1
+        event_id: s06-failure-02-fresh
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:24:01Z'
+        sensor_field: room_temperature
+  s06_processed_readings:
+    query: SELECT run_id,event_id,device_id,sensor_field,numeric_value,boolean_value,unit,status,observed_at,processed_at
+      FROM s06_processed_readings WHERE run_id=%s AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02-fresh
+    rows:
+    - run_id: f02-95d148be5a4a43e1
+      event_id: s06-failure-02-fresh
+      device_id: SITE-01
+      sensor_field: room_temperature
+      numeric_value: '31'
+      boolean_value: null
+      unit: deg C
+      status: accepted
+      observed_at: '2026-11-25 12:24:01+00:00'
+      processed_at: '2026-12-13 05:44:18.467106+00:00'
+  http:
+    status: 200
+    body:
+      readings:
+      - run_id: f02-95d148be5a4a43e1
+        event_id: s06-failure-02-fresh
+        device_id: SITE-01
+        observed_at: '2026-11-25T12:24:01+00:00'
+        processed_at: '2026-12-13T05:44:18.467106+00:00'
+        sensor_field: room_temperature
+        numeric_value: '31'
+        boolean_value: null
+        unit: deg C
+        status: accepted
+        supplier: null
+        source_id: null
+        source_status: null
+- at: '2026-12-13T05:44:19.189412Z'
+  kind: snapshot
+  phase: initial
+  label: original_still_missed
+  event_id: s06-failure-02
+  raw_journal:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM raw_events WHERE run_id=? AND event_id=?
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows:
+    - run_id: f02-95d148be5a4a43e1
+      event_id: s06-failure-02
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:12:00+00:00'
+      received_at: '2026-12-13T05:44:17.499621+00:00'
+      payload: '{"event_id": "s06-failure-02", "run_id": "f02-95d148be5a4a43e1", "device_id": "SITE-01", "timestamp":
+        "2026-11-25T12:12:00Z", "failure": "failed database write", "value": 31, "unit": "deg C", "write_fault":
+        "single_injected_sql_write_error", "fresh_event_id": "s06-failure-02-fresh", "fresh_timestamp": "2026-11-25T12:24:01Z",
+        "sensor_field": "room_temperature", "fresh_payload": {"event_id": "s06-failure-02-fresh", "run_id": "synthetic-run-01",
+        "device_id": "SITE-01", "timestamp": "2026-11-25T12:24:01Z", "sensor_field": "room_temperature", "value":
+        31, "unit": "deg C"}}'
+  s06_raw_events:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM s06_raw_events WHERE run_id=%s
+      AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows: []
+  s06_processed_readings:
+    query: SELECT run_id,event_id,device_id,sensor_field,numeric_value,boolean_value,unit,status,observed_at,processed_at
+      FROM s06_processed_readings WHERE run_id=%s AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows: []
+  http:
+    status: 200
+    body:
+      readings: []
+- at: '2026-12-13T05:44:19.190727Z'
+  kind: mqtt_observations
+  phase: initial
+  records:
+  - observed_at: '2026-12-13T05:44:17.499Z'
+    topic: 128-354/s06/f02-95d148be5a4a43e1/telemetry/SITE-01
+    qos: 1
+    retain: false
+    event_id: s06-failure-02
+    payload:
+      event_id: s06-failure-02
+      run_id: f02-95d148be5a4a43e1
+      device_id: SITE-01
+      timestamp: '2026-11-25T12:12:00Z'
+      failure: failed database write
+      value: 31
+      unit: deg C
+      write_fault: single_injected_sql_write_error
+      fresh_event_id: s06-failure-02-fresh
+      fresh_timestamp: '2026-11-25T12:24:01Z'
+      sensor_field: room_temperature
+      fresh_payload:
+        event_id: s06-failure-02-fresh
+        run_id: synthetic-run-01
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:24:01Z'
+        sensor_field: room_temperature
+        value: 31
+        unit: deg C
+  - observed_at: '2026-12-13T05:44:18.457Z'
+    topic: 128-354/s06/f02-95d148be5a4a43e1/telemetry/SITE-01
+    qos: 1
+    retain: false
+    event_id: s06-failure-02-fresh
+    payload:
+      event_id: s06-failure-02-fresh
+      run_id: f02-95d148be5a4a43e1
+      device_id: SITE-01
+      timestamp: '2026-11-25T12:24:01Z'
+      sensor_field: room_temperature
+      value: 31
+      unit: deg C
+  observer_log: 'subscribed to 128-354/s06/f02-95d148be5a4a43e1/telemetry/+, 128-354/s06/f02-95d148be5a4a43e1/command/+,
+    128-354/s06/f02-95d148be5a4a43e1/state/+ on 127.0.0.1:32773 as s06-f02-95d148be5a4a43e1-observer granted_qos=[1,
+    1, 1]
+
+    WARNING MQTT disconnected: Normal disconnection
+
+    observed 2 message(s)
+
+    {"observed_at": "2026-12-13T05:44:17.499Z", "topic": "128-354/s06/f02-95d148be5a4a43e1/telemetry/SITE-01", "qos":
+    1, "retain": false, "event_id": "s06-failure-02", "payload": {"event_id": "s06-failure-02", "run_id": "f02-95d148be5a4a43e1",
+    "device_id": "SITE-01", "timestamp": "2026-11-25T12:12:00Z", "failure": "failed database write", "value": 31,
+    "unit": "deg C", "write_fault": "single_injected_sql_write_error", "fresh_event_id": "s06-failure-02-fresh",
+    "fresh_timestamp": "2026-11-25T12:24:01Z", "sensor_field": "room_temperature", "fresh_payload": {"event_id":
+    "s06-failure-02-fresh", "run_id": "synthetic-run-01", "device_id": "SITE-01", "timestamp": "2026-11-25T12:24:01Z",
+    "sensor_field": "room_temperature", "value": 31, "unit": "deg C"}}}
+
+    {"observed_at": "2026-12-13T05:44:18.457Z", "topic": "128-354/s06/f02-95d148be5a4a43e1/telemetry/SITE-01", "qos":
+    1, "retain": false, "event_id": "s06-failure-02-fresh", "payload": {"event_id": "s06-failure-02-fresh", "run_id":
+    "f02-95d148be5a4a43e1", "device_id": "SITE-01", "timestamp": "2026-11-25T12:24:01Z", "sensor_field": "room_temperature",
+    "value": 31, "unit": "deg C"}}
+
+    '
+- at: '2026-12-13T05:44:19.191092Z'
+  kind: ingestion_log
+  phase: initial
+  text: 'connecting run=f02-95d148be5a4a43e1
+
+    subscribed run=f02-95d148be5a4a43e1 qos=1
+
+    sql_failed raw_retained run=f02-95d148be5a4a43e1 event=s06-failure-02
+
+    stored run=f02-95d148be5a4a43e1 event=s06-failure-02-fresh
+
+    '
+- at: '2026-12-13T05:44:19.357647Z'
+  kind: command
+  label: initial_reset_preview
+  argv:
+  - -m
+  - s06_simulator.reset
+  - --run-id
+  - f02-95d148be5a4a43e1
+  - --dry-run
+  exit_code: 0
+  stdout: 'run_id=f02-95d148be5a4a43e1 dry_run=yes
+
+    before raw journal raw_events: 2
+
+    before postgres s06_processed_readings: 1
+
+    before postgres s06_raw_events: 1
+
+    before postgres s06_state_reports: 0
+
+    before postgres s06_commands: 0
+
+    '
+  stderr: ''
+- at: '2026-12-13T05:44:19.528183Z'
+  kind: command
+  label: initial_scoped_reset
+  argv:
+  - -m
+  - s06_simulator.reset
+  - --run-id
+  - f02-95d148be5a4a43e1
+  exit_code: 0
+  stdout: 'run_id=f02-95d148be5a4a43e1 dry_run=no
+
+    before raw journal raw_events: 2
+
+    before postgres s06_processed_readings: 1
+
+    before postgres s06_raw_events: 1
+
+    before postgres s06_state_reports: 0
+
+    before postgres s06_commands: 0
+
+    deleted raw journal raw_events: 2
+
+    deleted postgres s06_processed_readings: 1
+
+    deleted postgres s06_raw_events: 1
+
+    deleted postgres s06_state_reports: 0
+
+    deleted postgres s06_commands: 0
+
+    after raw journal raw_events: 0
+
+    after postgres s06_processed_readings: 0
+
+    after postgres s06_raw_events: 0
+
+    after postgres s06_state_reports: 0
+
+    after postgres s06_commands: 0
+
+    device state: restart `python -m s06_simulator.device` to reset it
+
+    '
+  stderr: ''
+- at: '2026-12-13T05:44:19.551375Z'
+  kind: reset_verified
+  phase: initial
+  target_after:
+    raw_journal: 0
+    s06_processed_readings: 0
+    s06_raw_events: 0
+    s06_state_reports: 0
+    s06_commands: 0
+  control_before:
+    raw_journal: 1
+    s06_processed_readings: 1
+    s06_raw_events: 1
+    s06_state_reports: 0
+    s06_commands: 0
+  control_after:
+    raw_journal: 1
+    s06_processed_readings: 1
+    s06_raw_events: 1
+    s06_state_reports: 0
+    s06_commands: 0
+- at: '2026-12-13T05:44:19.551768Z'
+  kind: cycle_complete
+  phase: initial
+  result: pass
+- at: '2026-12-13T05:44:19.554011Z'
+  kind: process_started
+  label: clean-rerun-ingestion
+  pid: 83745
+  argv:
+  - -m
+  - ingestion.s06_main
+- at: '2026-12-13T05:44:19.661903Z'
+  kind: process_started
+  label: clean-rerun-observer
+  pid: 83746
+  argv:
+  - -m
+  - s06_simulator.observe
+  - --output
+  - /Users/thutazaw/Documents/Codex/2026-12-10/new-chat/work/pr15-runtime/clean-rerun-observer.jsonl
+  - --count
+  - '2'
+  - --timeout
+  - '90'
+- at: '2026-12-13T05:44:19.842444Z'
+  kind: command
+  label: clean-rerun_known_state
+  argv:
+  - -m
+  - s06_simulator.reset
+  - --run-id
+  - f02-95d148be5a4a43e1
+  - --dry-run
+  exit_code: 0
+  stdout: 'run_id=f02-95d148be5a4a43e1 dry_run=yes
+
+    before raw journal raw_events: 0
+
+    before postgres s06_processed_readings: 0
+
+    before postgres s06_raw_events: 0
+
+    before postgres s06_state_reports: 0
+
+    before postgres s06_commands: 0
+
+    '
+  stderr: ''
+- at: '2026-12-13T05:44:19.861944Z'
+  kind: snapshot
+  phase: clean-rerun
+  label: before_fault
+  event_id: s06-failure-02
+  raw_journal:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM raw_events WHERE run_id=? AND event_id=?
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows: []
+  s06_raw_events:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM s06_raw_events WHERE run_id=%s
+      AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows: []
+  s06_processed_readings:
+    query: SELECT run_id,event_id,device_id,sensor_field,numeric_value,boolean_value,unit,status,observed_at,processed_at
+      FROM s06_processed_readings WHERE run_id=%s AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows: []
+  http:
+    status: 200
+    body:
+      readings: []
+- at: '2026-12-13T05:44:19.879276Z'
+  kind: snapshot
+  phase: clean-rerun
+  label: before_fault
+  event_id: s06-failure-02-fresh
+  raw_journal:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM raw_events WHERE run_id=? AND event_id=?
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02-fresh
+    rows: []
+  s06_raw_events:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM s06_raw_events WHERE run_id=%s
+      AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02-fresh
+    rows: []
+  s06_processed_readings:
+    query: SELECT run_id,event_id,device_id,sensor_field,numeric_value,boolean_value,unit,status,observed_at,processed_at
+      FROM s06_processed_readings WHERE run_id=%s AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02-fresh
+    rows: []
+  http:
+    status: 200
+    body:
+      readings: []
+- at: '2026-12-13T05:44:19.908688Z'
+  kind: command
+  label: interrupt_write
+  argv:
+  - tools/s06_fault_proxy.py
+  - control
+  - --control-socket
+  - /Users/thutazaw/Documents/Codex/2026-12-10/new-chat/work/pr15-runtime/control.sock
+  - interrupt
+  - write
+  exit_code: 0
+  stdout: '{"write": {"active_connections": 0, "blocked": true}}
+
+    '
+  stderr: ''
+- at: '2026-12-13T05:44:20.025187Z'
+  kind: command
+  label: clean-rerun_check_during_fault
+  argv:
+  - tools/s06_fault_proxy.py
+  - check
+  - --control-socket
+  - /Users/thutazaw/Documents/Codex/2026-12-10/new-chat/work/pr15-runtime/control.sock
+  exit_code: 1
+  stdout: '{"read": "reachable", "write": "interrupted"}
+
+    '
+  stderr: ''
+- at: '2026-12-13T05:44:20.827732Z'
+  kind: command
+  label: clean-rerun_inject_failed
+  argv:
+  - -m
+  - s06_simulator.runner
+  - --case
+  - S06-C24
+  - --timeout
+  - '15'
+  - --linger
+  - '0.5'
+  - --output
+  - /Users/thutazaw/Documents/Codex/2026-12-10/new-chat/work/pr15-runtime/clean-rerun-runner-failed.jsonl
+  exit_code: 0
+  stdout: 'run_id=f02-95d148be5a4a43e1 target=S06-C24 events=s06-failure-02 deliveries=1
+
+    known state: raw journal: 0 stored
+
+    known state: postgres s06_raw_events: 0 stored
+
+    known state: postgres s06_processed_readings: 0 stored
+
+    capturing 128-354/s06/f02-95d148be5a4a43e1/telemetry/+, 128-354/s06/f02-95d148be5a4a43e1/command/+, 128-354/s06/f02-95d148be5a4a43e1/state/+
+    as s06-f02-95d148be5a4a43e1-runner
+
+    published S06-X24 event_id=s06-failure-02 topic=128-354/s06/f02-95d148be5a4a43e1/telemetry/SITE-01 at=2026-12-13T05:44:20.145Z
+    broker_ack=yes
+
+    observed event_id=s06-failure-02 topic=128-354/s06/f02-95d148be5a4a43e1/telemetry/SITE-01 copies=1 first_at=2026-12-13T05:44:20.185Z
+
+    result=pass captured=1 storage_check=absent
+
+    '
+  stderr: 'WARNING MQTT disconnected: Normal disconnection
+
+    WARNING MQTT disconnected: Normal disconnection
+
+    '
+- at: '2026-12-13T05:44:20.857232Z'
+  kind: snapshot
+  phase: clean-rerun
+  label: during_write_fault
+  event_id: s06-failure-02
+  raw_journal:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM raw_events WHERE run_id=? AND event_id=?
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows:
+    - run_id: f02-95d148be5a4a43e1
+      event_id: s06-failure-02
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:12:00+00:00'
+      received_at: '2026-12-13T05:44:20.145311+00:00'
+      payload: '{"event_id": "s06-failure-02", "run_id": "f02-95d148be5a4a43e1", "device_id": "SITE-01", "timestamp":
+        "2026-11-25T12:12:00Z", "failure": "failed database write", "value": 31, "unit": "deg C", "write_fault":
+        "single_injected_sql_write_error", "fresh_event_id": "s06-failure-02-fresh", "fresh_timestamp": "2026-11-25T12:24:01Z",
+        "sensor_field": "room_temperature", "fresh_payload": {"event_id": "s06-failure-02-fresh", "run_id": "synthetic-run-01",
+        "device_id": "SITE-01", "timestamp": "2026-11-25T12:24:01Z", "sensor_field": "room_temperature", "value":
+        31, "unit": "deg C"}}'
+  s06_raw_events:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM s06_raw_events WHERE run_id=%s
+      AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows: []
+  s06_processed_readings:
+    query: SELECT run_id,event_id,device_id,sensor_field,numeric_value,boolean_value,unit,status,observed_at,processed_at
+      FROM s06_processed_readings WHERE run_id=%s AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows: []
+  http:
+    status: 200
+    body:
+      readings: []
+- at: '2026-12-13T05:44:20.857931Z'
+  kind: error_log
+  phase: clean-rerun
+  text: 'connecting run=f02-95d148be5a4a43e1
+
+    subscribed run=f02-95d148be5a4a43e1 qos=1
+
+    sql_failed raw_retained run=f02-95d148be5a4a43e1 event=s06-failure-02
+
+    '
+- at: '2026-12-13T05:44:20.894962Z'
+  kind: command
+  label: restore_write
+  argv:
+  - tools/s06_fault_proxy.py
+  - control
+  - --control-socket
+  - /Users/thutazaw/Documents/Codex/2026-12-10/new-chat/work/pr15-runtime/control.sock
+  - restore
+  - write
+  exit_code: 0
+  stdout: '{"write": {"active_connections": 0, "blocked": false}}
+
+    '
+  stderr: ''
+- at: '2026-12-13T05:44:21.025226Z'
+  kind: command
+  label: clean-rerun_check_after_restore
+  argv:
+  - tools/s06_fault_proxy.py
+  - check
+  - --control-socket
+  - /Users/thutazaw/Documents/Codex/2026-12-10/new-chat/work/pr15-runtime/control.sock
+  exit_code: 0
+  stdout: '{"read": "reachable", "write": "reachable"}
+
+    '
+  stderr: ''
+- at: '2026-12-13T05:44:21.044109Z'
+  kind: snapshot
+  phase: clean-rerun
+  label: original_after_restore
+  event_id: s06-failure-02
+  raw_journal:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM raw_events WHERE run_id=? AND event_id=?
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows:
+    - run_id: f02-95d148be5a4a43e1
+      event_id: s06-failure-02
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:12:00+00:00'
+      received_at: '2026-12-13T05:44:20.145311+00:00'
+      payload: '{"event_id": "s06-failure-02", "run_id": "f02-95d148be5a4a43e1", "device_id": "SITE-01", "timestamp":
+        "2026-11-25T12:12:00Z", "failure": "failed database write", "value": 31, "unit": "deg C", "write_fault":
+        "single_injected_sql_write_error", "fresh_event_id": "s06-failure-02-fresh", "fresh_timestamp": "2026-11-25T12:24:01Z",
+        "sensor_field": "room_temperature", "fresh_payload": {"event_id": "s06-failure-02-fresh", "run_id": "synthetic-run-01",
+        "device_id": "SITE-01", "timestamp": "2026-11-25T12:24:01Z", "sensor_field": "room_temperature", "value":
+        31, "unit": "deg C"}}'
+  s06_raw_events:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM s06_raw_events WHERE run_id=%s
+      AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows: []
+  s06_processed_readings:
+    query: SELECT run_id,event_id,device_id,sensor_field,numeric_value,boolean_value,unit,status,observed_at,processed_at
+      FROM s06_processed_readings WHERE run_id=%s AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows: []
+  http:
+    status: 200
+    body:
+      readings: []
+- at: '2026-12-13T05:44:21.044501Z'
+  kind: classification
+  phase: clean-rerun
+  event_id: s06-failure-02
+  result: missed
+  replay_attempted: false
+- at: '2026-12-13T05:44:21.839220Z'
+  kind: command
+  label: clean-rerun_inject_fresh
+  argv:
+  - -m
+  - s06_simulator.runner
+  - --case
+  - S06-C24
+  - --follow-up
+  - --timeout
+  - '15'
+  - --linger
+  - '0.5'
+  - --output
+  - /Users/thutazaw/Documents/Codex/2026-12-10/new-chat/work/pr15-runtime/clean-rerun-runner-fresh.jsonl
+  exit_code: 0
+  stdout: 'run_id=f02-95d148be5a4a43e1 target=S06-C24 events=s06-failure-02-fresh deliveries=1
+
+    known state: raw journal: 0 stored
+
+    known state: postgres s06_raw_events: 0 stored
+
+    known state: postgres s06_processed_readings: 0 stored
+
+    capturing 128-354/s06/f02-95d148be5a4a43e1/telemetry/+, 128-354/s06/f02-95d148be5a4a43e1/command/+, 128-354/s06/f02-95d148be5a4a43e1/state/+
+    as s06-f02-95d148be5a4a43e1-runner
+
+    published S06-X24 event_id=s06-failure-02-fresh topic=128-354/s06/f02-95d148be5a4a43e1/telemetry/SITE-01 at=2026-12-13T05:44:21.154Z
+    broker_ack=yes
+
+    observed event_id=s06-failure-02-fresh topic=128-354/s06/f02-95d148be5a4a43e1/telemetry/SITE-01 copies=1 first_at=2026-12-13T05:44:21.194Z
+
+    result=pass captured=1 storage_check=absent
+
+    '
+  stderr: 'WARNING MQTT disconnected: Normal disconnection
+
+    WARNING MQTT disconnected: Normal disconnection
+
+    '
+- at: '2026-12-13T05:44:21.872851Z'
+  kind: snapshot
+  phase: clean-rerun
+  label: fresh_after_restore
+  event_id: s06-failure-02-fresh
+  raw_journal:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM raw_events WHERE run_id=? AND event_id=?
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02-fresh
+    rows:
+    - run_id: f02-95d148be5a4a43e1
+      event_id: s06-failure-02-fresh
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:24:01+00:00'
+      received_at: '2026-12-13T05:44:21.154652+00:00'
+      payload: '{"event_id": "s06-failure-02-fresh", "run_id": "f02-95d148be5a4a43e1", "device_id": "SITE-01", "timestamp":
+        "2026-11-25T12:24:01Z", "sensor_field": "room_temperature", "value": 31, "unit": "deg C"}'
+  s06_raw_events:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM s06_raw_events WHERE run_id=%s
+      AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02-fresh
+    rows:
+    - run_id: f02-95d148be5a4a43e1
+      event_id: s06-failure-02-fresh
+      device_id: SITE-01
+      observed_at: '2026-11-25 12:24:01+00:00'
+      received_at: '2026-12-13 05:44:21.154652+00:00'
+      payload:
+        unit: deg C
+        value: 31
+        run_id: f02-95d148be5a4a43e1
+        event_id: s06-failure-02-fresh
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:24:01Z'
+        sensor_field: room_temperature
+  s06_processed_readings:
+    query: SELECT run_id,event_id,device_id,sensor_field,numeric_value,boolean_value,unit,status,observed_at,processed_at
+      FROM s06_processed_readings WHERE run_id=%s AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02-fresh
+    rows:
+    - run_id: f02-95d148be5a4a43e1
+      event_id: s06-failure-02-fresh
+      device_id: SITE-01
+      sensor_field: room_temperature
+      numeric_value: '31'
+      boolean_value: null
+      unit: deg C
+      status: accepted
+      observed_at: '2026-11-25 12:24:01+00:00'
+      processed_at: '2026-12-13 05:44:21.163460+00:00'
+  http:
+    status: 200
+    body:
+      readings:
+      - run_id: f02-95d148be5a4a43e1
+        event_id: s06-failure-02-fresh
+        device_id: SITE-01
+        observed_at: '2026-11-25T12:24:01+00:00'
+        processed_at: '2026-12-13T05:44:21.163460+00:00'
+        sensor_field: room_temperature
+        numeric_value: '31'
+        boolean_value: null
+        unit: deg C
+        status: accepted
+        supplier: null
+        source_id: null
+        source_status: null
+- at: '2026-12-13T05:44:21.897063Z'
+  kind: snapshot
+  phase: clean-rerun
+  label: original_still_missed
+  event_id: s06-failure-02
+  raw_journal:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM raw_events WHERE run_id=? AND event_id=?
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows:
+    - run_id: f02-95d148be5a4a43e1
+      event_id: s06-failure-02
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:12:00+00:00'
+      received_at: '2026-12-13T05:44:20.145311+00:00'
+      payload: '{"event_id": "s06-failure-02", "run_id": "f02-95d148be5a4a43e1", "device_id": "SITE-01", "timestamp":
+        "2026-11-25T12:12:00Z", "failure": "failed database write", "value": 31, "unit": "deg C", "write_fault":
+        "single_injected_sql_write_error", "fresh_event_id": "s06-failure-02-fresh", "fresh_timestamp": "2026-11-25T12:24:01Z",
+        "sensor_field": "room_temperature", "fresh_payload": {"event_id": "s06-failure-02-fresh", "run_id": "synthetic-run-01",
+        "device_id": "SITE-01", "timestamp": "2026-11-25T12:24:01Z", "sensor_field": "room_temperature", "value":
+        31, "unit": "deg C"}}'
+  s06_raw_events:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM s06_raw_events WHERE run_id=%s
+      AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows: []
+  s06_processed_readings:
+    query: SELECT run_id,event_id,device_id,sensor_field,numeric_value,boolean_value,unit,status,observed_at,processed_at
+      FROM s06_processed_readings WHERE run_id=%s AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows: []
+  http:
+    status: 200
+    body:
+      readings: []
+- at: '2026-12-13T05:44:21.897924Z'
+  kind: mqtt_observations
+  phase: clean-rerun
+  records:
+  - observed_at: '2026-12-13T05:44:20.145Z'
+    topic: 128-354/s06/f02-95d148be5a4a43e1/telemetry/SITE-01
+    qos: 1
+    retain: false
+    event_id: s06-failure-02
+    payload:
+      event_id: s06-failure-02
+      run_id: f02-95d148be5a4a43e1
+      device_id: SITE-01
+      timestamp: '2026-11-25T12:12:00Z'
+      failure: failed database write
+      value: 31
+      unit: deg C
+      write_fault: single_injected_sql_write_error
+      fresh_event_id: s06-failure-02-fresh
+      fresh_timestamp: '2026-11-25T12:24:01Z'
+      sensor_field: room_temperature
+      fresh_payload:
+        event_id: s06-failure-02-fresh
+        run_id: synthetic-run-01
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:24:01Z'
+        sensor_field: room_temperature
+        value: 31
+        unit: deg C
+  - observed_at: '2026-12-13T05:44:21.154Z'
+    topic: 128-354/s06/f02-95d148be5a4a43e1/telemetry/SITE-01
+    qos: 1
+    retain: false
+    event_id: s06-failure-02-fresh
+    payload:
+      event_id: s06-failure-02-fresh
+      run_id: f02-95d148be5a4a43e1
+      device_id: SITE-01
+      timestamp: '2026-11-25T12:24:01Z'
+      sensor_field: room_temperature
+      value: 31
+      unit: deg C
+  observer_log: 'subscribed to 128-354/s06/f02-95d148be5a4a43e1/telemetry/+, 128-354/s06/f02-95d148be5a4a43e1/command/+,
+    128-354/s06/f02-95d148be5a4a43e1/state/+ on 127.0.0.1:32773 as s06-f02-95d148be5a4a43e1-observer granted_qos=[1,
+    1, 1]
+
+    WARNING MQTT disconnected: Normal disconnection
+
+    observed 2 message(s)
+
+    {"observed_at": "2026-12-13T05:44:20.145Z", "topic": "128-354/s06/f02-95d148be5a4a43e1/telemetry/SITE-01", "qos":
+    1, "retain": false, "event_id": "s06-failure-02", "payload": {"event_id": "s06-failure-02", "run_id": "f02-95d148be5a4a43e1",
+    "device_id": "SITE-01", "timestamp": "2026-11-25T12:12:00Z", "failure": "failed database write", "value": 31,
+    "unit": "deg C", "write_fault": "single_injected_sql_write_error", "fresh_event_id": "s06-failure-02-fresh",
+    "fresh_timestamp": "2026-11-25T12:24:01Z", "sensor_field": "room_temperature", "fresh_payload": {"event_id":
+    "s06-failure-02-fresh", "run_id": "synthetic-run-01", "device_id": "SITE-01", "timestamp": "2026-11-25T12:24:01Z",
+    "sensor_field": "room_temperature", "value": 31, "unit": "deg C"}}}
+
+    {"observed_at": "2026-12-13T05:44:21.154Z", "topic": "128-354/s06/f02-95d148be5a4a43e1/telemetry/SITE-01", "qos":
+    1, "retain": false, "event_id": "s06-failure-02-fresh", "payload": {"event_id": "s06-failure-02-fresh", "run_id":
+    "f02-95d148be5a4a43e1", "device_id": "SITE-01", "timestamp": "2026-11-25T12:24:01Z", "sensor_field": "room_temperature",
+    "value": 31, "unit": "deg C"}}
+
+    '
+- at: '2026-12-13T05:44:21.898345Z'
+  kind: ingestion_log
+  phase: clean-rerun
+  text: 'connecting run=f02-95d148be5a4a43e1
+
+    subscribed run=f02-95d148be5a4a43e1 qos=1
+
+    sql_failed raw_retained run=f02-95d148be5a4a43e1 event=s06-failure-02
+
+    stored run=f02-95d148be5a4a43e1 event=s06-failure-02-fresh
+
+    '
+- at: '2026-12-13T05:44:22.067481Z'
+  kind: command
+  label: clean-rerun_reset_preview
+  argv:
+  - -m
+  - s06_simulator.reset
+  - --run-id
+  - f02-95d148be5a4a43e1
+  - --dry-run
+  exit_code: 0
+  stdout: 'run_id=f02-95d148be5a4a43e1 dry_run=yes
+
+    before raw journal raw_events: 2
+
+    before postgres s06_processed_readings: 1
+
+    before postgres s06_raw_events: 1
+
+    before postgres s06_state_reports: 0
+
+    before postgres s06_commands: 0
+
+    '
+  stderr: ''
+- at: '2026-12-13T05:44:22.225779Z'
+  kind: command
+  label: clean-rerun_scoped_reset
+  argv:
+  - -m
+  - s06_simulator.reset
+  - --run-id
+  - f02-95d148be5a4a43e1
+  exit_code: 0
+  stdout: 'run_id=f02-95d148be5a4a43e1 dry_run=no
+
+    before raw journal raw_events: 2
+
+    before postgres s06_processed_readings: 1
+
+    before postgres s06_raw_events: 1
+
+    before postgres s06_state_reports: 0
+
+    before postgres s06_commands: 0
+
+    deleted raw journal raw_events: 2
+
+    deleted postgres s06_processed_readings: 1
+
+    deleted postgres s06_raw_events: 1
+
+    deleted postgres s06_state_reports: 0
+
+    deleted postgres s06_commands: 0
+
+    after raw journal raw_events: 0
+
+    after postgres s06_processed_readings: 0
+
+    after postgres s06_raw_events: 0
+
+    after postgres s06_state_reports: 0
+
+    after postgres s06_commands: 0
+
+    device state: restart `python -m s06_simulator.device` to reset it
+
+    '
+  stderr: ''
+- at: '2026-12-13T05:44:22.246617Z'
+  kind: reset_verified
+  phase: clean-rerun
+  target_after:
+    raw_journal: 0
+    s06_processed_readings: 0
+    s06_raw_events: 0
+    s06_state_reports: 0
+    s06_commands: 0
+  control_before:
+    raw_journal: 1
+    s06_processed_readings: 1
+    s06_raw_events: 1
+    s06_state_reports: 0
+    s06_commands: 0
+  control_after:
+    raw_journal: 1
+    s06_processed_readings: 1
+    s06_raw_events: 1
+    s06_state_reports: 0
+    s06_commands: 0
+- at: '2026-12-13T05:44:22.246978Z'
+  kind: cycle_complete
+  phase: clean-rerun
+  result: pass
+- at: '2026-12-13T05:44:22.275176Z'
+  kind: command
+  label: restore_write
+  argv:
+  - tools/s06_fault_proxy.py
+  - control
+  - --control-socket
+  - /Users/thutazaw/Documents/Codex/2026-12-10/new-chat/work/pr15-runtime/control.sock
+  - restore
+  - write
+  exit_code: 0
+  stdout: '{"write": {"active_connections": 0, "blocked": false}}
+
+    '
+  stderr: ''
+- at: '2026-12-13T05:44:22.393669Z'
+  kind: command
+  label: final_connectivity
+  argv:
+  - tools/s06_fault_proxy.py
+  - check
+  - --control-socket
+  - /Users/thutazaw/Documents/Codex/2026-12-10/new-chat/work/pr15-runtime/control.sock
+  exit_code: 0
+  stdout: '{"read": "reachable", "write": "reachable"}
+
+    '
+  stderr: ''
+- at: '2026-12-13T05:44:22.416923Z'
+  kind: snapshot
+  phase: final
+  label: after_scoped_cleanup
+  event_id: s06-failure-02
+  raw_journal:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM raw_events WHERE run_id=? AND event_id=?
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows: []
+  s06_raw_events:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM s06_raw_events WHERE run_id=%s
+      AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows: []
+  s06_processed_readings:
+    query: SELECT run_id,event_id,device_id,sensor_field,numeric_value,boolean_value,unit,status,observed_at,processed_at
+      FROM s06_processed_readings WHERE run_id=%s AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02
+    rows: []
+  http:
+    status: 200
+    body:
+      readings: []
+- at: '2026-12-13T05:44:22.434789Z'
+  kind: snapshot
+  phase: final
+  label: after_scoped_cleanup
+  event_id: s06-failure-02-fresh
+  raw_journal:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM raw_events WHERE run_id=? AND event_id=?
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02-fresh
+    rows: []
+  s06_raw_events:
+    query: SELECT run_id,event_id,device_id,observed_at,received_at,payload FROM s06_raw_events WHERE run_id=%s
+      AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02-fresh
+    rows: []
+  s06_processed_readings:
+    query: SELECT run_id,event_id,device_id,sensor_field,numeric_value,boolean_value,unit,status,observed_at,processed_at
+      FROM s06_processed_readings WHERE run_id=%s AND event_id=%s
+    parameters:
+    - f02-95d148be5a4a43e1
+    - s06-failure-02-fresh
+    rows: []
+  http:
+    status: 200
+    body:
+      readings: []
+- at: '2026-12-13T05:44:22.455118Z'
+  kind: investigation_complete
+  result: pass
+  final_target_counts:
+    raw_journal: 0
+    s06_processed_readings: 0
+    s06_raw_events: 0
+    s06_state_reports: 0
+    s06_commands: 0
+  final_control_counts:
+    raw_journal: 1
+    s06_processed_readings: 1
+    s06_raw_events: 1
+    s06_state_reports: 0
+    s06_commands: 0
+- at: '2026-12-13T05:44:22.484566Z'
+  kind: command
+  label: restore_write
+  argv:
+  - tools/s06_fault_proxy.py
+  - control
+  - --control-socket
+  - /Users/thutazaw/Documents/Codex/2026-12-10/new-chat/work/pr15-runtime/control.sock
+  - restore
+  - write
+  exit_code: 0
+  stdout: '{"write": {"active_connections": 0, "blocked": false}}
+
+    '
+  stderr: ''
+- at: '2026-12-13T05:44:23.913850Z'
+  kind: process_cleanup
+  control_socket_removed: true
+  processes:
+  - label: proxy
+    exit_code: 0
+  - label: read-api
+    exit_code: -15
+  - label: initial-ingestion
+    exit_code: 0
+  - label: initial-observer
+    exit_code: 0
+  - label: clean-rerun-ingestion
+    exit_code: 0
+  - label: clean-rerun-observer
+    exit_code: 0
+native_captures:
+  initial:
+    ingestion.stderr.log: 'connecting run=f02-95d148be5a4a43e1
+
+      subscribed run=f02-95d148be5a4a43e1 qos=1
+
+      sql_failed raw_retained run=f02-95d148be5a4a43e1 event=s06-failure-02
+
+      stored run=f02-95d148be5a4a43e1 event=s06-failure-02-fresh
+
+      mqtt_disconnected run=f02-95d148be5a4a43e1 code=0
+
+      '
+    observer.stderr.log: 'subscribed to 128-354/s06/f02-95d148be5a4a43e1/telemetry/+, 128-354/s06/f02-95d148be5a4a43e1/command/+,
+      128-354/s06/f02-95d148be5a4a43e1/state/+ on 127.0.0.1:32773 as s06-f02-95d148be5a4a43e1-observer granted_qos=[1,
+      1, 1]
+
+      WARNING MQTT disconnected: Normal disconnection
+
+      observed 2 message(s)
+
+      '
+    runner_failed:
+    - observed_at: '2026-12-13T05:44:17.538Z'
+      topic: 128-354/s06/f02-95d148be5a4a43e1/telemetry/SITE-01
+      qos: 1
+      retain: false
+      event_id: s06-failure-02
+      payload:
+        event_id: s06-failure-02
+        run_id: f02-95d148be5a4a43e1
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:12:00Z'
+        failure: failed database write
+        value: 31
+        unit: deg C
+        write_fault: single_injected_sql_write_error
+        fresh_event_id: s06-failure-02-fresh
+        fresh_timestamp: '2026-11-25T12:24:01Z'
+        sensor_field: room_temperature
+        fresh_payload:
+          event_id: s06-failure-02-fresh
+          run_id: synthetic-run-01
+          device_id: SITE-01
+          timestamp: '2026-11-25T12:24:01Z'
+          sensor_field: room_temperature
+          value: 31
+          unit: deg C
+    runner_fresh:
+    - observed_at: '2026-12-13T05:44:18.497Z'
+      topic: 128-354/s06/f02-95d148be5a4a43e1/telemetry/SITE-01
+      qos: 1
+      retain: false
+      event_id: s06-failure-02-fresh
+      payload:
+        event_id: s06-failure-02-fresh
+        run_id: f02-95d148be5a4a43e1
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:24:01Z'
+        sensor_field: room_temperature
+        value: 31
+        unit: deg C
+  clean-rerun:
+    ingestion.stderr.log: 'connecting run=f02-95d148be5a4a43e1
+
+      subscribed run=f02-95d148be5a4a43e1 qos=1
+
+      sql_failed raw_retained run=f02-95d148be5a4a43e1 event=s06-failure-02
+
+      stored run=f02-95d148be5a4a43e1 event=s06-failure-02-fresh
+
+      mqtt_disconnected run=f02-95d148be5a4a43e1 code=0
+
+      '
+    observer.stderr.log: 'subscribed to 128-354/s06/f02-95d148be5a4a43e1/telemetry/+, 128-354/s06/f02-95d148be5a4a43e1/command/+,
+      128-354/s06/f02-95d148be5a4a43e1/state/+ on 127.0.0.1:32773 as s06-f02-95d148be5a4a43e1-observer granted_qos=[1,
+      1, 1]
+
+      WARNING MQTT disconnected: Normal disconnection
+
+      observed 2 message(s)
+
+      '
+    runner_failed:
+    - observed_at: '2026-12-13T05:44:20.185Z'
+      topic: 128-354/s06/f02-95d148be5a4a43e1/telemetry/SITE-01
+      qos: 1
+      retain: false
+      event_id: s06-failure-02
+      payload:
+        event_id: s06-failure-02
+        run_id: f02-95d148be5a4a43e1
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:12:00Z'
+        failure: failed database write
+        value: 31
+        unit: deg C
+        write_fault: single_injected_sql_write_error
+        fresh_event_id: s06-failure-02-fresh
+        fresh_timestamp: '2026-11-25T12:24:01Z'
+        sensor_field: room_temperature
+        fresh_payload:
+          event_id: s06-failure-02-fresh
+          run_id: synthetic-run-01
+          device_id: SITE-01
+          timestamp: '2026-11-25T12:24:01Z'
+          sensor_field: room_temperature
+          value: 31
+          unit: deg C
+    runner_fresh:
+    - observed_at: '2026-12-13T05:44:21.194Z'
+      topic: 128-354/s06/f02-95d148be5a4a43e1/telemetry/SITE-01
+      qos: 1
+      retain: false
+      event_id: s06-failure-02-fresh
+      payload:
+        event_id: s06-failure-02-fresh
+        run_id: f02-95d148be5a4a43e1
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:24:01Z'
+        sensor_field: room_temperature
+        value: 31
+        unit: deg C
+container_cleanup:
+  at: '2026-12-13T05:48:01.712972+00:00'
+  stopped_containers:
+  - s06-pr15-sql-2b391336e1
+  - s06-pr15-mqtt-2b206f666f
+  stop_exit_code: 0
+  still_present: []
+validation:
+- command: python -m unittest tests.test_s06_fault_proxy tests.test_s06_runner tests.test_s06_ingestion tests.test_s06_storage
+    -v
+  result: 50 run; 5 errors binding sockets under the restricted sandbox; 18 skipped. Superseded by authorized rerun,
+    not a product failure.
+  captured_log_sha256: 287384fc7f043b1090cfbaf9ad6fdec0459d054db7b5125a807c895e1f6c221a
+  captured_summary: 'PermissionError: [Errno 1] Operation not permitted
+
+
+    ----------------------------------------------------------------------
+
+    Ran 50 tests in 0.051s
+
+
+    FAILED (errors=5, skipped=18)'
+- command: S06_STORAGE_TEST_DATABASE_URL=<disposable direct URL> S06_FAULT_TEST_DATABASE_URL=<disposable direct
+    URL> python -m unittest tests.test_s06_fault_proxy tests.test_s06_runner tests.test_s06_ingestion tests.test_s06_storage
+    -v
+  result: 50 run in 11.154s; OK, 3 skipped.
+  captured_log_sha256: cedd5bce0dd9c4975d90c9ae71c1d2faa570e5a8bd251eace41c043d7bf13cef
+  captured_summary: 'test_original_values_and_temporary_status (tests.test_s06_storage.TypedFixtureTests.test_original_values_and_temporary_status)
+    ... ok
+
+
+    ----------------------------------------------------------------------
+
+    Ran 50 tests in 11.154s
+
+
+    OK (skipped=3)'
+- command: S06_STATE_TEST_DATABASE_URL=<disposable direct URL> S06_STORAGE_TEST_DATABASE_URL=<disposable direct
+    URL> S06_DASHBOARD_TEST_DATABASE_URL=<disposable direct URL> S06_FAULT_TEST_DATABASE_URL=<disposable direct
+    URL> REGISTRATION_TEST_DATABASE_URL=<disposable direct URL> PERSONAL_ACCESS_TEST_DATABASE_URL=<disposable direct
+    URL> python -m unittest discover -s tests
+  result: 285 run in 19.216s; OK, 11 skipped.
+  captured_log_sha256: e2fac947aa6d0799dc3c338e25ebf90e91d12289db361276913d728fbf7f7f9b
+  captured_summary: 'warning: in the working copy of ''substituted.txt'', LF will be replaced by CRLF the next time
+    Git touches it
+
+    .
+
+    ----------------------------------------------------------------------
+
+    Ran 285 tests in 19.216s
+
+
+    OK (skipped=11)'
+- command: node --test tests/test_personal_access_frontend.mjs
+  result: 10 passed, 0 failed, 0 skipped
+- command: python tools/validate.py --examples
+  result: Scenario 06 YAML and repository references validated.
+- command: F-02 schema-item validation and capture consistency/provenance review
+  result: 'Passed: both phase assertions; original raw-only/missed; fresh accepted value 31; MQTT QoS 1; original
+    capture equality; target-only resets; control isolation; process/container cleanup.'
+- command: git diff --no-index --check /dev/null <each new file>; local reference and credential-pattern review
+  result: Passed for both new files. No application or teammate-owned tracked files changed.
