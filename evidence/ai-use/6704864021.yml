@@ -1,0 +1,241 @@
+student_id: "6704864021"
+
+entries:
+  - id: AI-01
+    date_utc: "2026-12-08T10:44:00Z"
+    task_ref: "PR-01: runtime foundation"
+    tool: ChatGPT
+    model: "GPT-6.1 Terra"
+    purpose: >-
+      Assist with understanding and documenting the Lesson 11 starter,
+      service interfaces, shared configuration, and database readiness.
+    prompt_excerpt: >-
+      Help me write docs/runtime-foundation.md. Cover the services in
+      compose.yaml, their interfaces, shared configuration from group.yml
+      and constants.py, and PostgreSQL readiness. Do not describe baseline
+      features as new Scenario 06 work. Do not say anything was tested.
+    response_excerpt: >-
+      Suggested structure: purpose and scope, a services table (role, port,
+      depends_on, health check), a shared configuration table (setting,
+      source, default), and PostgreSQL readiness commands using pg_isready.
+      Values not in the pasted files are marked as assumed.
+    decision: adapted
+    reason: >-
+      The suggested structure was useful, but the baseline is the Lesson 11
+      application, so I changed the service names, ports and commands to
+      follow compose.yaml and group.yml. I also wrote the document so it
+      does not present baseline capabilities as new S06 behavior or claim
+      test results that were not observed.
+    output_used: >-
+      The overall document structure, adapted into docs/runtime-foundation.md
+      with the service table, configuration table and PostgreSQL readiness
+      commands.
+    verification_method: >-
+      I compared each service name, port, dependency and setting in the
+      document against compose.yaml, group.yml and configurations/constants.py.
+    verification_result: >-
+      The service names, ports, health check path and configuration defaults
+      in the document match those files. I did not observe a PostgreSQL
+      startup run.
+    evidence_refs:
+      - "docs/runtime-foundation.md"
+    limitations: >-
+      The original PR reported that PostgreSQL startup was not verified
+      because Docker was unavailable in that environment. The prompt and
+      response are paraphrased from memory, and the timestamp is approximate
+      (set to the related commit time).
+
+  - id: AI-02
+    date_utc: "2026-12-11T10:45:00Z"
+    task_ref: "PR-09: authorized controller dispatch"
+    tool: ChatGPT
+    model: "GPT-6.1 Terra"
+    purpose: >-
+      Assist with the controller's authorized device and group commands
+      and the handling of actual device reports.
+    prompt_excerpt: >-
+      Help me design the controller's authorized device and group commands
+      and how it handles actual device reports. Check the caller against a
+      server-side group allowlist before any write or publish. Do not accept
+      actor, role or permission fields from the client. Return 401 and 403
+      without writing or publishing. Do not invent a device state. Do not
+      say anything was tested.
+    response_excerpt: >-
+      Suggested authorization order: authenticate (401), resolve identity from
+      the session only, check the allowlist (403), validate, write the command
+      as awaiting_report, publish, return 202. Commands and device reports are
+      separate records. A publish without acknowledgement is shown as
+      unconfirmed. Also proposed routes, service responsibilities and API test
+      cases. Names and paths are marked as a proposal to confirm against the
+      baseline.
+    decision: adapted
+    reason: >-
+      Checking the caller against a server-side group allowlist before any
+      write or publish kept authorization in the backend, so I rejected
+      client-supplied actor, role and permission fields. I adapted the
+      reporting so a publish without acknowledgement is shown as unconfirmed,
+      and a command without a device report stays awaiting_report instead of
+      showing a made-up state.
+    output_used: >-
+      The authorization order, the command and report separation, and the
+      route design, adapted into the controller service, routes and
+      docs/controller-09.md.
+    verification_method: >-
+      I reviewed the routes and service against the documented behavior and
+      checked the API tests in tests/test_s06_control_api.py for the 401,
+      403, 202 and awaiting_report cases.
+    verification_result: >-
+      The tests in tests/test_s06_control_api.py cover unauthenticated and
+      non-allowlisted requests, which write nothing and publish nothing, and
+      the awaiting_report state. I did not run an end-to-end SQL and device
+      acceptance case.
+    evidence_refs:
+      - "docs/controller-09.md"
+      - "tests/test_s06_control_api.py"
+    limitations: >-
+      The PR's local broker check covered connection and broker
+      acknowledgments, not complete end-to-end SQL and device acceptance.
+      A teammate later changed the controller so the API stays available
+      during broker outages (commit 5c63d95). The prompt and response are
+      paraphrased from memory, and the timestamp is approximate (set to the
+      related commit time).
+
+  - id: AI-03
+    date_utc: "2026-12-12T00:03:00Z"
+    task_ref: "PR-10: environmental rules and tick arbitration"
+    tool: ChatGPT
+    model: "GPT-6.1 Terra"
+    purpose: >-
+      Assist with environmental rules, UTC scheduling, vacancy-based
+      lighting, and resolving conflicting commands.
+    prompt_excerpt: >-
+      Help me design environmental rules, UTC scheduling, vacancy-based
+      lighting and conflict resolution. Pick one winner by priority, with
+      no dependence on arrival order. Record every candidate, publish only
+      the winner. Do not claim anything was tested.
+    response_excerpt: >-
+      Suggested priority: safety OFF, manual, then automatic. Open, collect
+      and finalize tick flow. Schedules in UTC. Vacancy OFF at or above the
+      timeout. Thresholds and times marked as assumptions.
+    decision: adapted
+    reason: >-
+      The priority idea (safety OFF over manual, manual over automatic)
+      matched the scenario rules. I changed the details to the S06
+      thresholds, the 09:00 and 17:00 UTC schedule and the 60 second
+      vacancy rule, and to an open, collect and finalize tick flow so the
+      result does not depend on the order candidates arrive. Every candidate
+      is recorded before only the winner is published.
+    output_used: >-
+      The candidate and winner arbitration approach, adapted into
+      s06_automation.py, the controller service changes and
+      docs/controller-10.md.
+    verification_method: >-
+      I compared the thresholds and priorities in the code and document with
+      the scenario rules, and checked the cases in
+      tests/test_s06_automation.py, including the 59 and 60 second vacancy
+      boundary and the safety OFF against manual ON conflict.
+    verification_result: >-
+      The tests in tests/test_s06_automation.py cover those boundary and
+      conflict cases. They use test doubles, so they do not exercise live
+      MQTT or the database.
+    evidence_refs:
+      - "docs/controller-10.md"
+      - "tests/test_s06_automation.py"
+    limitations: >-
+      The PR described API tests using test doubles; live MQTT and
+      database integration were not exercised in that PR. A teammate later
+      fixed the tick arbitration to be deterministic and added
+      tests/test_s06_tick_regressions.py (commit 0ebf7ae). The prompt and
+      response are paraphrased from memory, and the timestamp is approximate
+      (set to the related commit time).
+
+  - id: AI-04
+    date_utc: "2026-12-13T03:31:00Z"
+    task_ref: "PR-13: fault orchestration and recovery runbook"
+    tool: ChatGPT
+    model: "GPT-6.1 Terra"
+    purpose: >-
+      Assist with an isolated way to simulate and restore database read
+      and write failures for later investigations.
+    prompt_excerpt: >-
+      Need help building an isolated way to simulate and restore database read
+      and write failures for later investigations. Do not change the storage
+      interfaces or touch the shared database. Use loopback ports only, and
+      keep read and write gates independent. Do not claim anything was run.
+    response_excerpt: >-
+      Suggested a TCP proxy with separate read and write gates, loopback
+      binding, and a private control socket for interrupt, restore and
+      status. Runbook uses a disposable PostgreSQL container with synthetic
+      credentials. Prepares later investigations and does not run them.
+    decision: adapted
+    reason: >-
+      A proxy let me simulate database failures without changing the
+      storage interfaces or touching the team's shared database. I limited
+      it to loopback ports, a private control socket that never replaces an
+      existing path, and independent read and write gates, and wrote the
+      runbook around a disposable PostgreSQL container with synthetic
+      credentials. It prepares later investigations and does not run them.
+    output_used: >-
+      The two-gate proxy design, adapted into tools/s06_fault_proxy.py,
+      tests/test_s06_fault_proxy.py and docs/recovery-13.md.
+    verification_method: >-
+      I reviewed the proxy behavior against the runbook (interrupt, restore,
+      status and independent gates) and checked the cases in
+      tests/test_s06_fault_proxy.py.
+    verification_result: >-
+      The tests in tests/test_s06_fault_proxy.py cover gate behavior against
+      the runbook. I did not run the later investigations that use the tool.
+    evidence_refs:
+      - "docs/recovery-13.md"
+      - "tools/s06_fault_proxy.py"
+      - "tests/test_s06_fault_proxy.py"
+    limitations: >-
+      The fault tool and runbook prepare later investigations; they do
+      not by themselves complete those investigations. The prompt and
+      response are paraphrased from memory, and the timestamp is approximate
+      (set to the related commit time).
+
+  - id: AI-05
+    date_utc: "2026-12-13T06:29:00Z"
+    task_ref: "PR-16 / S06-C25 / F-03"
+    tool: ChatGPT
+    model: "GPT-6.1 Terra"
+    purpose: >-
+      Investigate whether an invalid numeric reading is rejected before
+      storage, record the observations, and prepare the task PR.
+    prompt_excerpt: >-
+      Help me investigate whether an invalid numeric reading is rejected
+      before storage. Record only what is observed, do not change the
+      validator, and prepare the task PR with the evidence.
+    response_excerpt: >-
+      Suggested publishing the fixture through a local broker with an
+      independent MQTT observer, then checking the ingestion log, raw
+      journal, SQL tables and read API. Proposed an evidence template and PR
+      description that record observed results only.
+    decision: adapted
+    reason: >-
+      The existing validator produced the expected rejection, so the
+      investigation recorded the observed evidence without changing
+      the validation implementation.
+    output_used: >-
+      The F-03 investigation documentation and YAML evidence capture
+      added in GitHub PR #22.
+    verification_method: >-
+      An independent MQTT observer captured the fixture. The ingestion
+      log, SQLite raw journal, PostgreSQL tables, and read API were
+      checked after the initial pass and a scoped clean rerun. The
+      focused ingestion suite and example validator were also run.
+    verification_result: >-
+      Both local-broker passes captured the event at QoS 1 and logged
+      numeric_value_required. Raw and SQL event counts were zero, and
+      the read API returned HTTP 200 with an empty readings list.
+      The focused suite ran 23 tests: 22 passed and one was skipped.
+      Example validation passed.
+    evidence_refs:
+      - "docs/f03-investigation.md"
+      - "evidence/f03-investigation.yml"
+      - "fixtures/scenario-cases.yml"
+    limitations: >-
+      The investigation used an isolated local broker; the external
+      broker was not tested. The timestamp is approximate (set to the
+      commit time of PR #22) and the prompt was sent before it.
