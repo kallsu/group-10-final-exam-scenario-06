@@ -13,6 +13,7 @@
     "dependencies": [
       "requirements.txt",
       "backend-api/requirements.txt",
+      "dashboard/requirements-test.txt",
       "ingestion/requirements.txt",
       "requirements-ci.txt"
     ],
@@ -21,12 +22,14 @@
       "backend-api",
       "configurations",
       "database",
+      "dashboard",
       "devices",
       "environment",
       "frontend-web",
       "gateway",
       "ingestion",
       "sensors",
+      "s06_simulator",
       "tools",
       "mqtt_connection.py",
       "registration_client.py"

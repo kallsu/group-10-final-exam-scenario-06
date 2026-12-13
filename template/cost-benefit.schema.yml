@@ -40,7 +40,7 @@
       "additionalProperties": false,
       "properties": {
         "value": {
-          "type": "number"
+          "type": ["number", "null"]
         },
         "unit": {
           "type": "string",
@@ -72,7 +72,7 @@
       "additionalProperties": false,
       "properties": {
         "value": {
-          "type": "number"
+          "type": ["number", "null"]
         },
         "unit": {
           "type": "string",
@@ -166,7 +166,7 @@
       }
     },
     "difference": {
-      "type": "number"
+      "type": ["number", "null"]
     },
     "annual_benefit": {
       "type": [

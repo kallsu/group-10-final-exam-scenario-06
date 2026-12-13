@@ -20,12 +20,15 @@ class SubmissionContractTests(unittest.TestCase):
         for name in COMPONENTS | {"fixtures", "tests", "tools"}:
             (self.root / name).mkdir()
         shutil.copytree(ROOT / "template", self.root / "template")
+        (self.root / "s06_simulator").mkdir(exist_ok=True)
         group = load(ROOT / "template/group.example.yml")
-        for name in [*group["paths"]["dependencies"], group["paths"]["compose"],
+        dependencies = set(group["paths"]["dependencies"]) | set(load(ROOT / "group.yml")["paths"]["dependencies"])
+        for name in [*dependencies, group["paths"]["compose"],
                      group["runtime"]["probe_fixture"], "fixtures/scenario-cases.yml",
                      "mqtt_connection.py", "registration_client.py", "group.yml",
                      "README.md", "SCENARIO.md", "RUBRIC.md", "STUDENT-GUIDE.md",
                      "AI-EVIDENCE.md", "GITHUB-ACTIONS.md"]:
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / name, self.root / name)
         for stem in ("group-answer", "cost-benefit", "debugging", "run", "runtime", "tests"):
             self.copy_example(stem, f"evidence/{stem}.yml")
@@ -77,6 +80,20 @@ class SubmissionContractTests(unittest.TestCase):
     def test_cost_difference_uses_prototype_minus_baseline(self):
         self.replace("evidence/cost-benefit.yml", '"difference": -20', '"difference": 20')
         with self.assertRaisesRegex(ValueError, "prototype minus baseline"):
+            validate(self.root)
+
+    def test_unmeasured_timings_can_be_null_without_inventing_a_difference(self):
+        path = self.root / "evidence/cost-benefit.yml"
+        import json
+        cost = json.loads(path.read_text())
+        cost["baseline"]["value"] = None
+        cost["prototype"]["value"] = None
+        cost["difference"] = None
+        path.write_text(json.dumps(cost))
+        validate(self.root)
+        cost["difference"] = 0
+        path.write_text(json.dumps(cost))
+        with self.assertRaisesRegex(ValueError, "difference requires both"):
             validate(self.root)
 
     def test_escaping_evidence_path_rejected(self):

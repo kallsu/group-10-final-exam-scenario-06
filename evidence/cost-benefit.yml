@@ -1,0 +1,39 @@
+requirement_id: S06-R30
+intended_user: Authorised facilities operator
+activity: Identify the winning group command and final reported state
+procedure: >-
+  Present the same GROUP-01 conflict to the same operator for the baseline
+  and prototype. Time from task presentation until the operator correctly
+  identifies safety OFF as the winner and OFF as the final reported state.
+evidence_refs:
+  - SCENARIO.md
+  - fixtures/scenario-cases.yml
+baseline:
+  value: null
+  unit: s
+  source: Pending observed stopwatch measurement
+  kind: measured
+prototype:
+  value: null
+  unit: s
+  source: Pending observed stopwatch measurement
+  kind: measured
+one_time_cost:
+  value: null
+  currency: XXX
+  source: Pending actual development hours and an agreed cost basis
+annual_operating_cost:
+  value: null
+  currency: XXX
+  source: Pending deployment and operating cost information
+assumptions:
+  - Both runs use the same operator, scenario, start and stop rules.
+difference: null
+annual_benefit: null
+annual_net_benefit: null
+simple_payback_years: null
+missing_inputs:
+  - Baseline and prototype stopwatch measurements
+  - Actual development hours and labour cost basis
+  - Task frequency and deployment and operating costs
+  - Currency and any supplier quotes
