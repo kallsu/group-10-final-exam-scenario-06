@@ -1,7 +1,22 @@
-scope: Current submission readiness after two fresh complete runs and clean-environment
-  verification
+scope: Technical package readiness at the verified release below; historical observations
+  remain unchanged. This status does not assert owner approval or Canvas submission.
 group_id: group-10
-submission_ready: false
+submission_ready: true
+verified_release:
+  commit_sha: d29f5fdbee1b02d926a2a8fac033235a6091eb32
+  workflow_run_url: https://github.com/kallsu/group-10-final-exam-scenario-06/actions/runs/49130428697
+  archive: 128-354-final-exam-group-10.zip
+  zip_sha256: 04888f766aa9c6f996357b53b2606e3a7fd6651ac99d60bf3611b5dc7dc855de
+  committed_files_matched: 490
+  generated_records: [run.yml, runtime.yml, tests.yml]
+  evidence_validation: pass
+  zip_integrity: pass
+  runtime_probes: pass
+  python_tests_total: 314
+  python_tests_passed: 266
+  python_tests_skipped: 48
+  python_tests_failed: 0
+  frontend_tests_passed: 10
 completed:
 - Two standalone human C30 pairs pass the existing capture verifier.
 - Raw captures and 390 px automated screenshots match the isolated session byte-for-byte.
@@ -13,10 +28,14 @@ completed:
   not claimed fixed.
 - Two fresh complete external-broker runs each passed all 17 cases, including human
   C30.
-- Clean declared dependencies, compilation, 309 Python tests (49 skipped), and 10
-  frontend tests verified.
+- Historical clean-environment verification passed compilation, 309 Python tests
+  (49 skipped), and 10 frontend tests; these original observations remain unchanged.
+- All five individual records of each type and all three group records are committed.
+- The verified release passed runtime checks and generated, uploaded and validated
+  its submission ZIP; exact revision and results are recorded above.
 - Team lead confirmed 24 actual hours per member, 120 person-hours total.
 validation:
+  scope: Historical C30 and clean-environment checks; latest release checks are above
   c30_cases_passed: 2
   c30_cases_failed: 0
   draft_cost_schema_and_arithmetic: pass
@@ -32,12 +51,10 @@ validation:
 deferred:
 - Sourced annual operating costs and monetary projection inputs
 - Owner reviews
-- Individual submission records
 remaining_release_work:
-- Resolve deferred release inputs and run strict validation on the approved final
-  revision.
-- Run final CI and generate and verify submission records and ZIP from the approved
-  merged revision.
+- For any later merged revision, verify its successful workflow and rebuilt ZIP
+  before submission; the verified release above is not a claim about future builds.
+- Upload the inner submission ZIP to Canvas and check the submission receipt.
 historical_status:
   acceptance_02: 16 passed and C30 blocked when executed; unchanged
   acceptance_03: 16 passed and C30 blocked when executed; unchanged

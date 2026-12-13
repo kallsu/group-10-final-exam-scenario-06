@@ -1,8 +1,25 @@
 # Submission verification continuation
 
-This continuation starts from merged main `bf749d5f111f33cb8e54cce09b3dc9a3aa349030`.
-Individual records and owner reviews remain deferred. Their validation gates are
-not removed or weakened, and this work does not claim a final submission ZIP.
+This historical continuation starts from merged main `bf749d5f111f33cb8e54cce09b3dc9a3aa349030`.
+Individual records and owner reviews were deferred at that stage; the observations
+below remain unchanged.
+
+## Current package status
+
+All five members now have both individual records committed, and the three group
+records pass strict validation. Release `d29f5fdbee1b02d926a2a8fac033235a6091eb32`
+passed [the submission workflow](https://github.com/kallsu/group-10-final-exam-scenario-06/actions/runs/49130428697).
+Its uploaded ZIP passed integrity and extracted-evidence validation, with all 490
+packaged project files matching that exact revision and all three generated records
+linked to it. Runtime probes passed; the release suite ran 314 Python tests
+(266 passed, 48 skipped), and 10 frontend tests passed. These release results do
+not replace the earlier clean-environment counts below.
+
+See [the readiness record](../evidence/pr18/readiness-c30.yml) for the archive
+checksum and verified revision. Any later merged revision needs its own successful
+build and ZIP verification before uploading the inner ZIP to Canvas and checking
+the receipt. Owner reviews remain deferred; no owner approval or Canvas submission
+is claimed.
 
 ## Clean dependency and source checks
 
