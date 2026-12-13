@@ -1,31 +1,47 @@
-# Deliberately incomplete: no operator, hours, currency or cost inputs were supplied.
-# Truthful null readings conflict with the supplied numeric-only timing schema.
+# C30 timings are measured; development hours and sourced costs remain deferred.
 requirement_id: S06-R30
 intended_user: Authorized facilities operator
 activity: Identify the selected group command and actual final device states
-procedure: >-
-  Follow docs/pr18-reproducibility.md. Use the same operator and conditions for
-  baseline manual lookup and prototype lookup. Start at task presentation and stop
-  at a correct safety-OFF/final-OFF answer. Record actual stopwatch seconds and
-  prototype minus baseline, including positive differences. No measurement has
-  been performed or claimed in this draft.
-evidence_refs: [docs/pr18-reproducibility.md, fixtures/scenario-cases.yml]
+procedure: Kai performed baseline manual backend-record lookup followed by prototype
+  dashboard-history lookup on the same live conflict/report dataset. The browser measured
+  human Start to correct Submit with performance.now(). Run 1 is the primary pair;
+  Run 2 is retained separately as a repeat. No pauses are subtracted and no average
+  is used. See docs/c30-measurements.md for conditions, viewports, prior familiarity
+  and the later operator explanation.
+evidence_refs:
+- docs/c30-measurements.md
+- evidence/pr18/c30-measurements.yml
+- evidence/pr18/human-c30-run1-S06-C30.yml
+- evidence/pr18/human-c30-run2-S06-C30.yml
+- fixtures/scenario-cases.yml
 baseline:
-  value: null
+  value: 132.14280000000446
   unit: s
+  source: 'Kai, human-c30-run1; browser performance.now() from Start to correct Submit;
+    retained capture: evidence/pr18/human-c30-run1-S06-C30.yml'
+  kind: measured
 prototype:
-  value: null
+  value: 141.40469999999553
   unit: s
-difference: null
+  source: 'Kai, human-c30-run1; browser performance.now() from Start to correct Submit;
+    retained capture: evidence/pr18/human-c30-run1-S06-C30.yml'
+  kind: measured
+difference: 9.261899999991073
 annual_benefit: null
 annual_net_benefit: null
 simple_payback_years: null
 assumptions:
-  - No synthetic example timing is substituted for an actual observation.
-  - Operator, development hours and cost inputs remain unfilled as requested.
+- Primary timing pair is the initial measured run; both raw pairs remain available.
+- Prototype minus baseline is positive in both runs; no time savings or financial
+  benefit is claimed.
+- Same operator and matching viewport within each pair; viewport width changed between
+  runs.
+- The expected outcome was already known; Run 2 followed practice in Run 1. Measurements
+  are descriptive of these sessions.
+- The operator explanation was provided after both timed submissions; the timer captured
+  correct winner/final-state selections.
+- Development hours, sourced cost inputs and currency remain deferred and unfilled.
 missing_inputs:
-  - Actual comparable C30 stopwatch observations and correctness checks
-  - Operator and conditions; measurement source/type and reviewer
-  - Actual development hours, currency and sourced deployment/labour/operating costs
-  - Task frequency and valued labour basis for monetary projections
-  - Course-approved resolution of the null-timing/schema conflict
+- Actual development hours and sourced one-time/operating costs with currency
+- Task frequency and valued labour basis for monetary projections
+- Owner review of measurements and cost record (deferred)

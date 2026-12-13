@@ -115,12 +115,14 @@ of Lesson 11 and S06 in the group answer.
 - [ ] External-broker fixture/control/recovery observations, all 17 cases and two
   full clean runs. Local investigation results and regressions remain separately
   labeled.
-- [ ] Comparable C30 operator observations and actual development/cost inputs.
-  Cost timings are null; missing source/kind/cost fields stay unfilled.
-- [ ] Confirmed `group.yml` group/roster. It still contains the starter demo values;
-  PR 18 does not guess identities or overwrite it.
-- [ ] Owner confirmation of assembled F-01/F-02/F-03/F-04 debugging text. F-03's
-  handoff has no student ID; that required field is intentionally not invented.
+- [x] Two later paired human C30 observations, sources, kinds and arithmetic are
+  retained in [the measurement record](c30-measurements.md). Each pair matched its
+  viewport; viewport width differed between pairs. Run 1 supplies the primary
+  timing pair; Run 2 remains separate. No time savings are claimed.
+- [ ] Actual development hours and sourced cost inputs/currency remain deferred.
+- [x] Group 10 and all five roster IDs are confirmed in `group.yml`; the assembled
+  F-03 entry contains Ponha's confirmed student ID.
+- [ ] Owner confirmation of assembled investigation records remains deferred.
 - [ ] Each member supplies their own attributable AI-use and reflection YAML.
   Do not author personal declarations on teammates' behalf or substitute this
   desktop transcript for required verified WebChat evidence.
@@ -177,12 +179,16 @@ Use `--human` only when an actual operator is available to complete both tasks a
 returns nonzero. The independent verifier records per-case acceptance separately
 from technical observations; inspect its `complete_clean_acceptance_run` field.
 
-Corrected batches `acceptance-02` and `acceptance-03` each independently verified
+Historically, corrected batches `acceptance-02` and `acceptance-03` each independently verified
 16 technical cases with MQTT/raw/SQL/browser artifacts. C30's prepared dataset
 was verified, but no paired human stopwatch submissions were received. The user
 requested retaining nulls. Thus **zero complete 17-case clean runs** are claimed.
 See `evidence/pr18/live-continuation-summary.yml` and both `*-verification-final.yml`
 records. The failed preliminary batch remains available with its routing error.
-Offline-device recovery is separately unresolved with Ryuu; owner review and
-personal records remain pending. Deferred roster, hours and sourced costs remain
-unfilled. These are development-tree records, not approved merged-main artifacts.
+Those captures remain historical. Later [operator recovery](pr18-operator-recovery.md)
+passed twice using a fresh authorized tick; automatic offline delivery remains
+unsupported. Later [human C30 sessions](c30-measurements.md) supply two measured
+pairs without rewriting the earlier batches. Full-run evidence consolidation and
+final validation remain pending. Group/roster/F-03 identity are confirmed; hours,
+sourced costs, owner reviews and personal records remain deferred. No final release
+artifact is claimed. Use `evidence/pr18/readiness-c30.yml` for current readiness.

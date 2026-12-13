@@ -1,0 +1,64 @@
+record_type: Human C30 paired stopwatch observations and verification context
+source_commit: 15faa1d49289c21996e1976c0758ea8eeed1bb7e
+operator: Kai
+student_id: '6704864028'
+case_id: S06-C30
+requirement_id: S06-R30
+fixture_ids:
+- S06-X30
+- S06-X31
+method:
+  task: Identify the winning group command and actual final state of both sites
+  baseline: Manual lookup of the actual backend command/report records
+  prototype: Dashboard command/conflict history lookup of the same dataset within
+    each pair
+  order: Baseline then prototype in each run
+  clock: 'performance.now(): human Start click to correct Submit click'
+  time_adjustments: None; all elapsed time and pauses are retained
+  prior_familiarity: The expected outcome had already been discussed; Run 2 followed
+    completion of Run 1
+  comparison_scope: Paired measurements within each run; viewports differ between
+    runs; no pooled estimate or general time-savings claim
+  explanation_timing: Operator supplied the explanation in chat after both timed pairs
+    completed
+operator_explanation:
+  text: Safety OFF won because power exceeded 1,000 W, so the safety rule overrode
+    manual ON. Both sites reported their final state as OFF.
+  source: Operator response in the preparation session after Run 2
+  verification: Consistent with both captured selected commands, power-rule reason
+    and per-site actual OFF reports
+runs:
+- phase: human-c30-run1
+  run_id: p18-70d252e818ec4990-c30
+  baseline_seconds: 132.14280000000446
+  prototype_seconds: 141.40469999999553
+  difference_seconds: 9.261899999991073
+  viewport:
+    width: 638
+    height: 686
+  capture: evidence/pr18/human-c30-run1-S06-C30.yml
+  capture_sha256: 2994bbd497bfbef7602bd1cacf79edb6c693a57a94e8f573c86232d04e0ae617
+  screenshots:
+  - path: docs/pr18/human-c30-run1/S06-C30-9883f26e-390.png
+    sha256: 0e04f0add5617d13a4bdbef29907b707d4ad5bf56225c2a5fd122a9077856657
+- phase: human-c30-run2
+  run_id: p18-af52df71eb9a42cd-c30
+  baseline_seconds: 17.9575
+  prototype_seconds: 26.20229999999702
+  difference_seconds: 8.24479999999702
+  viewport:
+    width: 736
+    height: 686
+  capture: evidence/pr18/human-c30-run2-S06-C30.yml
+  capture_sha256: 3ddec65789d6cca67b4fba4907a6a4aaaca8b8d0800647f587fa4e0780e4fa7c
+  screenshots:
+  - path: docs/pr18/human-c30-run2/S06-C30-0f683d4a-390.png
+    sha256: b0a42e1289f25bd4700e3ffd84344b46e0f78a9e5df1b80a7e71d3a6f0a6b846
+evidence_refs:
+- docs/c30-measurements.md
+- evidence/pr18/human-c30-run1-S06-C30.yml
+- docs/pr18/human-c30-run1/S06-C30-9883f26e-390.png
+- evidence/pr18/human-c30-run2-S06-C30.yml
+- docs/pr18/human-c30-run2/S06-C30-0f683d4a-390.png
+release_status: Not final submission acceptance; deferred inputs and release validation
+  remain outstanding
