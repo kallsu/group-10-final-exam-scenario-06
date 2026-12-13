@@ -1,0 +1,88 @@
+student_id: "6704864021"
+reflections:
+- topic: Individual contribution
+  reflection: >-
+    My assigned responsibilities were planned PR 01 runtime foundation, PR 09
+    authorized controller dispatch, PR 10 environmental rules and tick arbitration,
+    PR 13 fault orchestration and recovery runbook, and PR 16 F-03 investigation. The
+    scope includes the Lesson 11 baseline documentation, server-side authorization for
+    device and group commands, UTC schedules, vacancy lighting, conflict arbitration,
+    an isolated SQL fault tool for later investigations, and the invalid numeric
+    reading investigation. The actual GitHub PRs are #1 (PR 01, commit bb60bdb), #11
+    (PR 09, my commit 3df7eae), #12 (PR 10, my commit afb652f), #17 (PR 13, commit
+    92f889f) and #22 (PR 16, commit 16f9583). PR #11 was opened under Kai's account
+    and contains my commit plus his later fix.
+  evidence_refs:
+  - docs/runtime-foundation.md
+  - docs/controller-09.md
+  - docs/controller-10.md
+  - docs/recovery-13.md
+  - docs/f03-investigation.md
+- topic: Technical decisions
+  reflection: >-
+    Authorization stays in the backend. The caller is checked against a server-side
+    group allowlist before any write or publish, and client-supplied actor, role and
+    permission fields are rejected. A command is recorded as awaiting_report until a
+    real device report arrives, and a publish without acknowledgement is shown as
+    unconfirmed, so the controller never invents a device state. Arbitration uses an
+    open, collect and finalize tick flow with the priority safety OFF, then manual,
+    then automatic. Every candidate is recorded and only the winner is published, so
+    the result does not depend on arrival order. The fault tool is a loopback proxy
+    with independent read and write gates, so failures can be simulated without
+    changing storage interfaces or touching the shared database.
+  evidence_refs:
+  - docs/controller-09.md
+  - docs/controller-10.md
+  - docs/recovery-13.md
+  - tools/s06_fault_proxy.py
+- topic: Testing and debugging
+  reflection: >-
+    The API tests cover 401 and 403 requests that write and publish nothing, the 202
+    path and the awaiting_report state. The automation tests cover the 59 and 60
+    second vacancy boundary and the safety OFF against manual ON conflict. These use
+    test doubles, so they do not exercise live MQTT or the database. The fault proxy
+    tests cover gate behavior against the runbook. For F-03, the existing validator
+    rejected the invalid numeric reading before storage in an initial pass and a
+    scoped clean rerun on an isolated local broker. Raw and SQL counts were zero and
+    the read API returned HTTP 200 with an empty list. I changed no validation code.
+    The external broker was not tested in that investigation. Kai later changed the
+    controller so the API stays available during broker outages (commit 5c63d95) and
+    made tick arbitration deterministic (commit 0ebf7ae).
+  evidence_refs:
+  - tests/test_s06_control_api.py
+  - tests/test_s06_automation.py
+  - tests/test_s06_tick_regressions.py
+  - tests/test_s06_fault_proxy.py
+  - evidence/f03-investigation.yml
+  - evidence/pr18/submission-full-runs.yml
+- topic: AI assistance
+  reflection: >-
+    I used ChatGPT for the five tasks above. I adapted its suggestions rather than
+    copying them. I changed names, ports and commands to follow compose.yaml and
+    group.yml, replaced assumed thresholds and times with the S06 values, and kept
+    only designs that matched the scenario rules. I checked the work against the
+    files and tests and recorded what I did not run. My prompts and the responses in
+    the log are paraphrased from memory.
+  evidence_refs:
+  - evidence/ai-use/6704864021.yml
+  - docs/runtime-foundation.md
+  - docs/controller-10.md
+  - fixtures/scenario-cases.yml
+- topic: Learning outcomes
+  reflection: >-
+    The work showed me that a command and the device report that confirms it are
+    different records, and that a missing report must stay awaiting_report. It also
+    showed the difference between tests with doubles and a live check, and why the
+    F-03 record states only what was observed. Possible improvements are end-to-end
+    SQL and device acceptance for the controller and external-broker checks for F-03.
+  evidence_refs:
+  - docs/controller-09.md
+  - docs/f03-investigation.md
+  - docs/submission-verification.md
+ai_entry_ids:
+- AI-01
+- AI-02
+- AI-03
+- AI-04
+- AI-05
+integrity_confirmation: true
