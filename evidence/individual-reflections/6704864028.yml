@@ -1,45 +1,75 @@
-# Unfilled personal template; not a completed or confirmed reflection.
-# Review all content and the confirmation below before submission.
 student_id: "6704864028"
-
 reflections:
-  - topic: Individual contribution
-    reflection: >-
-      Describe the features implemented, personal responsibilities
-      and contributions to the MacroController project.
-    evidence_refs:
-      - "<implemented file path>"
-
-  - topic: Technical decisions
-    reflection: >-
-      Explain the implementation decisions and reasons
-      for choosing the approach.
-    evidence_refs:
-      - "<relevant implementation file>"
-
-  - topic: Testing and debugging
-    reflection: >-
-      Describe the tests performed, issues encountered
-      and verified results.
-    evidence_refs:
-      - "<relevant test or evidence file>"
-
-  - topic: AI assistance
-    reflection: >-
-      Explain how AI assistance was used, which suggestions
-      were adopted or modified, and how they were verified.
-    evidence_refs:
-      - evidence/ai-use/6704864028.yml
-
-  - topic: Learning outcomes
-    reflection: >-
-      Describe the technical knowledge gained and
-      potential improvements to the implementation.
-    evidence_refs:
-      - "<relevant repository file>"
-
+- topic: Individual contribution
+  reflection: >-
+    My assigned responsibilities were PR 04 shared dashboard foundation, PR 06 SQL-backed
+    monitoring and PR 17 F-04 investigation and C20 trace. The scope includes shared
+    navigation, reusable components, responsive layout, read-only adapter integration,
+    monitoring filters and event lookup. I also supported team verification and
+    performed the C30 stopwatch task as recorded in the repository.
+  evidence_refs:
+  - dashboard/monitoring.py
+  - dashboard/sql_reader.py
+  - dashboard/templates/base.html
+  - dashboard/README.md
+  - docs/f04-investigation.md
+  - evidence/pr18/c30-measurements.yml
+- topic: Technical decisions
+  reflection: >-
+    The monitoring dashboard uses the existing processed-reading contract and a
+    separate read-only PostgreSQL adapter rather than changing migrations or ingestion.
+    Run-scoped parameterized queries preserve original values and metadata. Empty
+    results are distinguished from retrieval errors, and retry preserves the event
+    lookup.
+  evidence_refs:
+  - dashboard/sql_reader.py
+  - dashboard/monitoring.py
+  - dashboard/templates/monitoring.html
+  - dashboard/README.md
+- topic: Testing and debugging
+  reflection: >-
+    The F-04 record documents HTTP 503 responses during SQL read interruption, unchanged
+    persisted records and same-event recovery without republishing. C20 agreed across
+    independent observation, raw storage, SQL and the 390 px dashboard in the initial
+    and clean local-broker runs. External MQTT was unavailable during that investigation;
+    later team acceptance records two complete external-broker runs with 17 passing
+    cases each.
+  evidence_refs:
+  - tests/test_dashboard_sql.py
+  - tests/test_monitoring_f04_browser.cjs
+  - docs/f04-investigation.md
+  - evidence/f04-investigation.yml
+  - evidence/pr18/submission-full-runs.yml
+- topic: AI assistance
+  reflection: >-
+    The proposed AI assistance covers requirements analysis, responsive dashboard
+    planning, read-only SQL integration, monitoring behavior, test case design,
+    F-04 and C20 verification, and documentation review. Suggestions should be checked
+    against actual contracts, code and evidence.
+  evidence_refs:
+  - evidence/ai-use/6704864028.yml
+  - dashboard/README.md
+  - fixtures/scenario-cases.yml
+  - evidence/f04-investigation.yml
+- topic: Learning outcomes
+  reflection: >-
+    The work offers an opportunity to understand read-only data access, responsive
+    Python dashboards, original data preservation, safe error handling and end-to-end
+    IoT traceability. The investigation illustrates the distinction between a read
+    outage and data loss, and between local and external broker verification. Potential
+    improvements include clearer retrieval diagnostics and more repeatable external-broker
+    checks.
+  evidence_refs:
+  - dashboard/README.md
+  - docs/f04-investigation.md
+  - docs/submission-verification.md
+  - evidence/pr18/c30-measurements.yml
 ai_entry_ids:
-  - AI-01
-
-# Supplied template value only; confirm personally after filling the record.
+- AI-01
+- AI-02
+- AI-03
+- AI-04
+- AI-05
+- AI-06
+- AI-07
 integrity_confirmation: true
