@@ -1,0 +1,45 @@
+# Unfilled personal template; not a completed or confirmed reflection.
+# Review all content and the confirmation below before submission.
+student_id: "6704864028"
+
+reflections:
+  - topic: Individual contribution
+    reflection: >-
+      Describe the features implemented, personal responsibilities
+      and contributions to the MacroController project.
+    evidence_refs:
+      - "<implemented file path>"
+
+  - topic: Technical decisions
+    reflection: >-
+      Explain the implementation decisions and reasons
+      for choosing the approach.
+    evidence_refs:
+      - "<relevant implementation file>"
+
+  - topic: Testing and debugging
+    reflection: >-
+      Describe the tests performed, issues encountered
+      and verified results.
+    evidence_refs:
+      - "<relevant test or evidence file>"
+
+  - topic: AI assistance
+    reflection: >-
+      Explain how AI assistance was used, which suggestions
+      were adopted or modified, and how they were verified.
+    evidence_refs:
+      - evidence/ai-use/6704864028.yml
+
+  - topic: Learning outcomes
+    reflection: >-
+      Describe the technical knowledge gained and
+      potential improvements to the implementation.
+    evidence_refs:
+      - "<relevant repository file>"
+
+ai_entry_ids:
+  - AI-01
+
+# Supplied template value only; confirm personally after filling the record.
+integrity_confirmation: true

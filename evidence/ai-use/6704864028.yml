@@ -1,0 +1,29 @@
+# Unfilled personal template; not verified submission evidence.
+# Replace every placeholder with your own actual record before submission.
+student_id: "6704864028"
+
+entries:
+  - id: AI-01
+    date_utc: "<actual UTC timestamp>"
+    task_ref: "<scenario requirement or task ID>"
+    tool: ChatGPT
+    model: "<model used>"
+    purpose: >-
+      Describe the purpose of the AI assistance.
+    prompt_excerpt: >-
+      Include an excerpt from the actual prompt.
+    response_excerpt: >-
+      Summarize or quote the relevant AI response.
+    decision: adapted
+    reason: >-
+      Explain why the suggestion was used or modified.
+    output_used: >-
+      Describe which part of the suggestion was used.
+    verification_method: >-
+      Describe how the suggestion was independently checked.
+    verification_result: >-
+      Record the actual verification result.
+    evidence_refs:
+      - "<repository-relative file path>"
+    limitations: >-
+      Describe any relevant limitations.
