@@ -1,0 +1,254 @@
+student_id: "6804860024"
+
+entries:
+  - id: AI-01
+    date_utc: "2026-12-12T12:41:07Z"
+    task_ref: "Scenario analysis / PR-11 / PR-18"
+    tool: Codex
+    model: "GPT 6.1 Sol"
+    purpose: >-
+      Understand the scenario requirements, assigned responsibilities,
+      acceptance criteria and dependencies on other team members.
+    prompt_excerpt: >-
+      Review SCENARIO.md, TEAM-CONTRIBUTIONS.md and DEVELOPMENT-TIMELINE.md.
+      Explain my assigned responsibilities as Kass and the acceptance criteria.
+    response_excerpt: >-
+      Focus on the control dashboard, device state visualization, command
+      conflict presentation and final verification. Reuse shared components
+      and existing backend interfaces. Prioritize C06, C09, C22 and C30.
+    decision: adapted
+    reason: >-
+      The suggested breakdown aligns with the assigned responsibilities
+      and separates dashboard development from backend implementation.
+    output_used: >-
+      Proposed use: responsibility breakdown, acceptance criteria mapping
+      and implementation dependency checklist for PR-11 and PR-18.
+    verification_method: >-
+      Compare the suggested responsibilities against the scenario,
+      team allocation and development timeline.
+    verification_result: >-
+      The assigned responsibilities agree with the team planning documents.
+      The repository contains corresponding dashboard and verification modules.
+    evidence_refs:
+      - SCENARIO.md
+      - group.yml
+      - docs/control-dashboard-11.md
+      - docs/pr18-verification.md
+
+  - id: AI-02
+    date_utc: "2026-12-12T12:45:07Z"
+    task_ref: "PR-11 / W4 Control Dashboard"
+    tool: Codex
+    model: "GPT 6.1 Sol"
+    purpose: >-
+      Plan the control dashboard structure and responsive layout using shared components.
+    prompt_excerpt: >-
+      Suggest how to organize device and group controls, command history
+      and device state information using the shared layout at 390 px.
+    response_excerpt: >-
+      Separate device selection, control actions, command feedback, reported
+      states and command history. Reuse shared navigation and styles and
+      arrange controls vertically on smaller screens.
+    decision: adapted
+    reason: >-
+      The suggested structure separates control functionality from shared components.
+    output_used: >-
+      Proposed use: control page organization, responsive styling, shared
+      template integration and separation of actions from device state information.
+    verification_method: >-
+      Inspect the implementation and verify layout and usability at 390 px
+      and 1440 px through browser tests.
+    verification_result: >-
+      The repository's browser-02 record reports successful layout and
+      control dashboard checks at both viewport sizes.
+    evidence_refs:
+      - dashboard/templates/base.html
+      - dashboard/templates/components.html
+      - dashboard/templates/control.html
+      - dashboard/static/control.css
+      - tests/test_control_dashboard_browser.cjs
+      - evidence/pr18/browser-02.yml
+
+  - id: AI-03
+    date_utc: "2026-12-12T12:50:07Z"
+    task_ref: "PR-11 / S06-C06 / S06-C22"
+    tool: Codex
+    model: "GPT 6.1 Sol"
+    purpose: >-
+      Understand how to connect device and group control forms to the authorized interface.
+    prompt_excerpt: >-
+      Guide me on wiring control forms to the existing interface and handling
+      accepted commands, permission denials, errors and timeouts.
+    response_excerpt: >-
+      Submit requests through the server-side control interface. Distinguish
+      command acceptance from actual device state confirmation. Keep authorization,
+      arbitration and MQTT dispatch within the backend.
+    decision: adapted
+    reason: >-
+      Using the existing interface maintains separation of dashboard and backend responsibilities.
+    output_used: >-
+      Proposed use: control request wiring, response handling, denial feedback,
+      timeout handling and separation of accepted commands from confirmed reports.
+    verification_method: >-
+      Execute authorized and denied requests and compare dashboard feedback
+      against backend responses and correlated device reports.
+    verification_result: >-
+      The browser-02 record reports successful permission denial, C06 group
+      report, C22 correlation and error recovery checks at both viewport sizes.
+    evidence_refs:
+      - dashboard/control.py
+      - dashboard/static/control.js
+      - backend-api/app/routes/s06_control_routes.py
+      - tests/test_dashboard_control.py
+      - tests/test_control_dashboard_browser.cjs
+      - evidence/pr18/browser-02.yml
+    limitations: >-
+      Control functionality depends on the availability and correctness of backend interfaces.
+
+  - id: AI-04
+    date_utc: "2026-12-12T12:54:07Z"
+    task_ref: "PR-11 / S06-C06 / S06-C09 / S06-C22"
+    tool: Codex
+    model: "GPT 6.1 Sol"
+    purpose: >-
+      Improve presentation of device states, command history, effects and conflicts.
+    prompt_excerpt: >-
+      Review the control dashboard presentation and suggest how to display
+      individual reports, correlated commands, effects and arbitration results.
+    response_excerpt: >-
+      Display individual reports, both conflict candidates, the winning command
+      and arbitration reason. Distinguish accepted commands from separate device
+      reports and keep simulated effects separate from original readings.
+    decision: adapted
+    reason: >-
+      The presentation clarifies outcomes without generating device states or decisions in the UI.
+    output_used: >-
+      Proposed use: individual report presentation, correlation fields,
+      history organization and display of arbitration candidates and reasons.
+    verification_method: >-
+      Compare displayed reports, correlation identifiers and arbitration results
+      against backend records and independent MQTT observations where applicable.
+    verification_result: >-
+      Repository verification reports successful C06 group reports, C09 conflict
+      and safety OFF checks, and C22 correlation. Both complete acceptance runs
+      recorded all three cases as passing.
+    evidence_refs:
+      - dashboard/control.py
+      - dashboard/templates/control.html
+      - dashboard/static/control.js
+      - evidence/pr18/submission-full-02-S06-C06.yml
+      - evidence/pr18/submission-full-02-S06-C09.yml
+      - evidence/pr18/submission-full-02-S06-C22.yml
+      - evidence/pr18/browser-02.yml
+    limitations: >-
+      Displayed information depends on actual backend reports.
+
+  - id: AI-05
+    date_utc: "2026-12-12T13:10:59Z"
+    task_ref: "PR-11 / Control Dashboard Testing"
+    tool: Codex
+    model: "GPT 6.1 Sol"
+    purpose: >-
+      Identify relevant control dashboard tests, edge cases and assertions.
+    prompt_excerpt: >-
+      Suggest unit, integration and browser tests without duplicating other members' backend tests.
+    response_excerpt: >-
+      Cover authorized and denied requests, acceptance, timeouts, multi-site reports,
+      correlation, conflict visualization and responsive behavior at 390 px.
+      Verify that displayed information matches backend responses.
+    decision: adapted
+    reason: >-
+      The suggested coverage addresses dashboard requirements within existing testing boundaries.
+    output_used: >-
+      Proposed use: test selection, response assertions, denial and correlation
+      checks and responsive browser verification scenarios.
+    verification_method: >-
+      Review assertions against the fixture matrix, execute relevant tests and inspect browser behavior.
+    verification_result: >-
+      The browser-02 record reports exit code 0 for both control dashboard and
+      identity browser scripts. Group reports, correlation, conflicts, denial,
+      layout and stale-response handling checks passed.
+    evidence_refs:
+      - fixtures/scenario-cases.yml
+      - tests/test_dashboard_control.py
+      - tests/test_control_dashboard_browser.cjs
+      - tests/test_control_identity_browser.cjs
+      - tests/test_control_dashboard_cleanup.py
+      - evidence/pr18/browser-02.yml
+
+  - id: AI-06
+    date_utc: "2026-12-13T09:20:27Z"
+    task_ref: "PR-18 / W6 / S06-C30"
+    tool: Codex
+    model: "GPT 6.1 Sol"
+    purpose: >-
+      Plan the verification runner, reproducible runs and stopwatch comparison procedure.
+    prompt_excerpt: >-
+      Guide me on wiring a lightweight verification runner using existing fixture
+      tools and tests. Explain how to coordinate two clean runs and C30.
+    response_excerpt: >-
+      Coordinate fixture injection, scoped resets, verification commands and evidence
+      collection without duplicating tests. Use the same operator, conditions and
+      timing procedure for C30. Calculate prototype time minus baseline time.
+    decision: adapted
+    reason: >-
+      Reusing verification tools reduces duplication and supports consistent execution.
+    output_used: >-
+      Proposed use: runner organization, run isolation, fixture sequence,
+      evidence collection and paired stopwatch comparison method.
+    verification_method: >-
+      Execute two clean runs, compare acceptance results and inspect stopwatch
+      measurements and final device states.
+    verification_result: >-
+      The submission-full-runs record documents two complete external MQTT acceptance
+      runs, each with 17 passed, zero failed and zero blocked cases. C30 measurements
+      were collected by Kai. Both runs confirmed safety OFF and final OFF at both sites.
+    evidence_refs:
+      - tools/pr18_verify.py
+      - tools/pr18_live.py
+      - tools/pr18_stopwatch.html
+      - tests/test_pr18_verify.py
+      - tests/test_pr18_live.py
+      - evidence/pr18/submission-full-runs.yml
+      - evidence/pr18/submission-full-02-verification.yml
+      - evidence/pr18/submission-full-03-verification.yml
+      - evidence/pr18/c30-measurements.yml
+    limitations: >-
+      Stopwatch results vary with operator familiarity and runtime conditions.
+
+  - id: AI-07
+    date_utc: "2026-12-13T10:15:00Z"
+    task_ref: "PR-18 / W6 / Final Submission"
+    tool: Codex
+    model: "GPT 6.1 Sol"
+    purpose: >-
+      Review documentation, acceptance criteria, cost-benefit inputs and submission completeness.
+    prompt_excerpt: >-
+      Review README.md, group-answer.yml, cost-benefit.yml and submission requirements.
+      Identify missing evidence and inconsistencies before ZIP assembly.
+    response_excerpt: >-
+      Check all 17 cases and seven user story records. Verify startup, fixture injection,
+      read-only queries, payloads, resets and privacy requirements. Record measured
+      timings, hours and supported cost inputs; leave unsupported values as YAML null.
+    decision: adapted
+    reason: >-
+      The checklist provides a structured approach to reviewing documentation and completeness.
+    output_used: >-
+      Proposed use: documentation checklist, evidence cross-references,
+      cost-benefit input classification and submission contents checklist.
+    verification_method: >-
+      Cross-check documentation against implementation, requirements, evidence and
+      submission guide. Inspect recorded submission verification results.
+    verification_result: >-
+      The repository contains group answer, cost-benefit, documentation and submission
+      verification records. Two complete acceptance runs are documented. Final release
+      completion is not established by the inspected acceptance records alone.
+    evidence_refs:
+      - README.md
+      - STUDENT-GUIDE.md
+      - evidence/group-answer.yml
+      - evidence/cost-benefit.yml
+      - docs/c30-measurements.md
+      - docs/submission-verification.md
+      - evidence/pr18/submission-full-runs.yml
+      - tests/test_submission_contract.py

@@ -1,0 +1,95 @@
+student_id: "6804860024"
+
+reflections:
+  - topic: Individual contribution
+    reflection: >-
+      My assigned responsibilities in MacroController were the control dashboard
+      in PR 11 and verification and submission coordination in PR 18. The work
+      included device and group control forms, command feedback, actual device
+      reports, command history and conflict visualization. The PR 18 scope
+      included coordinating existing verification tools, clean runs and
+      submission evidence.
+    evidence_refs:
+      - dashboard/control.py
+      - dashboard/templates/control.html
+      - dashboard/static/control.js
+      - docs/control-dashboard-11.md
+      - tools/pr18_verify.py
+      - tools/pr18_live.py
+      - docs/pr18-verification.md
+
+  - topic: Technical decisions
+    reflection: >-
+      The control dashboard uses the shared Python dashboard layout and the
+      existing backend interfaces rather than implementing authorization,
+      arbitration or MQTT dispatch in the presentation layer. Command acceptance
+      is distinguished from actual device confirmation using correlated reports.
+      Both conflict candidates and the selected command are presented using
+      backend records. This separation helps avoid misleading state information
+      and duplication of other members' responsibilities.
+    evidence_refs:
+      - dashboard/control.py
+      - dashboard/templates/base.html
+      - dashboard/static/control.css
+      - dashboard/static/control.js
+      - docs/control-dashboard-11.md
+
+  - topic: Testing and debugging
+    reflection: >-
+      The repository records successful control dashboard browser checks at
+      390 px and 1440 px, including group reports, command correlation,
+      conflict visualization, permission denial and error recovery. Identity
+      clearing and stale-response regression checks also passed. The final
+      acceptance summary records two complete runs with 17 passing cases each.
+      C30 stopwatch measurements were performed by Kai.
+    evidence_refs:
+      - tests/test_dashboard_control.py
+      - tests/test_control_dashboard_browser.cjs
+      - tests/test_control_identity_browser.cjs
+      - tests/test_control_dashboard_cleanup.py
+      - evidence/pr18/browser-02.yml
+      - evidence/pr18/submission-full-runs.yml
+      - evidence/pr18/c30-measurements.yml
+
+  - topic: AI assistance
+    reflection: >-
+      The proposed AI assistance covered understanding the requirements,
+      organizing the control dashboard, wiring existing interfaces, reviewing
+      device state and conflict presentation, identifying test cases,
+      coordinating reproducible verification and reviewing documentation.
+      Suggestions should be evaluated against the actual interfaces, fixture
+      matrix, code changes and test results before adoption.
+    evidence_refs:
+      - evidence/ai-use/6804860024.yml
+      - fixtures/scenario-cases.yml
+      - tests/test_dashboard_control.py
+      - tests/test_pr18_verify.py
+      - evidence/pr18/browser-02.yml
+
+  - topic: Learning outcomes
+    reflection: >-
+      The work provides an opportunity to learn how a Python dashboard can
+      consume authorized IoT control interfaces, distinguish command requests
+      from reported device states and present arbitration results without
+      duplicating backend logic. It also demonstrates the importance of
+      responsive browser testing, repeatable fixture execution and separating
+      measured results from unsupported claims. Potential improvements include
+      clearer timeout feedback and more consistent reproduction of verification
+      conditions.
+    evidence_refs:
+      - docs/control-dashboard-11.md
+      - docs/pr18-reproducibility.md
+      - docs/c30-measurements.md
+      - docs/submission-verification.md
+      - evidence/cost-benefit.yml
+
+ai_entry_ids:
+  - AI-01
+  - AI-02
+  - AI-03
+  - AI-04
+  - AI-05
+  - AI-06
+  - AI-07
+
+integrity_confirmation: true
