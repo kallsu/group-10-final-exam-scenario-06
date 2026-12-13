@@ -1,0 +1,432 @@
+case_id: S06-C26
+run_id: p18-f0e53751a1ee4100-c26
+namespace: 128-354/s06/p18-f0e53751a1ee4100-c26
+started_at_utc: '2026-12-13T10:23:03.276873Z'
+status: pass
+observations:
+  known_state:
+    s06_processed_readings: 0
+    s06_raw_events: 0
+    s06_state_reports: 0
+    s06_commands: 0
+  injections:
+  - native:
+      command:
+      - /usr/local/bin/python
+      - -m
+      - s06_simulator.runner
+      - --case
+      - S06-C26
+      - --run-id
+      - p18-f0e53751a1ee4100-c26
+      - --timeout
+      - '30'
+      - --output
+      - /tmp/tmph6ix24lk/354d89babe56486dbbd1bb6d0d8451cf.jsonl
+      - --fresh
+      started_at_utc: '2026-12-13T10:23:17.348859Z'
+      finished_at_utc: '2026-12-13T10:23:19.518590Z'
+      elapsed_seconds: 2.17
+      exit_code: 0
+      status: pass
+      tests_run: null
+      tests_skipped: null
+      output: 'run_id=p18-f0e53751a1ee4100-c26 target=S06-C26 events=a39d8071-e83d-4c22-aaf2-fa7f1b48622b
+        deliveries=1
+
+        known state: raw journal: 0 stored
+
+        known state: postgres s06_raw_events: 0 stored
+
+        known state: postgres s06_processed_readings: 0 stored
+
+        capturing 128-354/s06/p18-f0e53751a1ee4100-c26/telemetry/+, 128-354/s06/p18-f0e53751a1ee4100-c26/command/+,
+        128-354/s06/p18-f0e53751a1ee4100-c26/state/+ as s06-p18-f0e53751a1ee4100-c26-runner
+
+        published S06-X26 event_id=a39d8071-e83d-4c22-aaf2-fa7f1b48622b topic=128-354/s06/p18-f0e53751a1ee4100-c26/telemetry/SITE-01
+        at=2026-12-13T10:23:19.479Z broker_ack=yes
+
+        WARNING MQTT disconnected: Normal disconnection
+
+        WARNING MQTT disconnected: Normal disconnection
+
+        observed event_id=a39d8071-e83d-4c22-aaf2-fa7f1b48622b topic=128-354/s06/p18-f0e53751a1ee4100-c26/telemetry/SITE-01
+        copies=1 first_at=2026-12-13T10:23:19.478Z
+
+        result=pass captured=1 storage_check=absent
+
+        '
+      output_truncated: false
+    mqtt:
+    - observed_at: '2026-12-13T10:23:19.478Z'
+      topic: 128-354/s06/p18-f0e53751a1ee4100-c26/telemetry/SITE-01
+      qos: 1
+      retain: false
+      event_id: a39d8071-e83d-4c22-aaf2-fa7f1b48622b
+      payload:
+        event_id: a39d8071-e83d-4c22-aaf2-fa7f1b48622b
+        run_id: p18-f0e53751a1ee4100-c26
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:14:00Z'
+        failure: database read outage
+        value: 31
+        unit: deg C
+        sensor_field: room_temperature
+  telemetry:
+  - event_id: a39d8071-e83d-4c22-aaf2-fa7f1b48622b
+    raw:
+      run_id: p18-f0e53751a1ee4100-c26
+      event_id: a39d8071-e83d-4c22-aaf2-fa7f1b48622b
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:14:00+00:00'
+      received_at: '2026-12-13T10:23:19.477371+00:00'
+      payload:
+        event_id: a39d8071-e83d-4c22-aaf2-fa7f1b48622b
+        run_id: p18-f0e53751a1ee4100-c26
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:14:00Z'
+        failure: database read outage
+        value: 31
+        unit: deg C
+        sensor_field: room_temperature
+    processed:
+      run_id: p18-f0e53751a1ee4100-c26
+      event_id: a39d8071-e83d-4c22-aaf2-fa7f1b48622b
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:14:00+00:00'
+      processed_at: '2026-12-13T10:23:19.497815+00:00'
+      sensor_field: room_temperature
+      numeric_value: '31'
+      boolean_value: null
+      unit: deg C
+      status: accepted
+      supplier: null
+      source_id: null
+      source_status: null
+  decisions: []
+  permission_denial_http_status: 403
+  browser:
+  - status: pass
+    case_id: S06-C26
+    run_id: p18-f0e53751a1ee4100-c26
+    observed_at: '2026-12-13T10:23:19.933Z'
+    readings:
+    - event_id: a39d8071-e83d-4c22-aaf2-fa7f1b48622b
+      http_status: 200
+      displayed_text: 'FACILITIES WORKSPACE
+
+
+        Monitoring
+
+
+        Original sensor readings and their source details.
+
+
+        Run ID
+
+        Device / site
+
+        All sites
+
+        SITE-01
+
+        SITE-02
+
+        Sensor field
+
+        All fields
+
+        Room temperature
+
+        Room humidity
+
+        Motion status
+
+        Electricity consumption
+
+        Event ID (optional)
+
+        Retrieve readings
+
+        Event lookup
+
+        1 record
+
+
+        Telemetry acceptance is separate from device state.
+
+
+        Room temperature
+
+        Telemetry accepted
+
+
+        31 deg C
+
+
+        Original reading
+
+
+        Device / site
+
+        SITE-01
+
+        Event ID
+
+        a39d8071-e83d-4c22-aaf2-fa7f1b48622b
+
+        Run ID
+
+        p18-f0e53751a1ee4100-c26
+
+        Observed at (UTC)
+
+        2026-11-25T12:14:00Z
+
+        Supplier
+
+        Not supplied
+
+        Source ID
+
+        Not supplied
+
+        Source status
+
+        Not supplied
+
+        Fictional teaching data · S06 MacroController'
+    screenshot: docs/pr18/acceptance-03/S06-C26-f29c17ed-390.png
+  read_outage_browser:
+    status: pass
+    case_id: S06-C26
+    run_id: p18-f0e53751a1ee4100-c26
+    observed_at: '2026-12-13T10:23:20.405Z'
+    readings:
+    - event_id: a39d8071-e83d-4c22-aaf2-fa7f1b48622b
+      http_status: 503
+      displayed_text: 'FACILITIES WORKSPACE
+
+
+        Monitoring
+
+
+        Original sensor readings and their source details.
+
+
+        Run ID
+
+        Device / site
+
+        All sites
+
+        SITE-01
+
+        SITE-02
+
+        Sensor field
+
+        All fields
+
+        Room temperature
+
+        Room humidity
+
+        Motion status
+
+        Electricity consumption
+
+        Event ID (optional)
+
+        Retrieve readings
+
+        Readings unavailable
+
+
+        Readings could not be retrieved. Retry after the read service is restored.
+
+
+        Retry same request
+
+        Fictional teaching data · S06 MacroController'
+    screenshot: docs/pr18/acceptance-03/S06-C26-642ca00b-390.png
+  read_outage_api:
+    status: 503
+    body:
+      error: Read service unavailable
+  restored_browser:
+    status: pass
+    case_id: S06-C26
+    run_id: p18-f0e53751a1ee4100-c26
+    observed_at: '2026-12-13T10:23:20.836Z'
+    readings:
+    - event_id: a39d8071-e83d-4c22-aaf2-fa7f1b48622b
+      http_status: 200
+      displayed_text: 'FACILITIES WORKSPACE
+
+
+        Monitoring
+
+
+        Original sensor readings and their source details.
+
+
+        Run ID
+
+        Device / site
+
+        All sites
+
+        SITE-01
+
+        SITE-02
+
+        Sensor field
+
+        All fields
+
+        Room temperature
+
+        Room humidity
+
+        Motion status
+
+        Electricity consumption
+
+        Event ID (optional)
+
+        Retrieve readings
+
+        Event lookup
+
+        1 record
+
+
+        Telemetry acceptance is separate from device state.
+
+
+        Room temperature
+
+        Telemetry accepted
+
+
+        31 deg C
+
+
+        Original reading
+
+
+        Device / site
+
+        SITE-01
+
+        Event ID
+
+        a39d8071-e83d-4c22-aaf2-fa7f1b48622b
+
+        Run ID
+
+        p18-f0e53751a1ee4100-c26
+
+        Observed at (UTC)
+
+        2026-11-25T12:14:00Z
+
+        Supplier
+
+        Not supplied
+
+        Source ID
+
+        Not supplied
+
+        Source status
+
+        Not supplied
+
+        Fictional teaching data · S06 MacroController'
+    screenshot: docs/pr18/acceptance-03/S06-C26-860c852b-390.png
+  restored_telemetry:
+  - event_id: a39d8071-e83d-4c22-aaf2-fa7f1b48622b
+    raw:
+      run_id: p18-f0e53751a1ee4100-c26
+      event_id: a39d8071-e83d-4c22-aaf2-fa7f1b48622b
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:14:00+00:00'
+      received_at: '2026-12-13T10:23:19.477371+00:00'
+      payload:
+        event_id: a39d8071-e83d-4c22-aaf2-fa7f1b48622b
+        run_id: p18-f0e53751a1ee4100-c26
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:14:00Z'
+        failure: database read outage
+        value: 31
+        unit: deg C
+        sensor_field: room_temperature
+    processed:
+      run_id: p18-f0e53751a1ee4100-c26
+      event_id: a39d8071-e83d-4c22-aaf2-fa7f1b48622b
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:14:00+00:00'
+      processed_at: '2026-12-13T10:23:19.497815+00:00'
+      sensor_field: room_temperature
+      numeric_value: '31'
+      boolean_value: null
+      unit: deg C
+      status: accepted
+      supplier: null
+      source_id: null
+      source_status: null
+  independent_mqtt:
+  - observed_at: '2026-12-13T10:23:19.478Z'
+    topic: 128-354/s06/p18-f0e53751a1ee4100-c26/telemetry/SITE-01
+    qos: 1
+    retain: false
+    event_id: a39d8071-e83d-4c22-aaf2-fa7f1b48622b
+    payload:
+      event_id: a39d8071-e83d-4c22-aaf2-fa7f1b48622b
+      run_id: p18-f0e53751a1ee4100-c26
+      device_id: SITE-01
+      timestamp: '2026-11-25T12:14:00Z'
+      failure: database read outage
+      value: 31
+      unit: deg C
+      sensor_field: room_temperature
+service_logs:
+  ingestion.s06_main.log: 'connecting run=p18-f0e53751a1ee4100-c26
+
+    subscribed run=p18-f0e53751a1ee4100-c26 qos=1
+
+    stored run=p18-f0e53751a1ee4100-c26 event=a39d8071-e83d-4c22-aaf2-fa7f1b48622b
+
+    '
+  ingestion.s06_state_main.log: 'connecting run=p18-f0e53751a1ee4100-c26
+
+    subscribed run=p18-f0e53751a1ee4100-c26 qos=1
+
+    '
+  s06_simulator.device.log: '2026-12-13 10:23:06,141 INFO s06.device starting run=p18-f0e53751a1ee4100-c26
+    broker=test.mosquitto.org:1883
+
+    2026-12-13 10:23:07,117 INFO s06.device subscribed to 128-354/s06/p18-f0e53751a1ee4100-c26/command/+
+    on test.mosquitto.org:1883 as s06-p18-f0e53751a1ee4100-c26-device granted_qos=[1]
+
+    '
+  independent-observer.log: 'subscribed to 128-354/s06/p18-f0e53751a1ee4100-c26/telemetry/+,
+    128-354/s06/p18-f0e53751a1ee4100-c26/command/+, 128-354/s06/p18-f0e53751a1ee4100-c26/state/+
+    on test.mosquitto.org:1883 as s06-p18-f0e53751a1ee4100-c26-observer granted_qos=[1,
+    1, 1]
+
+    {"observed_at": "2026-12-13T10:23:19.478Z", "topic": "128-354/s06/p18-f0e53751a1ee4100-c26/telemetry/SITE-01",
+    "qos": 1, "retain": false, "event_id": "a39d8071-e83d-4c22-aaf2-fa7f1b48622b",
+    "payload": {"event_id": "a39d8071-e83d-4c22-aaf2-fa7f1b48622b", "run_id": "p18-f0e53751a1ee4100-c26",
+    "device_id": "SITE-01", "timestamp": "2026-11-25T12:14:00Z", "failure": "database
+    read outage", "value": 31, "unit": "deg C", "sensor_field": "room_temperature"}}
+
+    '
+finished_at_utc: '2026-12-13T10:23:21.555680Z'
+final_counts:
+  s06_processed_readings: 1
+  s06_raw_events: 1
+  s06_state_reports: 0
+  s06_commands: 0

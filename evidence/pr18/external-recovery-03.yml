@@ -1,0 +1,37 @@
+record_type: Owner recovery re-verification; not a complete acceptance run
+source:
+  base_commit: 931d6b46d6921d7c0be17de34d1c043eb6748cba
+  working_tree_modified: true
+  file_sha256:
+    tools/s06_evidence.py: eeecd8fdf2d476478c9600a9c5cd346b620d0c9e83db02e79aea78267d8f98c0
+    tests/test_s06_evidence.py: 04ce183cc3099bf533d98f68829ca581ba8f1ce975617a93bf5dac90e6981002
+    fixtures/scenario-cases.yml: 7732fe9243b3ec33b0be6ef0885c03c8d50d46bc18feb0a692dc3a0b9591dbf0
+broker: test.mosquitto.org:1883
+native_result:
+  command:
+  - /usr/local/bin/python
+  - -m
+  - unittest
+  - tests.test_s06_device.LiveDeviceTests.test_command_sent_while_device_is_offline_arrives_after_restart
+  - -v
+  started_at_utc: '2026-12-13T09:56:20.150021Z'
+  finished_at_utc: '2026-12-13T09:57:54.107795Z'
+  elapsed_seconds: 93.961
+  exit_code: 1
+  status: fail
+  tests_run: 1
+  tests_skipped: null
+  output: "test_command_sent_while_device_is_offline_arrives_after_restart (tests.test_s06_device.LiveDeviceTests.test_command_sent_while_device_is_offline_arrives_after_restart)\n\
+    The persistent session keeps a QoS 1 command while the device is away. ... MQTT\
+    \ disconnected: Normal disconnection\nFAIL\n\n======================================================================\n\
+    FAIL: test_command_sent_while_device_is_offline_arrives_after_restart (tests.test_s06_device.LiveDeviceTests.test_command_sent_while_device_is_offline_arrives_after_restart)\n\
+    The persistent session keeps a QoS 1 command while the device is away.\n----------------------------------------------------------------------\n\
+    Traceback (most recent call last):\n  File \"/repo/tests/test_s06_device.py\"\
+    , line 290, in test_command_sent_while_device_is_offline_arrives_after_restart\n\
+    \    self.assertIn(\"applied\", log)\nAssertionError: 'applied' not found in '2026-12-13\
+    \ 09:56:24,093 INFO s06.device starting run=t7d710dd0795942b080656ec805674923\
+    \ broker=test.mosquitto.org:1883\\n2026-12-13 09:56:25,719 INFO s06.device subscribed\
+    \ to 128-354/s06/t7d710dd0795942b080656ec805674923/command/+ on test.mosquitto.org:1883\
+    \ as s06-t7d710dd0795942b080656ec805674923-device granted_qos=[1]\\n'\n\n----------------------------------------------------------------------\n\
+    Ran 1 test in 93.543s\n\nFAILED (failures=1)\n"
+  output_truncated: false

@@ -1,11 +1,27 @@
 {
-  "group_id": "group-demo",
+  "group_id": "group-10",
   "scenario_id": "S06",
   "project_title": "MacroController",
   "members": [
     {
-      "student_id": "00000001",
-      "github_username": "example-student"
+      "student_id": "6704864001",
+      "github_username": "Thu-Ya-Aung"
+    },
+    {
+      "student_id": "6704864008",
+      "github_username": "itzThuta"
+    },
+    {
+      "student_id": "6704864021",
+      "github_username": "Ponhhh"
+    },
+    {
+      "student_id": "6704864028",
+      "github_username": "pshkai"
+    },
+    {
+      "student_id": "6804860024",
+      "github_username": "khinn-yati4906"
     }
   ],
   "paths": {

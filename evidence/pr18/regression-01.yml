@@ -1,0 +1,1064 @@
+record_type: PR 18 native-owner regression capture; not a clean scenario acceptance
+  run
+capture_id: a8e1fedc-cce6-4d8e-b0d2-019e06fc35fb
+source:
+  base_commit: b733c6a9fdcce13cdcb4d868bb5ed1c9f2956924
+  working_tree_modified: true
+broker:
+  host: test.mosquitto.org
+  port: 1883
+sql_checks_enabled:
+  S06_STORAGE_TEST_DATABASE_URL: true
+  S06_RESET_TEST_DATABASE_URL: true
+  S06_STATE_TEST_DATABASE_URL: true
+  S06_FAULT_TEST_DATABASE_URL: true
+  S06_DASHBOARD_TEST_DATABASE_URL: true
+mqtt_checks_enabled:
+  S06_LIVE_MQTT: true
+  S06_INGESTION_MQTT_TEST: true
+  S06_STATE_MQTT_TEST: true
+commands:
+- command:
+  - /usr/local/bin/python
+  - -m
+  - unittest
+  - discover
+  - -s
+  - tests
+  - -p
+  - test_s06_simulator.py
+  - -v
+  started_at_utc: '2026-12-13T09:31:12.790991Z'
+  finished_at_utc: '2026-12-13T09:31:15.898233Z'
+  elapsed_seconds: 3.109
+  exit_code: 0
+  status: pass
+  tests_run: 24
+  tests_skipped: null
+  output: 'test_c05_publishes_one_typed_event_per_supplier (test_s06_simulator.InjectionTests.test_c05_publishes_one_typed_event_per_supplier)
+    ... ok
+
+    test_c20_keeps_trace_id_and_device_and_sets_the_run (test_s06_simulator.InjectionTests.test_c20_keeps_trace_id_and_device_and_sets_the_run)
+    ... ok
+
+    test_cli_dry_run_and_errors (test_s06_simulator.InjectionTests.test_cli_dry_run_and_errors)
+    ... ok
+
+    test_command_and_stopwatch_fixtures_are_refused (test_s06_simulator.InjectionTests.test_command_and_stopwatch_fixtures_are_refused)
+    ... ok
+
+    test_every_telemetry_fixture_keeps_its_event_and_device_ids (test_s06_simulator.InjectionTests.test_every_telemetry_fixture_keeps_its_event_and_device_ids)
+    ... ok
+
+    test_fresh_gives_new_uuid_event_ids (test_s06_simulator.InjectionTests.test_fresh_gives_new_uuid_event_ids)
+    ... ok
+
+    test_invalid_fixtures_are_sent_unchanged_for_ingestion_to_reject (test_s06_simulator.InjectionTests.test_invalid_fixtures_are_sent_unchanged_for_ingestion_to_reject)
+    ... ok
+
+    test_observer_captures_injected_events_with_qos_1 (test_s06_simulator.LiveBrokerTests.test_observer_captures_injected_events_with_qos_1)
+    ... ok
+
+    test_json_message_record (test_s06_simulator.ObserverRecordTests.test_json_message_record)
+    ... ok
+
+    test_non_json_and_invalid_utf8_payloads_are_kept_as_text (test_s06_simulator.ObserverRecordTests.test_non_json_and_invalid_utf8_payloads_are_kept_as_text)
+    ... ok
+
+    test_each_device_has_the_four_sensors_and_four_actuators (test_s06_simulator.RegistryTests.test_each_device_has_the_four_sensors_and_four_actuators)
+    ... ok
+
+    test_group_01_spans_site_01_and_site_02 (test_s06_simulator.RegistryTests.test_group_01_spans_site_01_and_site_02)
+    ... ok
+
+    test_unknown_ids_are_rejected (test_s06_simulator.RegistryTests.test_unknown_ids_are_rejected)
+    ... ok
+
+    test_c05_both_suppliers_produce_the_same_typed_format (test_s06_simulator.SupplierAdapterTests.test_c05_both_suppliers_produce_the_same_typed_format)
+    ... ok
+
+    test_every_sensor_field_maps_the_same_way (test_s06_simulator.SupplierAdapterTests.test_every_sensor_field_maps_the_same_way)
+    ... ok
+
+    test_malformed_supplier_messages_are_rejected (test_s06_simulator.SupplierAdapterTests.test_malformed_supplier_messages_are_rejected)
+    ... ok
+
+    test_source_id_and_original_message_are_kept (test_s06_simulator.SupplierAdapterTests.test_source_id_and_original_message_are_kept)
+    ... ok
+
+    test_sup_a_preserves_fractional_reading_times_in_utc (test_s06_simulator.SupplierAdapterTests.test_sup_a_preserves_fractional_reading_times_in_utc)
+    ... ok
+
+    test_values_pass_through_for_ingestion_to_validate (test_s06_simulator.SupplierAdapterTests.test_values_pass_through_for_ingestion_to_validate)
+    ... ok
+
+    test_connect_retries_quickly_and_gives_up_cleanly (test_s06_simulator.TransportTests.test_connect_retries_quickly_and_gives_up_cleanly)
+    ... ok
+
+    test_messages_are_utf8_json_with_an_event_id (test_s06_simulator.TransportTests.test_messages_are_utf8_json_with_an_event_id)
+    ... ok
+
+    test_required_broker_topics_client_ids_and_qos (test_s06_simulator.TransportTests.test_required_broker_topics_client_ids_and_qos)
+    ... ok
+
+    test_run_id_and_broker_come_from_the_environment (test_s06_simulator.TransportTests.test_run_id_and_broker_come_from_the_environment)
+    ... ok
+
+    test_unsafe_run_ids_device_ids_and_kinds_are_rejected (test_s06_simulator.TransportTests.test_unsafe_run_ids_device_ids_and_kinds_are_rejected)
+    ... ok
+
+
+    ----------------------------------------------------------------------
+
+    Ran 24 tests in 2.669s
+
+
+    OK
+
+    '
+  output_truncated: false
+- command:
+  - /usr/local/bin/python
+  - -m
+  - unittest
+  - discover
+  - -s
+  - tests
+  - -p
+  - test_s06_device.py
+  - -v
+  started_at_utc: '2026-12-13T09:31:15.898307Z'
+  finished_at_utc: '2026-12-13T09:32:57.989717Z'
+  elapsed_seconds: 102.097
+  exit_code: 1
+  status: fail
+  tests_run: 13
+  tests_skipped: null
+  output: "test_every_actuator_has_an_on_and_an_off_command (test_s06_device.CommandTableTests.test_every_actuator_has_an_on_and_an_off_command)\
+    \ ... ok\ntest_fixture_commands_report_the_expected_state_and_effect (test_s06_device.CommandTableTests.test_fixture_commands_report_the_expected_state_and_effect)\n\
+    S06-C01 to S06-C04: the four fixture commands and their effects. ... ok\ntest_command_sent_while_device_is_offline_arrives_after_restart\
+    \ (test_s06_device.LiveDeviceTests.test_command_sent_while_device_is_offline_arrives_after_restart)\n\
+    The persistent session keeps a QoS 1 command while the device is away. ... MQTT\
+    \ disconnected: Normal disconnection\nFAIL\ntest_device_reports_commands_once_over_mqtt\
+    \ (test_s06_device.LiveDeviceTests.test_device_reports_commands_once_over_mqtt)\
+    \ ... MQTT disconnected: Normal disconnection\nok\ntest_c22_report_is_separate_and_names_the_command_it_answers\
+    \ (test_s06_device.StateReportTests.test_c22_report_is_separate_and_names_the_command_it_answers)\
+    \ ... ok\ntest_duplicate_command_is_not_applied_or_reported_twice (test_s06_device.StateReportTests.test_duplicate_command_is_not_applied_or_reported_twice)\
+    \ ... ok\ntest_group_devices_report_separately_and_keep_separate_state (test_s06_device.StateReportTests.test_group_devices_report_separately_and_keep_separate_state)\n\
+    S06-C06: one group command ID sent to each GROUP-01 device. ... ok\ntest_invalid_commands_are_reported_as_rejected_without_a_change\
+    \ (test_s06_device.StateReportTests.test_invalid_commands_are_reported_as_rejected_without_a_change)\
+    \ ... ok\ntest_mqtt_callback_continues_after_a_malformed_command (test_s06_device.StateReportTests.test_mqtt_callback_continues_after_a_malformed_command)\
+    \ ... rejected command run=run1 device=SITE-01 command_event_id=same-id reason=unknown_command\n\
+    ok\ntest_non_string_commands_are_rejected_without_consuming_the_id (test_s06_device.StateReportTests.test_non_string_commands_are_rejected_without_consuming_the_id)\
+    \ ... rejected command run=run1 device=SITE-01 command_event_id=correctable reason=unknown_command\n\
+    rejected command run=run1 device=SITE-01 command_event_id=correctable reason=unknown_command\n\
+    rejected command run=run1 device=SITE-01 command_event_id=correctable reason=unknown_command\n\
+    rejected command run=run1 device=SITE-01 command_event_id=correctable reason=unknown_command\n\
+    rejected command run=run1 device=SITE-01 command_event_id=correctable reason=unknown_command\n\
+    ok\ntest_report_is_utf8_json_with_a_utc_time (test_s06_device.StateReportTests.test_report_is_utf8_json_with_a_utc_time)\
+    \ ... ok\ntest_scope_and_qos_rejections_do_not_block_a_valid_command (test_s06_device.StateReportTests.test_scope_and_qos_rejections_do_not_block_a_valid_command)\
+    \ ... rejected command run=run1 device=SITE-01 command_event_id=same-id reason=run_mismatch\n\
+    rejected command run=run1 device=SITE-01 command_event_id=same-id reason=device_mismatch\n\
+    rejected command run=run1 device=SITE-01 command_event_id=same-id reason=qos_1_required\n\
+    ok\ntest_unreadable_messages_and_foreign_topics_produce_no_report (test_s06_device.StateReportTests.test_unreadable_messages_and_foreign_topics_produce_no_report)\
+    \ ... ok\n\n======================================================================\n\
+    FAIL: test_command_sent_while_device_is_offline_arrives_after_restart (test_s06_device.LiveDeviceTests.test_command_sent_while_device_is_offline_arrives_after_restart)\n\
+    The persistent session keeps a QoS 1 command while the device is away.\n----------------------------------------------------------------------\n\
+    Traceback (most recent call last):\n  File \"/repo/tests/test_s06_device.py\"\
+    , line 290, in test_command_sent_while_device_is_offline_arrives_after_restart\n\
+    \    self.assertIn(\"applied\", log)\nAssertionError: 'applied' not found in '2026-12-13\
+    \ 09:31:17,804 INFO s06.device starting run=tc045e332605047dab82f153701c66b26\
+    \ broker=test.mosquitto.org:1883\\n2026-12-13 09:31:18,496 INFO s06.device subscribed\
+    \ to 128-354/s06/tc045e332605047dab82f153701c66b26/command/+ on test.mosquitto.org:1883\
+    \ as s06-tc045e332605047dab82f153701c66b26-device granted_qos=[1]\\n'\n\n----------------------------------------------------------------------\n\
+    Ran 13 tests in 101.830s\n\nFAILED (failures=1)\n"
+  output_truncated: false
+- command:
+  - /usr/local/bin/python
+  - -m
+  - unittest
+  - discover
+  - -s
+  - tests
+  - -p
+  - test_s06_storage.py
+  - -v
+  started_at_utc: '2026-12-13T09:32:57.989943Z'
+  finished_at_utc: '2026-12-13T09:32:58.602885Z'
+  elapsed_seconds: 0.613
+  exit_code: 0
+  status: pass
+  tests_run: 9
+  tests_skipped: null
+  output: 'test_boolean_false_zero_and_identity_constraints (test_s06_storage.PostgreSQLStorageTests.test_boolean_false_zero_and_identity_constraints)
+    ... ok
+
+    test_fixture_round_trip (test_s06_storage.PostgreSQLStorageTests.test_fixture_round_trip)
+    ... ok
+
+    test_fresh_init_repeat_and_existing_baseline_upgrade (test_s06_storage.PostgreSQLStorageTests.test_fresh_init_repeat_and_existing_baseline_upgrade)
+    ... ok
+
+    test_processed_constraints_and_raw_retained_after_rollback (test_s06_storage.PostgreSQLStorageTests.test_processed_constraints_and_raw_retained_after_rollback)
+    ... ok
+
+    test_run_isolation_and_duplicate_keys (test_s06_storage.PostgreSQLStorageTests.test_run_isolation_and_duplicate_keys)
+    ... ok
+
+    test_supplier_source_status_and_fractional_time_round_trip (test_s06_storage.PostgreSQLStorageTests.test_supplier_source_status_and_fractional_time_round_trip)
+    ... ok
+
+    test_copies_and_run_scope (test_s06_storage.TypedFixtureTests.test_copies_and_run_scope)
+    ... ok
+
+    test_false_and_zero_are_retained (test_s06_storage.TypedFixtureTests.test_false_and_zero_are_retained)
+    ... ok
+
+    test_original_values_and_temporary_status (test_s06_storage.TypedFixtureTests.test_original_values_and_temporary_status)
+    ... ok
+
+
+    ----------------------------------------------------------------------
+
+    Ran 9 tests in 0.410s
+
+
+    OK
+
+    '
+  output_truncated: false
+- command:
+  - /usr/local/bin/python
+  - -m
+  - unittest
+  - discover
+  - -s
+  - tests
+  - -p
+  - test_s06_ingestion.py
+  - -v
+  started_at_utc: '2026-12-13T09:32:58.602978Z'
+  finished_at_utc: '2026-12-13T09:33:07.132341Z'
+  elapsed_seconds: 8.529
+  exit_code: 0
+  status: pass
+  tests_run: 23
+  tests_skipped: null
+  output: 'test_c21_rejected_before_any_storage (test_s06_ingestion.DurablePipelineTests.test_c21_rejected_before_any_storage)
+    ... rejected run=synthetic-run-01 reason=invalid_utf8
+
+    ok
+
+    test_concurrent_duplicate_acceptance_and_run_isolation (test_s06_ingestion.DurablePipelineTests.test_concurrent_duplicate_acceptance_and_run_isolation)
+    ... ok
+
+    test_raw_commit_precedes_sql_and_raw_failure_prevents_sql (test_s06_ingestion.DurablePipelineTests.test_raw_commit_precedes_sql_and_raw_failure_prevents_sql)
+    ... ok
+
+    test_restart_and_duplicate_never_overwrite_original (test_s06_ingestion.DurablePipelineTests.test_restart_and_duplicate_never_overwrite_original)
+    ... ok
+
+    test_sql_failure_raw_survives_restart_and_no_automatic_replay (test_s06_ingestion.DurablePipelineTests.test_sql_failure_raw_survives_restart_and_no_automatic_replay)
+    ... ok
+
+    test_verbatim_wire_json_and_full_sync (test_s06_ingestion.DurablePipelineTests.test_verbatim_wire_json_and_full_sync)
+    ... ok
+
+    test_real_subscriber_c21_duplicate_restart_and_original_values (test_s06_ingestion.LiveMQTTIngestionTests.test_real_subscriber_c21_duplicate_restart_and_original_values)
+    ... MQTT disconnected: Normal disconnection
+
+    ok
+
+    test_actual_sql_connection_failure_keeps_raw (test_s06_ingestion.PostgreSQLPipelineTests.test_actual_sql_connection_failure_keeps_raw)
+    ... sql_failed raw_retained run=synthetic-run-01 event=s06-trace-01
+
+    ok
+
+    test_c21_rejected_before_any_storage (test_s06_ingestion.PostgreSQLPipelineTests.test_c21_rejected_before_any_storage)
+    ... rejected run=synthetic-run-01 reason=missing_or_invalid_sensor_field
+
+    rejected run=synthetic-run-01 reason=numeric_value_required
+
+    rejected run=synthetic-run-01 reason=numeric_value_required
+
+    ok
+
+    test_concurrent_duplicates_and_sql_idempotency (test_s06_ingestion.PostgreSQLPipelineTests.test_concurrent_duplicates_and_sql_idempotency)
+    ... ok
+
+    test_processed_sql_failure_retains_raw_and_fresh_event_succeeds (test_s06_ingestion.PostgreSQLPipelineTests.test_processed_sql_failure_retains_raw_and_fresh_event_succeeds)
+    ... sql_failed raw_retained run=synthetic-run-01 event=s06-trace-01
+
+    ok
+
+    test_restart_and_duplicate_never_overwrite_original (test_s06_ingestion.PostgreSQLPipelineTests.test_restart_and_duplicate_never_overwrite_original)
+    ... ok
+
+    test_round_trip_all_original_readings_and_suppliers (test_s06_ingestion.PostgreSQLPipelineTests.test_round_trip_all_original_readings_and_suppliers)
+    ... ok
+
+    test_sql_raw_failure_retains_journal_and_rejects_sql_identity_conflict (test_s06_ingestion.PostgreSQLPipelineTests.test_sql_raw_failure_retains_journal_and_rejects_sql_identity_conflict)
+    ... sql_failed raw_retained run=synthetic-run-01 event=s06-trace-01
+
+    sql_failed raw_retained run=synthetic-run-01 event=existing-key
+
+    ok
+
+    test_verbatim_wire_json_and_full_sync (test_s06_ingestion.PostgreSQLPipelineTests.test_verbatim_wire_json_and_full_sync)
+    ... ok
+
+    test_ack_only_after_handling_and_disconnect_on_raw_failure (test_s06_ingestion.SubscriberTests.test_ack_only_after_handling_and_disconnect_on_raw_failure)
+    ... ok
+
+    test_run_topic_qos_client_and_reconnect_subscription (test_s06_ingestion.SubscriberTests.test_run_topic_qos_client_and_reconnect_subscription)
+    ... ok
+
+    test_wrong_qos_subscription_failure_and_ack_failure (test_s06_ingestion.SubscriberTests.test_wrong_qos_subscription_failure_and_ack_failure)
+    ... rejected run=synthetic-run-01 reason=qos_1_required
+
+    mqtt_subscription_failed run=synthetic-run-01
+
+    mqtt_ack_failed run=synthetic-run-01
+
+    ok
+
+    test_invalid_fields_and_numeric_types (test_s06_ingestion.ValidationTests.test_invalid_fields_and_numeric_types)
+    ... ok
+
+    test_original_readings_false_zero_and_fractional_time (test_s06_ingestion.ValidationTests.test_original_readings_false_zero_and_fractional_time)
+    ... ok
+
+    test_scoped_telemetry_topics_only (test_s06_ingestion.ValidationTests.test_scoped_telemetry_topics_only)
+    ... ok
+
+    test_strict_wire_parsing (test_s06_ingestion.ValidationTests.test_strict_wire_parsing)
+    ... ok
+
+    test_suppliers_and_utf8_metadata_preserved (test_s06_ingestion.ValidationTests.test_suppliers_and_utf8_metadata_preserved)
+    ... ok
+
+
+    ----------------------------------------------------------------------
+
+    Ran 23 tests in 8.047s
+
+
+    OK
+
+    '
+  output_truncated: false
+- command:
+  - /usr/local/bin/python
+  - -m
+  - unittest
+  - discover
+  - -s
+  - tests
+  - -p
+  - test_s06_runner.py
+  - -v
+  started_at_utc: '2026-12-13T09:33:07.132426Z'
+  finished_at_utc: '2026-12-13T09:33:22.757986Z'
+  elapsed_seconds: 15.627
+  exit_code: 0
+  status: pass
+  tests_run: 12
+  tests_skipped: null
+  output: 'test_runner_captures_both_deliveries_and_nothing_from_another_run (test_s06_runner.LiveRunnerTests.test_runner_captures_both_deliveries_and_nothing_from_another_run)
+    ... MQTT disconnected: Normal disconnection
+
+    ok
+
+    test_counts_only_the_published_topic_and_event_of_this_run (test_s06_runner.ObservedCountTests.test_counts_only_the_published_topic_and_event_of_this_run)
+    ... ok
+
+    test_case_plan_reuses_the_injection_rules (test_s06_runner.PlanTests.test_case_plan_reuses_the_injection_rules)
+    ... ok
+
+    test_command_fixtures_are_still_refused (test_s06_runner.PlanTests.test_command_fixtures_are_still_refused)
+    ... ok
+
+    test_follow_up_publishes_the_c24_fresh_event_only (test_s06_runner.PlanTests.test_follow_up_publishes_the_c24_fresh_event_only)
+    ... ok
+
+    test_counts_are_per_run_and_event (test_s06_runner.RawJournalResetTests.test_counts_are_per_run_and_event)
+    ... ok
+
+    test_known_state (test_s06_runner.RawJournalResetTests.test_known_state) ... ok
+
+    test_missing_journal_is_reported_and_not_created (test_s06_runner.RawJournalResetTests.test_missing_journal_is_reported_and_not_created)
+    ... ok
+
+    test_reset_deletes_only_the_given_run (test_s06_runner.RawJournalResetTests.test_reset_deletes_only_the_given_run)
+    ... ok
+
+    test_runner_refuses_a_stored_event_before_connecting (test_s06_runner.RawJournalResetTests.test_runner_refuses_a_stored_event_before_connecting)
+    ... ok
+
+    test_run_id_must_be_explicit_and_safe (test_s06_runner.ResetCommandLineTests.test_run_id_must_be_explicit_and_safe)
+    ... ok
+
+    test_reset_deletes_one_run_in_every_table_and_keeps_the_other (test_s06_runner.SQLResetTests.test_reset_deletes_one_run_in_every_table_and_keeps_the_other)
+    ... ok
+
+
+    ----------------------------------------------------------------------
+
+    Ran 12 tests in 15.329s
+
+
+    OK
+
+    '
+  output_truncated: false
+- command:
+  - /usr/local/bin/python
+  - -m
+  - unittest
+  - discover
+  - -s
+  - tests
+  - -p
+  - test_s06_state.py
+  - -v
+  started_at_utc: '2026-12-13T09:33:22.758101Z'
+  finished_at_utc: '2026-12-13T09:33:39.627617Z'
+  elapsed_seconds: 16.87
+  exit_code: 0
+  status: pass_with_skips
+  tests_run: 18
+  tests_skipped: 1
+  output: 'test_missing_configuration_validation_and_no_write_routes (test_s06_state.HTTPReadBoundaryTests.test_missing_configuration_validation_and_no_write_routes)
+    ... ok
+
+    test_safe_503_for_every_read_and_recovery_without_cached_results (test_s06_state.HTTPReadBoundaryTests.test_safe_503_for_every_read_and_recovery_without_cached_results)
+    ... ok
+
+    test_actual_device_process_reports_persist_and_correlate (test_s06_state.MQTTStateTests.test_actual_device_process_reports_persist_and_correlate)
+    ... MQTT disconnected: Normal disconnection
+
+    ok
+
+    test_safe_http_503_and_same_records_after_sql_service_restart (test_s06_state.SQLRestorationTests.test_safe_http_503_and_same_records_after_sql_service_restart)
+    ... skipped ''requires dedicated disposable SQL container''
+
+    test_concurrent_report_redelivery_commits_only_one_version (test_s06_state.SQLStateTests.test_concurrent_report_redelivery_commits_only_one_version)
+    ... ok
+
+    test_correlation_group_device_run_isolation_and_pending_command (test_s06_state.SQLStateTests.test_correlation_group_device_run_isolation_and_pending_command)
+    ... ok
+
+    test_device_snapshot_uses_latest_applied_not_old_or_rejected_report (test_s06_state.SQLStateTests.test_device_snapshot_uses_latest_applied_not_old_or_rejected_report)
+    ... ok
+
+    test_history_is_idempotent_preserves_metadata_and_rejects_conflicting_records
+    (test_s06_state.SQLStateTests.test_history_is_idempotent_preserves_metadata_and_rejects_conflicting_records)
+    ... ok
+
+    test_history_ordering_filters_and_rejected_only_device_has_no_fake_state (test_s06_state.SQLStateTests.test_history_ordering_filters_and_rejected_only_device_has_no_fake_state)
+    ... rejected command run=state-test device=SITE-02 command_event_id=rejected-only
+    reason=unknown_command
+
+    ok
+
+    test_migration_is_additive_repeatable_and_preserves_readings (test_s06_state.SQLStateTests.test_migration_is_additive_repeatable_and_preserves_readings)
+    ... ok
+
+    test_mismatched_command_is_visible_but_not_marked_correlated (test_s06_state.SQLStateTests.test_mismatched_command_is_visible_but_not_marked_correlated)
+    ... ok
+
+    test_original_readings_and_effects_remain_separate (test_s06_state.SQLStateTests.test_original_readings_and_effects_remain_separate)
+    ... ok
+
+    test_readonly_filters_limits_and_http_shapes (test_s06_state.SQLStateTests.test_readonly_filters_limits_and_http_shapes)
+    ... ok
+
+    test_rejected_then_applied_versions_and_duplicates_survive_restart (test_s06_state.SQLStateTests.test_rejected_then_applied_versions_and_duplicates_survive_restart)
+    ... rejected command run=state-test device=SITE-01 command_event_id=command-1
+    reason=run_mismatch
+
+    ok
+
+    test_actual_rejections_and_applied_retry_share_id_but_have_versions (test_s06_state.StateValidationTests.test_actual_rejections_and_applied_retry_share_id_but_have_versions)
+    ... rejected command run=state-test device=SITE-01 command_event_id=command-1
+    reason=run_mismatch
+
+    ok
+
+    test_all_actual_effects_and_off_reports (test_s06_state.StateValidationTests.test_all_actual_effects_and_off_reports)
+    ... ok
+
+    test_invalid_reports_rejected_without_sql_calls (test_s06_state.StateValidationTests.test_invalid_reports_rejected_without_sql_calls)
+    ... rejected run=state-test reason=report_id_mismatch
+
+    rejected run=state-test reason=run_or_topic_mismatch
+
+    rejected run=state-test reason=invalid_command_id
+
+    rejected run=state-test reason=invalid_report_time
+
+    rejected run=state-test reason=invalid_report_time
+
+    rejected run=state-test reason=invalid_report_status
+
+    rejected run=state-test reason=inconsistent_applied_report
+
+    rejected run=state-test reason=inconsistent_applied_report
+
+    rejected run=state-test reason=inconsistent_applied_report
+
+    rejected run=state-test reason=invalid_actuator_snapshot
+
+    rejected run=state-test reason=inconsistent_applied_report
+
+    rejected run=state-test reason=invalid_json_or_utf8
+
+    rejected run=state-test reason=invalid_run_id
+
+    rejected run=state-test reason=object_required
+
+    rejected run=state-test reason=non_finite_number
+
+    rejected run=state-test reason=duplicate_json_key
+
+    rejected run=state-test reason=run_or_topic_mismatch
+
+    ok
+
+    test_state_subscriber_session_and_commit_ack_boundary (test_s06_state.StateValidationTests.test_state_subscriber_session_and_commit_ack_boundary)
+    ... ok
+
+
+    ----------------------------------------------------------------------
+
+    Ran 18 tests in 16.127s
+
+
+    OK (skipped=1)
+
+    '
+  output_truncated: false
+- command:
+  - /usr/local/bin/python
+  - -m
+  - unittest
+  - discover
+  - -s
+  - tests
+  - -p
+  - test_s06_control_api.py
+  - -v
+  started_at_utc: '2026-12-13T09:33:39.627710Z'
+  finished_at_utc: '2026-12-13T09:33:40.946545Z'
+  elapsed_seconds: 1.319
+  exit_code: 0
+  status: pass
+  tests_run: 15
+  tests_skipped: null
+  output: 'test_extra_permission_fields_are_rejected (test_s06_control_api.S06ControlApiTests.test_extra_permission_fields_are_rejected)
+    ... ok
+
+    test_group_manual_is_buffered_until_finalization (test_s06_control_api.S06ControlApiTests.test_group_manual_is_buffered_until_finalization)
+    ... ok
+
+    test_group_read_aggregates_real_per_device_reports (test_s06_control_api.S06ControlApiTests.test_group_read_aggregates_real_per_device_reports)
+    ... ok
+
+    test_manual_routes_cannot_dispatch_without_open_tick (test_s06_control_api.S06ControlApiTests.test_manual_routes_cannot_dispatch_without_open_tick)
+    ... ok
+
+    test_missing_report_stays_awaiting_and_does_not_fabricate_state (test_s06_control_api.S06ControlApiTests.test_missing_report_stays_awaiting_and_does_not_fabricate_state)
+    ... ok
+
+    test_partial_mqtt_ack_is_explicitly_unconfirmed (test_s06_control_api.S06ControlApiTests.test_partial_mqtt_ack_is_explicitly_unconfirmed)
+    ... ok
+
+    test_record_failure_prevents_every_publication (test_s06_control_api.S06ControlApiTests.test_record_failure_prevents_every_publication)
+    ... ok
+
+    test_report_read_failure_returns_safe_service_unavailable (test_s06_control_api.S06ControlApiTests.test_report_read_failure_returns_safe_service_unavailable)
+    ... ok
+
+    test_single_device_targets_only_that_device (test_s06_control_api.S06ControlApiTests.test_single_device_targets_only_that_device)
+    ... ok
+
+    test_unauthenticated_or_non_allowlisted_actor_never_records_or_publishes (test_s06_control_api.S06ControlApiTests.test_unauthenticated_or_non_allowlisted_actor_never_records_or_publishes)
+    ... ok
+
+    test_broker_failure_keeps_api_available_and_dispatch_unconfirmed (test_s06_control_api.S06ControlLifecycleTests.test_broker_failure_keeps_api_available_and_dispatch_unconfirmed)
+    ... WARNING:root:S06 broker unavailable; command dispatch remains unconfirmed.
+
+    INFO:httpx:HTTP Request: GET http://testserver/api/v1/health "HTTP/1.1 200 OK"
+
+    INFO:httpx:HTTP Request: POST http://testserver/api/v1/s06/control/groups/GROUP-01/ticks
+    "HTTP/1.1 202 Accepted"
+
+    INFO:httpx:HTTP Request: POST http://testserver/api/v1/s06/control/groups/GROUP-01/ticks/offline/finalize
+    "HTTP/1.1 202 Accepted"
+
+    ok
+
+    test_connection_starts_without_waiting_and_recovers_on_connect (test_s06_control_api.S06ControlLifecycleTests.test_connection_starts_without_waiting_and_recovers_on_connect)
+    ... ok
+
+    test_fatal_startup_failure_still_cleans_up_started_services (test_s06_control_api.S06ControlLifecycleTests.test_fatal_startup_failure_still_cleans_up_started_services)
+    ... ok
+
+    test_other_services_are_stopped_when_s06_shutdown_raises (test_s06_control_api.S06ControlLifecycleTests.test_other_services_are_stopped_when_s06_shutdown_raises)
+    ... INFO:httpx:HTTP Request: GET http://testserver/api/v1/health "HTTP/1.1 200
+    OK"
+
+    ok
+
+    test_partial_connection_start_is_cleaned_up (test_s06_control_api.S06ControlLifecycleTests.test_partial_connection_start_is_cleaned_up)
+    ... ok
+
+
+    ----------------------------------------------------------------------
+
+    Ran 15 tests in 0.630s
+
+
+    OK
+
+    '
+  output_truncated: false
+- command:
+  - /usr/local/bin/python
+  - -m
+  - unittest
+  - discover
+  - -s
+  - tests
+  - -p
+  - test_s06_automation.py
+  - -v
+  started_at_utc: '2026-12-13T09:33:40.946635Z'
+  finished_at_utc: '2026-12-13T09:33:41.613751Z'
+  elapsed_seconds: 0.667
+  exit_code: 0
+  status: pass
+  tests_run: 9
+  tests_skipped: null
+  output: 'test_denied_tick_never_records_or_publishes (test_s06_automation.S06RuleTests.test_denied_tick_never_records_or_publishes)
+    ... ok
+
+    test_environmental_rules_use_strict_thresholds (test_s06_automation.S06RuleTests.test_environmental_rules_use_strict_thresholds)
+    ... ok
+
+    test_equal_priority_candidates_have_deterministic_reason (test_s06_automation.S06RuleTests.test_equal_priority_candidates_have_deterministic_reason)
+    ... ok
+
+    test_safety_off_wins_independent_of_candidate_arrival_order (test_s06_automation.S06RuleTests.test_safety_off_wins_independent_of_candidate_arrival_order)
+    ... ok
+
+    test_tick_api_preserves_authorization_and_actual_report_flow (test_s06_automation.S06RuleTests.test_tick_api_preserves_authorization_and_actual_report_flow)
+    ... ok
+
+    test_tick_publishes_only_one_when_two_safety_rules_match (test_s06_automation.S06RuleTests.test_tick_publishes_only_one_when_two_safety_rules_match)
+    ... ok
+
+    test_tick_records_both_candidates_and_dispatches_only_safety_off (test_s06_automation.S06RuleTests.test_tick_records_both_candidates_and_dispatches_only_safety_off)
+    ... ok
+
+    test_utc_schedule_runs_from_nine_until_before_seventeen (test_s06_automation.S06RuleTests.test_utc_schedule_runs_from_nine_until_before_seventeen)
+    ... ok
+
+    test_vacancy_off_occurs_at_sixty_seconds_not_fifty_nine (test_s06_automation.S06RuleTests.test_vacancy_off_occurs_at_sixty_seconds_not_fifty_nine)
+    ... ok
+
+
+    ----------------------------------------------------------------------
+
+    Ran 9 tests in 0.035s
+
+
+    OK
+
+    '
+  output_truncated: false
+- command:
+  - /usr/local/bin/python
+  - -m
+  - unittest
+  - discover
+  - -s
+  - tests
+  - -p
+  - test_s06_tick_regressions.py
+  - -v
+  started_at_utc: '2026-12-13T09:33:41.613842Z'
+  finished_at_utc: '2026-12-13T09:33:42.415971Z'
+  elapsed_seconds: 0.802
+  exit_code: 0
+  status: pass
+  tests_run: 6
+  tests_skipped: null
+  output: 'test_both_arrival_orders_across_tick_and_manual_routes (test_s06_tick_regressions.TickRegressionTests.test_both_arrival_orders_across_tick_and_manual_routes)
+    ... ok
+
+    test_concurrent_finalize_publishes_once (test_s06_tick_regressions.TickRegressionTests.test_concurrent_finalize_publishes_once)
+    ... ok
+
+    test_denied_finalize_has_no_side_effects (test_s06_tick_regressions.TickRegressionTests.test_denied_finalize_has_no_side_effects)
+    ... ok
+
+    test_group_manual_targets_also_receive_schedule_safety (test_s06_tick_regressions.TickRegressionTests.test_group_manual_targets_also_receive_schedule_safety)
+    ... ok
+
+    test_owner_and_timestamp_are_enforced_before_mutation (test_s06_tick_regressions.TickRegressionTests.test_owner_and_timestamp_are_enforced_before_mutation)
+    ... ok
+
+    test_write_failure_closes_tick_without_publication_or_retry (test_s06_tick_regressions.TickRegressionTests.test_write_failure_closes_tick_without_publication_or_retry)
+    ... ok
+
+
+    ----------------------------------------------------------------------
+
+    Ran 6 tests in 0.213s
+
+
+    OK
+
+    '
+  output_truncated: false
+- command:
+  - /usr/local/bin/python
+  - -m
+  - unittest
+  - discover
+  - -s
+  - tests
+  - -p
+  - test_s06_fault_proxy.py
+  - -v
+  started_at_utc: '2026-12-13T09:33:42.416071Z'
+  finished_at_utc: '2026-12-13T09:33:53.668129Z'
+  elapsed_seconds: 11.254
+  exit_code: 0
+  status: pass
+  tests_run: 6
+  tests_skipped: null
+  output: "test_read_and_write_interruption_restore_without_affecting_other_path (test_s06_fault_proxy.PostgreSQLProxyTests.test_read_and_write_interruption_restore_without_affecting_other_path)\
+    \ ... /usr/local/lib/python3.12/site-packages/starlette/testclient.py:37: DeprecationWarning:\
+    \ The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal\
+    \ instead.\n  _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]\n\
+    sql_failed raw_retained run=fault-test-6238077eb9 event=write-while-down\nok\n\
+    test_clean_shutdown_removes_owned_socket (test_s06_fault_proxy.ProxyTests.test_clean_shutdown_removes_owned_socket)\
+    \ ... ok\ntest_control_socket_private_and_existing_path_not_replaced (test_s06_fault_proxy.ProxyTests.test_control_socket_private_and_existing_path_not_replaced)\
+    \ ... ok\ntest_failed_start_cleans_up_its_socket (test_s06_fault_proxy.ProxyTests.test_failed_start_cleans_up_its_socket)\
+    \ ... ok\ntest_interruption_closes_existing_connections_and_isolates_other_side\
+    \ (test_s06_fault_proxy.ProxyTests.test_interruption_closes_existing_connections_and_isolates_other_side)\
+    \ ... ok\ntest_invalid_control_request_cannot_change_gate (test_s06_fault_proxy.ProxyTests.test_invalid_control_request_cannot_change_gate)\
+    \ ... ok\n\n----------------------------------------------------------------------\n\
+    Ran 6 tests in 10.964s\n\nOK\n"
+  output_truncated: false
+- command:
+  - /usr/local/bin/python
+  - -m
+  - unittest
+  - discover
+  - -s
+  - tests
+  - -p
+  - test_dashboard*.py
+  - -v
+  started_at_utc: '2026-12-13T09:33:53.668275Z'
+  finished_at_utc: '2026-12-13T09:33:59.510476Z'
+  elapsed_seconds: 5.842
+  exit_code: 0
+  status: pass_with_skips
+  tests_run: 29
+  tests_skipped: 1
+  output: 'test_empty_provider (test_dashboard.DashboardTests.test_empty_provider)
+    ... ok
+
+    test_fresh_fixture_records (test_dashboard.DashboardTests.test_fresh_fixture_records)
+    ... ok
+
+    test_metadata_escaping (test_dashboard.DashboardTests.test_metadata_escaping)
+    ... ok
+
+    test_original_values_and_units (test_dashboard.DashboardTests.test_original_values_and_units)
+    ... ok
+
+    test_routes_and_fixtures (test_dashboard.DashboardTests.test_routes_and_fixtures)
+    ... ok
+
+    test_zero_false_source_and_fractional_time (test_dashboard.DashboardTests.test_zero_false_source_and_fractional_time)
+    ... ok
+
+    test_c09_both_candidates_and_winner_are_from_backend (test_dashboard_control.ControlPresentationTests.test_c09_both_candidates_and_winner_are_from_backend)
+    ... ok
+
+    test_denied_and_unauthenticated_never_publish_or_record (test_dashboard_control.ControlPresentationTests.test_denied_and_unauthenticated_never_publish_or_record)
+    ... ok
+
+    test_device_and_group_queue_stay_buffered_and_return_real_candidates (test_dashboard_control.ControlPresentationTests.test_device_and_group_queue_stay_buffered_and_return_real_candidates)
+    ... ok
+
+    test_duplicate_credentials_are_not_collapsed_into_an_authorized_request (test_dashboard_control.ControlPresentationTests.test_duplicate_credentials_are_not_collapsed_into_an_authorized_request)
+    ... ok
+
+    test_gateway_is_not_a_general_proxy_and_does_not_bypass_backend_validation (test_dashboard_control.ControlPresentationTests.test_gateway_is_not_a_general_proxy_and_does_not_bypass_backend_validation)
+    ... ok
+
+    test_history_uses_existing_read_contract_and_bounded_filters (test_dashboard_control.ControlPresentationTests.test_history_uses_existing_read_contract_and_bounded_filters)
+    ... ok
+
+    test_page_navigation_no_fake_results_and_no_store (test_dashboard_control.ControlPresentationTests.test_page_navigation_no_fake_results_and_no_store)
+    ... ok
+
+    test_missing_service_timeout_and_network_errors_are_explicit (test_dashboard_control.GatewayHTTPTests.test_missing_service_timeout_and_network_errors_are_explicit)
+    ... ok
+
+    test_real_http_forwarding_safe_errors_and_redirect_not_followed (test_dashboard_control.GatewayHTTPTests.test_real_http_forwarding_safe_errors_and_redirect_not_followed)
+    ... ok
+
+    test_server_origins_reject_credentials_and_user_paths (test_dashboard_control.GatewayHTTPTests.test_server_origins_reject_credentials_and_user_paths)
+    ... ok
+
+    test_escaped_filters_and_loading_hook (test_dashboard_monitoring.MonitoringTests.test_escaped_filters_and_loading_hook)
+    ... ok
+
+    test_event_lookup_empty_and_filter_combination (test_dashboard_monitoring.MonitoringTests.test_event_lookup_empty_and_filter_combination)
+    ... ok
+
+    test_invalid_filters_do_not_read (test_dashboard_monitoring.MonitoringTests.test_invalid_filters_do_not_read)
+    ... ok
+
+    test_no_runtime_fixture_fallback (test_dashboard_monitoring.MonitoringTests.test_no_runtime_fixture_fallback)
+    ... ok
+
+    test_safe_503_and_same_event_after_restore (test_dashboard_monitoring.MonitoringTests.test_safe_503_and_same_event_after_restore)
+    ... ok
+
+    test_site_field_run_scope_and_order (test_dashboard_monitoring.MonitoringTests.test_site_field_run_scope_and_order)
+    ... ok
+
+    test_actual_connection_error_is_safe_and_same_event_recovers (test_dashboard_sql.DashboardSQLTests.test_actual_connection_error_is_safe_and_same_event_recovers)
+    ... ok
+
+    test_database_enforces_read_only_and_timeout (test_dashboard_sql.DashboardSQLTests.test_database_enforces_read_only_and_timeout)
+    ... ok
+
+    test_empty_database_does_not_create_data (test_dashboard_sql.DashboardSQLTests.test_empty_database_does_not_create_data)
+    ... ok
+
+    test_limit_order_and_lookup_outside_recent_window (test_dashboard_sql.DashboardSQLTests.test_limit_order_and_lookup_outside_recent_window)
+    ... ok
+
+    test_live_browser_agrees_with_sql (test_dashboard_sql.DashboardSQLTests.test_live_browser_agrees_with_sql)
+    ... skipped ''enable real Edge browser check''
+
+    test_live_factory_and_original_sql_values_in_html (test_dashboard_sql.DashboardSQLTests.test_live_factory_and_original_sql_values_in_html)
+    ... ok
+
+    test_run_site_field_filters_and_injection_resistance (test_dashboard_sql.DashboardSQLTests.test_run_site_field_filters_and_injection_resistance)
+    ... ok
+
+
+    ----------------------------------------------------------------------
+
+    Ran 29 tests in 4.271s
+
+
+    OK (skipped=1)
+
+    '
+  output_truncated: false
+- command:
+  - /usr/local/bin/python
+  - -m
+  - unittest
+  - discover
+  - -s
+  - tests
+  - -p
+  - test_control_dashboard_cleanup.py
+  - -v
+  started_at_utc: '2026-12-13T09:33:59.510612Z'
+  finished_at_utc: '2026-12-13T09:33:59.916553Z'
+  elapsed_seconds: 0.406
+  exit_code: 0
+  status: pass
+  tests_run: 4
+  tests_skipped: null
+  output: 'test_hung_child_is_killed_and_reaped_after_terminate_timeout (test_control_dashboard_cleanup.HarnessCleanupTests.test_hung_child_is_killed_and_reaped_after_terminate_timeout)
+    ... ok
+
+    test_real_log_writers_are_reaped_before_directory_removal_on_startup_failure (test_control_dashboard_cleanup.HarnessCleanupTests.test_real_log_writers_are_reaped_before_directory_removal_on_startup_failure)
+    ... ok
+
+    test_real_log_writers_are_reaped_before_normal_directory_removal (test_control_dashboard_cleanup.HarnessCleanupTests.test_real_log_writers_are_reaped_before_normal_directory_removal)
+    ... ok
+
+    test_windows_stops_launcher_tree_and_waits_before_returning (test_control_dashboard_cleanup.HarnessCleanupTests.test_windows_stops_launcher_tree_and_waits_before_returning)
+    ... ok
+
+
+    ----------------------------------------------------------------------
+
+    Ran 4 tests in 0.092s
+
+
+    OK
+
+    '
+  output_truncated: false
+- command:
+  - /usr/local/bin/python
+  - -m
+  - unittest
+  - discover
+  - -s
+  - tests
+  - -p
+  - test_submission_contract.py
+  - -v
+  started_at_utc: '2026-12-13T09:33:59.916724Z'
+  finished_at_utc: '2026-12-13T09:34:04.058636Z'
+  elapsed_seconds: 4.142
+  exit_code: 0
+  status: pass
+  tests_run: 13
+  tests_skipped: null
+  output: "test_additional_individual_record_rejected (test_submission_contract.SubmissionContractTests.test_additional_individual_record_rejected)\
+    \ ... ok\ntest_cost_difference_uses_prototype_minus_baseline (test_submission_contract.SubmissionContractTests.test_cost_difference_uses_prototype_minus_baseline)\
+    \ ... ok\ntest_cross_revision_records_rejected (test_submission_contract.SubmissionContractTests.test_cross_revision_records_rejected)\
+    \ ... ok\ntest_duplicate_story_rejected (test_submission_contract.SubmissionContractTests.test_duplicate_story_rejected)\
+    \ ... ok\ntest_duplicate_yaml_key_rejected (test_submission_contract.SubmissionContractTests.test_duplicate_yaml_key_rejected)\
+    \ ... ok\ntest_escaping_evidence_path_rejected (test_submission_contract.SubmissionContractTests.test_escaping_evidence_path_rejected)\
+    \ ... ok\ntest_examples_and_authored_fixture (test_submission_contract.SubmissionContractTests.test_examples_and_authored_fixture)\
+    \ ... ok\ntest_unquoted_student_id_rejected (test_submission_contract.SubmissionContractTests.test_unquoted_student_id_rejected)\
+    \ ... ok\ntest_wrong_cost_requirement_rejected (test_submission_contract.SubmissionContractTests.test_wrong_cost_requirement_rejected)\
+    \ ... ok\ntest_wrong_scenario_rejected (test_submission_contract.SubmissionContractTests.test_wrong_scenario_rejected)\
+    \ ... ok\ntest_wrong_story_rejected (test_submission_contract.SubmissionContractTests.test_wrong_story_rejected)\
+    \ ... ok\ntest_zip_exclusion_policy (test_submission_contract.SubmissionContractTests.test_zip_exclusion_policy)\
+    \ ... ok\ntest_zip_uses_committed_blobs_despite_export_and_line_endings (test_submission_contract.SubmissionContractTests.test_zip_uses_committed_blobs_despite_export_and_line_endings)\
+    \ ... hint: Using 'master' as the name for the initial branch. This default branch\
+    \ name\nhint: is subject to change. To configure the initial branch name to use\
+    \ in all\nhint: of your new repositories, which will suppress this warning, call:\n\
+    hint:\nhint: \tgit config --global init.defaultBranch <name>\nhint:\nhint: Names\
+    \ commonly chosen instead of 'master' are 'main', 'trunk' and\nhint: 'development'.\
+    \ The just-created branch can be renamed via this command:\nhint:\nhint: \tgit\
+    \ branch -m <name>\nwarning: in the working copy of '.gitattributes', LF will\
+    \ be replaced by CRLF the next time Git touches it\nwarning: in the working copy\
+    \ of 'ignored.txt', LF will be replaced by CRLF the next time Git touches it\n\
+    warning: in the working copy of 'substituted.txt', LF will be replaced by CRLF\
+    \ the next time Git touches it\nok\n\n----------------------------------------------------------------------\n\
+    Ran 13 tests in 3.797s\n\nOK\n"
+  output_truncated: false
+- command:
+  - /usr/local/bin/python
+  - -m
+  - unittest
+  - discover
+  - -s
+  - tests
+  - -p
+  - test_s06_evidence.py
+  - -v
+  started_at_utc: '2026-12-13T09:34:04.058840Z'
+  finished_at_utc: '2026-12-13T09:34:05.432070Z'
+  elapsed_seconds: 1.373
+  exit_code: 0
+  status: pass
+  tests_run: 9
+  tests_skipped: null
+  output: 'test_command_and_stopwatch_capture_cannot_bypass_owner_refusal (test_s06_evidence.EvidenceTests.test_command_and_stopwatch_capture_cannot_bypass_owner_refusal)
+    ... ok
+
+    test_cost_difference_retains_both_signs_and_unknowns (test_s06_evidence.EvidenceTests.test_cost_difference_retains_both_signs_and_unknowns)
+    ... ok
+
+    test_execute_reports_skips_failures_and_redacts_output (test_s06_evidence.EvidenceTests.test_execute_reports_skips_failures_and_redacts_output)
+    ... ok
+
+    test_inventory_covers_the_matrix_without_invented_observations (test_s06_evidence.EvidenceTests.test_inventory_covers_the_matrix_without_invented_observations)
+    ... ok
+
+    test_no_capture_side_effects_when_output_already_exists (test_s06_evidence.EvidenceTests.test_no_capture_side_effects_when_output_already_exists)
+    ... Choose a fresh YAML output path before running a capture
+
+    ok
+
+    test_regressions_call_owner_tests_and_never_promote_acceptance (test_s06_evidence.EvidenceTests.test_regressions_call_owner_tests_and_never_promote_acceptance)
+    ... Checking test_s06_simulator.py
+
+    test_s06_simulator.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_s06_device.py
+
+    test_s06_device.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_s06_storage.py
+
+    test_s06_storage.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_s06_ingestion.py
+
+    test_s06_ingestion.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_s06_runner.py
+
+    test_s06_runner.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_s06_state.py
+
+    test_s06_state.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_s06_control_api.py
+
+    test_s06_control_api.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_s06_automation.py
+
+    test_s06_automation.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_s06_tick_regressions.py
+
+    test_s06_tick_regressions.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_s06_fault_proxy.py
+
+    test_s06_fault_proxy.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_dashboard*.py
+
+    test_dashboard*.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_control_dashboard_cleanup.py
+
+    test_control_dashboard_cleanup.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_submission_contract.py
+
+    test_submission_contract.py: pass_with_skips (tests=1, skipped=1)
+
+    Checking test_s06_evidence.py
+
+    test_s06_evidence.py: pass_with_skips (tests=1, skipped=1)
+
+    ok
+
+    test_release_audit_rejects_deferred_inputs_and_zip_reference_gaps (test_s06_evidence.EvidenceTests.test_release_audit_rejects_deferred_inputs_and_zip_reference_gaps)
+    ... ok
+
+    test_timeout_and_missing_executable_are_blocked_not_passed (test_s06_evidence.EvidenceTests.test_timeout_and_missing_executable_are_blocked_not_passed)
+    ... ok
+
+    test_yaml_captures_are_append_only_and_size_bounded (test_s06_evidence.EvidenceTests.test_yaml_captures_are_append_only_and_size_bounded)
+    ... ok
+
+
+    ----------------------------------------------------------------------
+
+    Ran 9 tests in 1.153s
+
+
+    OK
+
+    '
+  output_truncated: false
+final_acceptance: unverified

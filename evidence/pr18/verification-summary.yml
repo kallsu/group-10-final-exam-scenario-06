@@ -1,0 +1,46 @@
+record_type: PR 18 coordination summary; final acceptance blocked
+checked_at_utc: '2026-12-13T09:39:06.505147Z'
+source:
+  base_commit: b733c6a9fdcce13cdcb4d868bb5ed1c9f2956924
+  working_tree_modified: true
+  file_sha256:
+    tools/s06_evidence.py: b81c4cf810e02a1fec571caf65c0b67f02bb5d9941e72cbbb86436e13b99de98
+    tests/test_s06_evidence.py: b90cacb2156be3fed644212613b88c6aac451768c2f9732d3b7582e963ff534d
+    fixtures/scenario-cases.yml: 7732fe9243b3ec33b0be6ef0885c03c8d50d46bc18feb0a692dc3a0b9591dbf0
+regressions:
+- capture: evidence/pr18/regression-01.yml
+  broker:
+    host: test.mosquitto.org
+    port: 1883
+  tests_run: 190
+  passed: 187
+  failed: 1
+  errors: 0
+  skipped: 2
+  scope: Native owner regressions; not a complete clean scenario acceptance run
+- capture: evidence/pr18/regression-02.yml
+  broker:
+    host: 127.0.0.1
+    port: 1883
+  tests_run: 190
+  passed: 188
+  failed: 0
+  errors: 0
+  skipped: 2
+  scope: Native owner regressions; not a complete clean scenario acceptance run
+control_browser_captures:
+- evidence/pr18/browser-01.yml
+- evidence/pr18/browser-02.yml
+complete_clean_acceptance_runs: 0
+c30_baseline_seconds: null
+c30_prototype_seconds: null
+c30_difference_seconds: null
+final_acceptance: blocked
+remaining_gates:
+- Complete all 17 cases in two clean external-broker runs
+- Resolve/reverify retained public-broker offline-session test failure with owner
+- Actual C30 and team inputs were deferred and remain unfilled
+- Supplied null-timing schema conflict, missing debugging identity and individual
+  records
+- Supporting-file ZIP inclusion/reference mismatch
+verification_guide: docs/pr18-verification.md

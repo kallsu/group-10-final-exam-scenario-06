@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C30 operator stopwatch</title><style>body{font:16px/1.5 system-ui;max-width:1000px;margin:auto;padding:20px}button,input,select{font:inherit;min-height:44px;margin:8px;max-width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f6f6;padding:16px}iframe{width:100%;height:700px;border:1px solid #ccc}[hidden]{display:none!important}label{display:block}</style>
+<h1>C30: identify the group decision and actual final states</h1>
+<p>Use the same operator, machine, viewport and lookup conditions for both tasks. This conversation already disclosed the expected scenario outcome; that prior familiarity must be retained in the measurement notes. The timer starts only when you press Start and stops only after a correct submitted answer. Do not run automated browser checks on this page.</p>
+<p>This page records one run’s pair. The requested second clean run will repeat both lookups using another fresh dataset. Read the records to confirm the actual reports for both sites rather than answering from memory.</p>
+<label>Your operator label <input id="operator" required maxlength="80"></label>
+<label>Task <select id="mode"><option value="baseline">Baseline: manual backend-record lookup</option><option value="prototype">Prototype: dashboard history lookup</option></select></label>
+<button id="start">Start task and stopwatch</button>
+<section id="materials" hidden><h2>Task</h2><p>Identify the winning group command, why it won, and the actual final state of both sites.</p>
+<pre id="manual"></pre><iframe id="prototype" title="Prototype dashboard" hidden></iframe>
+<label>Winning command <select id="winner"><option value="">Choose after lookup</option><option value="manual_on">Manual ON</option><option value="safety_off">Safety OFF</option></select></label>
+<label>Both actual final states <select id="state"><option value="">Choose after lookup</option><option>on</option><option>off</option></select></label>
+<label><input id="same" type="checkbox"> I performed this lookup myself and will use/am using the same operator and conditions for both tasks.</label>
+<button id="answer">Submit correct answer and stop stopwatch</button></section><p id="status" role="status"></p>
+<script>
+const records=__RECORDS__;
+let started=null,startedUtc=null,mode=null,firstViewport=null; const $=id=>document.getElementById(id);
+$('manual').textContent=JSON.stringify(records,null,2);
+$('start').onclick=()=>{if(!$('operator').value.trim()){ $('status').textContent='Enter your own operator label first.';return;}
+if(firstViewport&&(firstViewport.width!==innerWidth||firstViewport.height!==innerHeight)){$('status').textContent='Restore the same browser window size used for the first task.';return;}
+firstViewport=firstViewport||{width:innerWidth,height:innerHeight};
+mode=$('mode').value;$('manual').hidden=mode!=='baseline';$('prototype').hidden=mode!=='prototype';
+if(mode==='prototype')$('prototype').src='/control#history-heading';
+$('materials').hidden=false;$('start').disabled=true;$('mode').disabled=true;startedUtc=new Date().toISOString();started=performance.now();
+$('status').textContent='Stopwatch running. For the prototype, retrieve the current run’s history.';};
+$('answer').onclick=async()=>{if(started===null)return;if($('winner').value!=='safety_off'||$('state').value!=='off'||!$('same').checked){$('status').textContent='Answer/confirmation incomplete or incorrect; stopwatch continues.';return;}
+const seconds=(performance.now()-started)/1000;$('answer').disabled=true;
+const response=await fetch('/pr18/c30/observation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({operator:$('operator').value.trim(),mode,seconds,winner:$('winner').value,state:$('state').value,same_operator:true,viewport:firstViewport,started_at_utc:startedUtc,submitted_at_utc:new Date().toISOString(),timer:'Human Start click to correct Submit click, performance.now()',prior_familiarity:'Expected scenario outcome was already discussed in the task conversation'})});
+if(!response.ok){$('status').textContent='Observation not accepted. Keep the task open and report the error.';$('answer').disabled=false;return;}
+const result=await response.json();started=null;$('status').textContent=mode+': '+seconds.toFixed(3)+' seconds recorded. '+(result.complete?'Both tasks complete. Please confirm in the chat that you performed both yourself.':'Select the other task and repeat under the same conditions.');
+$('materials').hidden=true;$('mode').disabled=false;$('mode').value=mode==='baseline'?'prototype':'baseline';$('start').disabled=result.complete;$('answer').disabled=false;$('same').checked=false;$('winner').value='';$('state').value='';};
+</script></html>

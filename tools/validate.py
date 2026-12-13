@@ -59,8 +59,10 @@ def relative(root, name):
     return candidate
 
 
-def validate_record(stem, path, schema_dir):
-    schema = load(schema_dir / f"{stem}.schema.yml")
+def validate_record(stem, path, schema_dir, *, draft=False):
+    require(not draft or stem == 'cost-benefit', 'Draft validation applies only to cost-benefit records')
+    schema_name = 'cost-benefit.draft' if draft else stem
+    schema = load(schema_dir / f"{schema_name}.schema.yml")
     Draft202012Validator.check_schema(schema)
     data = load(path)
     validator = Draft202012Validator(schema, format_checker=FormatChecker())
@@ -111,22 +113,30 @@ def validate_group(root, group):
     return roster
 
 
-def validate_cost(cost):
+def validate_cost(cost, *, draft=False):
     def close(x, y):
         return math.isclose(x, y, rel_tol=1e-6, abs_tol=1e-6)
 
     baseline, prototype = cost["baseline"], cost["prototype"]
     monetary_keys = ("annual_benefit", "annual_net_benefit", "simple_payback_years")
+    one_time = cost.get('one_time_cost', {'value': None, 'currency': None})
+    operating = cost.get('annual_operating_cost', {'value': None, 'currency': None})
+    if not draft:
+        require('one_time_cost' in cost and 'annual_operating_cost' in cost, 'Final cost inputs are required')
     numbers = [baseline["value"], prototype["value"], cost["difference"],
-               cost["one_time_cost"]["value"], cost["annual_operating_cost"]["value"],
+               one_time["value"], operating["value"],
                *(cost[key] for key in monetary_keys)]
     require(all(value is None or math.isfinite(value) for value in numbers),
             "Cost figures must be finite")
     require(baseline["unit"] == prototype["unit"], "Cost comparison requires identical units")
-    require(close(cost["difference"], prototype["value"] - baseline["value"]),
-            "difference must equal prototype minus baseline")
-    one_time, operating = cost["one_time_cost"], cost["annual_operating_cost"]
-    require(one_time["currency"] == operating["currency"], "Use one currency for cost inputs")
+    if baseline['value'] is None or prototype['value'] is None:
+        require(draft and cost['difference'] is None, 'Unmeasured draft timings require a null difference')
+        require(cost['missing_inputs'], 'Explain unmeasured draft timings in missing_inputs')
+    else:
+        require(cost['difference'] is not None and close(cost["difference"], prototype["value"] - baseline["value"]),
+                "difference must equal prototype minus baseline")
+    if not draft or (one_time['currency'] is not None and operating['currency'] is not None):
+        require(one_time["currency"] == operating["currency"], "Use one currency for cost inputs")
     benefit, net, payback = (cost[k] for k in ("annual_benefit", "annual_net_benefit", "simple_payback_years"))
     if benefit is not None and operating["value"] is not None:
         require(net is not None and close(net, benefit - operating["value"]), "Incorrect annual_net_benefit")
@@ -211,12 +221,24 @@ def main():
     parser.add_argument("--schemas", type=Path)
     parser.add_argument("--examples", action="store_true")
     parser.add_argument("--generated", action="store_true")
+    parser.add_argument('--draft', action='store_true',
+                        help='Validate only an incomplete cost-benefit draft; never a release check')
     args = parser.parse_args()
+    if args.draft and (args.examples or args.generated):
+        parser.error('--draft cannot validate examples or generated release records')
     try:
-        validate(args.root, args.schemas, args.examples, args.generated)
+        if args.draft:
+            root = args.root.resolve()
+            cost = validate_record('cost-benefit', root / 'evidence/cost-benefit.yml',
+                                   args.schemas or root / 'template', draft=True)
+            references(root, cost)
+            validate_cost(cost, draft=True)
+        else:
+            validate(args.root, args.schemas, args.examples, args.generated)
     except (OSError, ValueError) as exc:
         sys.exit(str(exc))
-    print("Scenario 06 YAML and repository references validated.")
+    print('Draft cost-benefit record validated; final submission acceptance is not implied.' if args.draft
+          else "Scenario 06 YAML and repository references validated.")
 
 
 if __name__ == "__main__":

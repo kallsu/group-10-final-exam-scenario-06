@@ -1,0 +1,29 @@
+record_type: PR 18 release-readiness audit
+checked_at_utc: '2026-12-13T09:31:49.842822Z'
+status: blocked
+blockers:
+- 'Existing ZIP policy excludes referenced file: evidence/f02-investigation.yml'
+- 'Existing ZIP policy excludes referenced file: evidence/f03-investigation.yml'
+- 'Existing ZIP policy excludes referenced file: evidence/f04-investigation.yml'
+- 'Existing ZIP policy excludes referenced file: evidence/f04/clean-rerun-restored-390.png'
+- 'Existing ZIP policy excludes referenced file: evidence/f04/initial-outage-390.png'
+- 'Existing ZIP policy excludes referenced file: evidence/pr18/acceptance.yml'
+- 'Existing ZIP policy excludes referenced file: tests/test_control_dashboard_browser.cjs'
+- 'Existing ZIP policy excludes referenced file: tests/test_control_identity_browser.cjs'
+- Individual ai-use records require each member; not authored on their behalf
+- Individual individual-reflections records require each member; not authored on their
+  behalf
+- 'Supplied submission validator: /repo/evidence/cost-benefit.yml:baseline.value:
+  None is not of type ''number'''
+- Two complete external-broker acceptance runs and C30 remain unverified
+- 'evidence/cost-benefit.yml:<root>: ''annual_operating_cost'' is a required property'
+- 'evidence/cost-benefit.yml:<root>: ''one_time_cost'' is a required property'
+- 'evidence/cost-benefit.yml:baseline.value: None is not of type ''number'''
+- 'evidence/cost-benefit.yml:baseline: ''kind'' is a required property'
+- 'evidence/cost-benefit.yml:baseline: ''source'' is a required property'
+- 'evidence/cost-benefit.yml:difference: None is not of type ''number'''
+- 'evidence/cost-benefit.yml:prototype.value: None is not of type ''number'''
+- 'evidence/cost-benefit.yml:prototype: ''kind'' is a required property'
+- 'evidence/cost-benefit.yml:prototype: ''source'' is a required property'
+- 'evidence/debugging.yml:cases.2: ''student_id'' is a required property'
+- group.yml still contains the starter roster; confirmed inputs were deferred

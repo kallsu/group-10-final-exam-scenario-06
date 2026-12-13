@@ -1,0 +1,78 @@
+record_type: External broker offline-session diagnostics; original automatic-recovery
+  failure retained
+broker: test.mosquitto.org:1883
+automatic_recovery: not verified; no queued delivery observed
+original_device_test_output: "WARNING: The directory '/home/api/.cache/pip' or its\
+  \ parent directory is not owned or is not writable by the current user. The cache\
+  \ has been disabled. Check the permissions and owner of that directory. If executing\
+  \ pip with sudo, you should use sudo's -H flag.\ntest_command_sent_while_device_is_offline_arrives_after_restart\
+  \ (tests.test_s06_device.LiveDeviceTests.test_command_sent_while_device_is_offline_arrives_after_restart)\n\
+  The persistent session keeps a QoS 1 command while the device is away. ... MQTT\
+  \ disconnected: Normal disconnection\nFAIL\n\n======================================================================\n\
+  FAIL: test_command_sent_while_device_is_offline_arrives_after_restart (tests.test_s06_device.LiveDeviceTests.test_command_sent_while_device_is_offline_arrives_after_restart)\n\
+  The persistent session keeps a QoS 1 command while the device is away.\n----------------------------------------------------------------------\n\
+  Traceback (most recent call last):\n  File \"/work/tests/test_s06_device.py\", line\
+  \ 290, in test_command_sent_while_device_is_offline_arrives_after_restart\n    self.assertIn(\"\
+  applied\", log)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nAssertionError: 'applied' not\
+  \ found in '2026-12-13 10:44:23,648 INFO s06.device starting run=t63d1de3084c74da29379681a41ec9cc5\
+  \ broker=test.mosquitto.org:1883\\n2026-12-13 10:44:24,622 INFO s06.device subscribed\
+  \ to 128-354/s06/t63d1de3084c74da29379681a41ec9cc5/command/+ on test.mosquitto.org:1883\
+  \ as s06-t63d1de3084c74da29379681a41ec9cc5-device granted_qos=[1]\\n'\n\n----------------------------------------------------------------------\n\
+  Ran 1 test in 93.564s\n\nFAILED (failures=1)\n"
+mqtt311_probe:
+  run_id: recovery-c572b896111647b0
+  records:
+  - role: device
+    session_present: false
+    reason: 0
+    at: 1797158669.7496004
+  - grants:
+    - 1
+    - 1
+  - role: probe
+    session_present: false
+    reason: 0
+    at: 1797158672.6037989
+  - published: command/SITE-01
+    ack: true
+  - published: exact/SITE-01
+    ack: true
+  - role: device
+    session_present: true
+    reason: 0
+    at: 1797158673.8964612
+  - without_resubscribe_received: 0
+  - role: device
+    session_present: false
+    reason: 0
+    at: 1797158689.4772358
+mqtt5_probe:
+  run_id: recovery-3a6a09843a5a45f1
+  records:
+  - role: device
+    session_present: false
+    reason: 0
+    at: 1797158719.8892806
+  - grants:
+    - 1
+    - 1
+  - role: probe
+    session_present: false
+    reason: 0
+    at: 1797158721.7314432
+  - published: command/SITE-01
+    ack: true
+  - published: exact/SITE-01
+    ack: true
+  - role: device
+    session_present: true
+    reason: 0
+    at: 1797158722.7951639
+  - without_resubscribe_received: 0
+  - role: device
+    session_present: false
+    reason: 0
+    at: 1797158738.2970042
+approved_policy: 'Explicit operator recovery: reconnect, inspect actual reports and
+  current inputs, then authorize a fresh tick. Original command remains unconfirmed;
+  no automatic replay.'

@@ -1,0 +1,528 @@
+case_id: S06-C24
+run_id: p18-05f4bbc758624a11-c24
+namespace: 128-354/s06/p18-05f4bbc758624a11-c24
+started_at_utc: '2026-12-13T10:14:12.416932Z'
+status: pass
+observations:
+  known_state:
+    s06_processed_readings: 0
+    s06_raw_events: 0
+    s06_state_reports: 0
+    s06_commands: 0
+  injections:
+  - native:
+      command:
+      - /usr/local/bin/python
+      - -m
+      - s06_simulator.runner
+      - --case
+      - S06-C24
+      - --run-id
+      - p18-05f4bbc758624a11-c24
+      - --timeout
+      - '30'
+      - --output
+      - /tmp/tmptdc5zu77/25cebf86b7ee4b8abd3b8dddfccd7c2a.jsonl
+      - --fresh
+      started_at_utc: '2026-12-13T10:14:30.016729Z'
+      finished_at_utc: '2026-12-13T10:14:32.224644Z'
+      elapsed_seconds: 2.208
+      exit_code: 0
+      status: pass
+      tests_run: null
+      tests_skipped: null
+      output: 'run_id=p18-05f4bbc758624a11-c24 target=S06-C24 events=2e518bdb-fc7a-44ce-ab90-19f7a1ca9dbd
+        deliveries=1
+
+        known state: raw journal: 0 stored
+
+        known state: postgres s06_raw_events: 0 stored
+
+        known state: postgres s06_processed_readings: 0 stored
+
+        capturing 128-354/s06/p18-05f4bbc758624a11-c24/telemetry/+, 128-354/s06/p18-05f4bbc758624a11-c24/command/+,
+        128-354/s06/p18-05f4bbc758624a11-c24/state/+ as s06-p18-05f4bbc758624a11-c24-runner
+
+        published S06-X24 event_id=2e518bdb-fc7a-44ce-ab90-19f7a1ca9dbd topic=128-354/s06/p18-05f4bbc758624a11-c24/telemetry/SITE-01
+        at=2026-12-13T10:14:32.186Z broker_ack=yes
+
+        WARNING MQTT disconnected: Normal disconnection
+
+        WARNING MQTT disconnected: Normal disconnection
+
+        observed event_id=2e518bdb-fc7a-44ce-ab90-19f7a1ca9dbd topic=128-354/s06/p18-05f4bbc758624a11-c24/telemetry/SITE-01
+        copies=1 first_at=2026-12-13T10:14:32.187Z
+
+        result=pass captured=1 storage_check=absent
+
+        '
+      output_truncated: false
+    mqtt:
+    - observed_at: '2026-12-13T10:14:32.187Z'
+      topic: 128-354/s06/p18-05f4bbc758624a11-c24/telemetry/SITE-01
+      qos: 1
+      retain: false
+      event_id: 2e518bdb-fc7a-44ce-ab90-19f7a1ca9dbd
+      payload:
+        event_id: 2e518bdb-fc7a-44ce-ab90-19f7a1ca9dbd
+        run_id: p18-05f4bbc758624a11-c24
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:12:00Z'
+        failure: failed database write
+        value: 31
+        unit: deg C
+        write_fault: single_injected_sql_write_error
+        fresh_event_id: s06-failure-02-fresh
+        fresh_timestamp: '2026-11-25T12:24:01Z'
+        sensor_field: room_temperature
+        fresh_payload:
+          event_id: s06-failure-02-fresh
+          run_id: synthetic-run-01
+          device_id: SITE-01
+          timestamp: '2026-11-25T12:24:01Z'
+          sensor_field: room_temperature
+          value: 31
+          unit: deg C
+  - native:
+      command:
+      - /usr/local/bin/python
+      - -m
+      - s06_simulator.runner
+      - --case
+      - S06-C24
+      - --run-id
+      - p18-05f4bbc758624a11-c24
+      - --timeout
+      - '30'
+      - --output
+      - /tmp/tmptdc5zu77/f7d01f4b4428458a8fb9db7629ac85f7.jsonl
+      - --fresh
+      - --follow-up
+      started_at_utc: '2026-12-13T10:14:33.140856Z'
+      finished_at_utc: '2026-12-13T10:14:35.289772Z'
+      elapsed_seconds: 2.149
+      exit_code: 0
+      status: pass
+      tests_run: null
+      tests_skipped: null
+      output: 'run_id=p18-05f4bbc758624a11-c24 target=S06-C24 events=59a02325-af61-46d6-b4ff-58c12203aa9a
+        deliveries=1
+
+        known state: raw journal: 0 stored
+
+        known state: postgres s06_raw_events: 0 stored
+
+        known state: postgres s06_processed_readings: 0 stored
+
+        capturing 128-354/s06/p18-05f4bbc758624a11-c24/telemetry/+, 128-354/s06/p18-05f4bbc758624a11-c24/command/+,
+        128-354/s06/p18-05f4bbc758624a11-c24/state/+ as s06-p18-05f4bbc758624a11-c24-runner
+
+        published S06-X24 event_id=59a02325-af61-46d6-b4ff-58c12203aa9a topic=128-354/s06/p18-05f4bbc758624a11-c24/telemetry/SITE-01
+        at=2026-12-13T10:14:35.249Z broker_ack=yes
+
+        WARNING MQTT disconnected: Normal disconnection
+
+        WARNING MQTT disconnected: Normal disconnection
+
+        observed event_id=59a02325-af61-46d6-b4ff-58c12203aa9a topic=128-354/s06/p18-05f4bbc758624a11-c24/telemetry/SITE-01
+        copies=1 first_at=2026-12-13T10:14:35.252Z
+
+        result=pass captured=1 storage_check=absent
+
+        '
+      output_truncated: false
+    mqtt:
+    - observed_at: '2026-12-13T10:14:35.252Z'
+      topic: 128-354/s06/p18-05f4bbc758624a11-c24/telemetry/SITE-01
+      qos: 1
+      retain: false
+      event_id: 59a02325-af61-46d6-b4ff-58c12203aa9a
+      payload:
+        event_id: 59a02325-af61-46d6-b4ff-58c12203aa9a
+        run_id: p18-05f4bbc758624a11-c24
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:24:01Z'
+        sensor_field: room_temperature
+        value: 31
+        unit: deg C
+  during_write_outage:
+  - event_id: 2e518bdb-fc7a-44ce-ab90-19f7a1ca9dbd
+    raw:
+      run_id: p18-05f4bbc758624a11-c24
+      event_id: 2e518bdb-fc7a-44ce-ab90-19f7a1ca9dbd
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:12:00+00:00'
+      received_at: '2026-12-13T10:14:33.089788+00:00'
+      payload:
+        event_id: 2e518bdb-fc7a-44ce-ab90-19f7a1ca9dbd
+        run_id: p18-05f4bbc758624a11-c24
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:12:00Z'
+        failure: failed database write
+        value: 31
+        unit: deg C
+        write_fault: single_injected_sql_write_error
+        fresh_event_id: s06-failure-02-fresh
+        fresh_timestamp: '2026-11-25T12:24:01Z'
+        sensor_field: room_temperature
+        fresh_payload:
+          event_id: s06-failure-02-fresh
+          run_id: synthetic-run-01
+          device_id: SITE-01
+          timestamp: '2026-11-25T12:24:01Z'
+          sensor_field: room_temperature
+          value: 31
+          unit: deg C
+    processed: null
+  after_write_restore:
+  - event_id: 2e518bdb-fc7a-44ce-ab90-19f7a1ca9dbd
+    raw:
+      run_id: p18-05f4bbc758624a11-c24
+      event_id: 2e518bdb-fc7a-44ce-ab90-19f7a1ca9dbd
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:12:00+00:00'
+      received_at: '2026-12-13T10:14:33.089788+00:00'
+      payload:
+        event_id: 2e518bdb-fc7a-44ce-ab90-19f7a1ca9dbd
+        run_id: p18-05f4bbc758624a11-c24
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:12:00Z'
+        failure: failed database write
+        value: 31
+        unit: deg C
+        write_fault: single_injected_sql_write_error
+        fresh_event_id: s06-failure-02-fresh
+        fresh_timestamp: '2026-11-25T12:24:01Z'
+        sensor_field: room_temperature
+        fresh_payload:
+          event_id: s06-failure-02-fresh
+          run_id: synthetic-run-01
+          device_id: SITE-01
+          timestamp: '2026-11-25T12:24:01Z'
+          sensor_field: room_temperature
+          value: 31
+          unit: deg C
+    processed: null
+  fresh_after_restore:
+  - event_id: 59a02325-af61-46d6-b4ff-58c12203aa9a
+    raw:
+      run_id: p18-05f4bbc758624a11-c24
+      event_id: 59a02325-af61-46d6-b4ff-58c12203aa9a
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:24:01+00:00'
+      received_at: '2026-12-13T10:14:35.250306+00:00'
+      payload:
+        event_id: 59a02325-af61-46d6-b4ff-58c12203aa9a
+        run_id: p18-05f4bbc758624a11-c24
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:24:01Z'
+        sensor_field: room_temperature
+        value: 31
+        unit: deg C
+    processed:
+      run_id: p18-05f4bbc758624a11-c24
+      event_id: 59a02325-af61-46d6-b4ff-58c12203aa9a
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:24:01+00:00'
+      processed_at: '2026-12-13T10:14:35.264149+00:00'
+      sensor_field: room_temperature
+      numeric_value: '31'
+      boolean_value: null
+      unit: deg C
+      status: accepted
+      supplier: null
+      source_id: null
+      source_status: null
+  telemetry:
+  - event_id: 2e518bdb-fc7a-44ce-ab90-19f7a1ca9dbd
+    raw:
+      run_id: p18-05f4bbc758624a11-c24
+      event_id: 2e518bdb-fc7a-44ce-ab90-19f7a1ca9dbd
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:12:00+00:00'
+      received_at: '2026-12-13T10:14:33.089788+00:00'
+      payload:
+        event_id: 2e518bdb-fc7a-44ce-ab90-19f7a1ca9dbd
+        run_id: p18-05f4bbc758624a11-c24
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:12:00Z'
+        failure: failed database write
+        value: 31
+        unit: deg C
+        write_fault: single_injected_sql_write_error
+        fresh_event_id: s06-failure-02-fresh
+        fresh_timestamp: '2026-11-25T12:24:01Z'
+        sensor_field: room_temperature
+        fresh_payload:
+          event_id: s06-failure-02-fresh
+          run_id: synthetic-run-01
+          device_id: SITE-01
+          timestamp: '2026-11-25T12:24:01Z'
+          sensor_field: room_temperature
+          value: 31
+          unit: deg C
+    processed: null
+  - event_id: 59a02325-af61-46d6-b4ff-58c12203aa9a
+    raw:
+      run_id: p18-05f4bbc758624a11-c24
+      event_id: 59a02325-af61-46d6-b4ff-58c12203aa9a
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:24:01+00:00'
+      received_at: '2026-12-13T10:14:35.250306+00:00'
+      payload:
+        event_id: 59a02325-af61-46d6-b4ff-58c12203aa9a
+        run_id: p18-05f4bbc758624a11-c24
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:24:01Z'
+        sensor_field: room_temperature
+        value: 31
+        unit: deg C
+    processed:
+      run_id: p18-05f4bbc758624a11-c24
+      event_id: 59a02325-af61-46d6-b4ff-58c12203aa9a
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:24:01+00:00'
+      processed_at: '2026-12-13T10:14:35.264149+00:00'
+      sensor_field: room_temperature
+      numeric_value: '31'
+      boolean_value: null
+      unit: deg C
+      status: accepted
+      supplier: null
+      source_id: null
+      source_status: null
+  decisions: []
+  permission_denial_http_status: 403
+  browser:
+  - status: pass
+    case_id: S06-C24
+    run_id: p18-05f4bbc758624a11-c24
+    observed_at: '2026-12-13T10:14:35.571Z'
+    readings:
+    - event_id: 2e518bdb-fc7a-44ce-ab90-19f7a1ca9dbd
+      http_status: 200
+      displayed_text: 'FACILITIES WORKSPACE
+
+
+        Monitoring
+
+
+        Original sensor readings and their source details.
+
+
+        Run ID
+
+        Device / site
+
+        All sites
+
+        SITE-01
+
+        SITE-02
+
+        Sensor field
+
+        All fields
+
+        Room temperature
+
+        Room humidity
+
+        Motion status
+
+        Electricity consumption
+
+        Event ID (optional)
+
+        Retrieve readings
+
+        Event lookup
+
+        0 records
+
+
+        Telemetry acceptance is separate from device state.
+
+
+        No matching readings
+
+
+        No record matches this run and the selected filters.
+
+
+        Fictional teaching data · S06 MacroController'
+    - event_id: 59a02325-af61-46d6-b4ff-58c12203aa9a
+      http_status: 200
+      displayed_text: 'FACILITIES WORKSPACE
+
+
+        Monitoring
+
+
+        Original sensor readings and their source details.
+
+
+        Run ID
+
+        Device / site
+
+        All sites
+
+        SITE-01
+
+        SITE-02
+
+        Sensor field
+
+        All fields
+
+        Room temperature
+
+        Room humidity
+
+        Motion status
+
+        Electricity consumption
+
+        Event ID (optional)
+
+        Retrieve readings
+
+        Event lookup
+
+        1 record
+
+
+        Telemetry acceptance is separate from device state.
+
+
+        Room temperature
+
+        Telemetry accepted
+
+
+        31 deg C
+
+
+        Original reading
+
+
+        Device / site
+
+        SITE-01
+
+        Event ID
+
+        59a02325-af61-46d6-b4ff-58c12203aa9a
+
+        Run ID
+
+        p18-05f4bbc758624a11-c24
+
+        Observed at (UTC)
+
+        2026-11-25T12:24:01Z
+
+        Supplier
+
+        Not supplied
+
+        Source ID
+
+        Not supplied
+
+        Source status
+
+        Not supplied
+
+        Fictional teaching data · S06 MacroController'
+    screenshot: docs/pr18/acceptance-02/S06-C24-4bf6fc00-390.png
+  independent_mqtt:
+  - observed_at: '2026-12-13T10:14:32.181Z'
+    topic: 128-354/s06/p18-05f4bbc758624a11-c24/telemetry/SITE-01
+    qos: 1
+    retain: false
+    event_id: 2e518bdb-fc7a-44ce-ab90-19f7a1ca9dbd
+    payload:
+      event_id: 2e518bdb-fc7a-44ce-ab90-19f7a1ca9dbd
+      run_id: p18-05f4bbc758624a11-c24
+      device_id: SITE-01
+      timestamp: '2026-11-25T12:12:00Z'
+      failure: failed database write
+      value: 31
+      unit: deg C
+      write_fault: single_injected_sql_write_error
+      fresh_event_id: s06-failure-02-fresh
+      fresh_timestamp: '2026-11-25T12:24:01Z'
+      sensor_field: room_temperature
+      fresh_payload:
+        event_id: s06-failure-02-fresh
+        run_id: synthetic-run-01
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:24:01Z'
+        sensor_field: room_temperature
+        value: 31
+        unit: deg C
+  - observed_at: '2026-12-13T10:14:35.249Z'
+    topic: 128-354/s06/p18-05f4bbc758624a11-c24/telemetry/SITE-01
+    qos: 1
+    retain: false
+    event_id: 59a02325-af61-46d6-b4ff-58c12203aa9a
+    payload:
+      event_id: 59a02325-af61-46d6-b4ff-58c12203aa9a
+      run_id: p18-05f4bbc758624a11-c24
+      device_id: SITE-01
+      timestamp: '2026-11-25T12:24:01Z'
+      sensor_field: room_temperature
+      value: 31
+      unit: deg C
+service_logs:
+  ingestion.s06_main.log: 'connecting run=p18-05f4bbc758624a11-c24
+
+    subscribed run=p18-05f4bbc758624a11-c24 qos=1
+
+    sql_failed raw_retained run=p18-05f4bbc758624a11-c24 event=2e518bdb-fc7a-44ce-ab90-19f7a1ca9dbd
+
+    stored run=p18-05f4bbc758624a11-c24 event=59a02325-af61-46d6-b4ff-58c12203aa9a
+
+    '
+  ingestion.s06_state_main.log: 'connecting run=p18-05f4bbc758624a11-c24
+
+    subscribed run=p18-05f4bbc758624a11-c24 qos=1
+
+    '
+  s06_simulator.device.log: '2026-12-13 10:14:24,998 INFO s06.device starting run=p18-05f4bbc758624a11-c24
+    broker=test.mosquitto.org:1883
+
+    2026-12-13 10:14:25,879 INFO s06.device subscribed to 128-354/s06/p18-05f4bbc758624a11-c24/command/+
+    on test.mosquitto.org:1883 as s06-p18-05f4bbc758624a11-c24-device granted_qos=[1]
+
+    '
+  independent-observer.log: 'subscribed to 128-354/s06/p18-05f4bbc758624a11-c24/telemetry/+,
+    128-354/s06/p18-05f4bbc758624a11-c24/command/+, 128-354/s06/p18-05f4bbc758624a11-c24/state/+
+    on test.mosquitto.org:1883 as s06-p18-05f4bbc758624a11-c24-observer granted_qos=[1,
+    1, 1]
+
+    {"observed_at": "2026-12-13T10:14:32.181Z", "topic": "128-354/s06/p18-05f4bbc758624a11-c24/telemetry/SITE-01",
+    "qos": 1, "retain": false, "event_id": "2e518bdb-fc7a-44ce-ab90-19f7a1ca9dbd",
+    "payload": {"event_id": "2e518bdb-fc7a-44ce-ab90-19f7a1ca9dbd", "run_id": "p18-05f4bbc758624a11-c24",
+    "device_id": "SITE-01", "timestamp": "2026-11-25T12:12:00Z", "failure": "failed
+    database write", "value": 31, "unit": "deg C", "write_fault": "single_injected_sql_write_error",
+    "fresh_event_id": "s06-failure-02-fresh", "fresh_timestamp": "2026-11-25T12:24:01Z",
+    "sensor_field": "room_temperature", "fresh_payload": {"event_id": "s06-failure-02-fresh",
+    "run_id": "synthetic-run-01", "device_id": "SITE-01", "timestamp": "2026-11-25T12:24:01Z",
+    "sensor_field": "room_temperature", "value": 31, "unit": "deg C"}}}
+
+    {"observed_at": "2026-12-13T10:14:35.249Z", "topic": "128-354/s06/p18-05f4bbc758624a11-c24/telemetry/SITE-01",
+    "qos": 1, "retain": false, "event_id": "59a02325-af61-46d6-b4ff-58c12203aa9a",
+    "payload": {"event_id": "59a02325-af61-46d6-b4ff-58c12203aa9a", "run_id": "p18-05f4bbc758624a11-c24",
+    "device_id": "SITE-01", "timestamp": "2026-11-25T12:24:01Z", "sensor_field": "room_temperature",
+    "value": 31, "unit": "deg C"}}
+
+    '
+finished_at_utc: '2026-12-13T10:14:36.332362Z'
+final_counts:
+  s06_processed_readings: 1
+  s06_raw_events: 1
+  s06_state_reports: 0
+  s06_commands: 0

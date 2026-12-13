@@ -1,0 +1,35 @@
+checked_at_utc: '2026-12-13T09:35:54.932847Z'
+verification: GitHub API merged flags checked before branch creation; Git ancestor
+  checks below
+base_commit: b733c6a9fdcce13cdcb4d868bb5ed1c9f2956924
+prerequisites:
+- planned_pr: 11
+  github_pr: 13
+  merge_commit: 81ad72e88ba43f33879f385666c3b15770106c43
+  ancestor_check_exit_code: 0
+  merged: true
+  url: https://github.com/kallsu/group-10-final-exam-scenario-06/pull/13
+- planned_pr: 14
+  github_pr: 19
+  merge_commit: 04e2dc0c50386f36ad43d1a0f5d5a2624f3c2825
+  ancestor_check_exit_code: 0
+  merged: true
+  url: https://github.com/kallsu/group-10-final-exam-scenario-06/pull/19
+- planned_pr: 15
+  github_pr: 21
+  merge_commit: 3f03bae8e97d8d4008c67a62c720a6c76c2f4336
+  ancestor_check_exit_code: 0
+  merged: true
+  url: https://github.com/kallsu/group-10-final-exam-scenario-06/pull/21
+- planned_pr: 16
+  github_pr: 22
+  merge_commit: 0e3b1273fa7ac398d129f8b479e666201b9faf29
+  ancestor_check_exit_code: 0
+  merged: true
+  url: https://github.com/kallsu/group-10-final-exam-scenario-06/pull/22
+- planned_pr: 17
+  github_pr: 23
+  merge_commit: b733c6a9fdcce13cdcb4d868bb5ed1c9f2956924
+  ancestor_check_exit_code: 0
+  merged: true
+  url: https://github.com/kallsu/group-10-final-exam-scenario-06/pull/23

@@ -1,0 +1,474 @@
+case_id: S06-C05
+run_id: p18-9427ec3d63404dea-c05
+namespace: 128-354/s06/p18-9427ec3d63404dea-c05
+started_at_utc: '2026-12-13T10:19:48.462080Z'
+status: pass
+observations:
+  known_state:
+    s06_processed_readings: 0
+    s06_raw_events: 0
+    s06_state_reports: 0
+    s06_commands: 0
+  injections:
+  - native:
+      command:
+      - /usr/local/bin/python
+      - -m
+      - s06_simulator.runner
+      - --case
+      - S06-C05
+      - --run-id
+      - p18-9427ec3d63404dea-c05
+      - --timeout
+      - '30'
+      - --output
+      - /tmp/tmp6yzqh8go/e8f577f161b947a1b7523f66b22e9051.jsonl
+      - --fresh
+      started_at_utc: '2026-12-13T10:19:54.218733Z'
+      finished_at_utc: '2026-12-13T10:19:57.533672Z'
+      elapsed_seconds: 3.315
+      exit_code: 0
+      status: pass
+      tests_run: null
+      tests_skipped: null
+      output: 'run_id=p18-9427ec3d63404dea-c05 target=S06-C05 events=2ca19ed1-08da-45c8-8883-a9160603c3a2,69f261e3-1060-4b74-a316-1ec80aa5473d
+        deliveries=1
+
+        known state: raw journal: 0 stored
+
+        known state: postgres s06_raw_events: 0 stored
+
+        known state: postgres s06_processed_readings: 0 stored
+
+        capturing 128-354/s06/p18-9427ec3d63404dea-c05/telemetry/+, 128-354/s06/p18-9427ec3d63404dea-c05/command/+,
+        128-354/s06/p18-9427ec3d63404dea-c05/state/+ as s06-p18-9427ec3d63404dea-c05-runner
+
+        published S06-X05 event_id=69f261e3-1060-4b74-a316-1ec80aa5473d topic=128-354/s06/p18-9427ec3d63404dea-c05/telemetry/SITE-01
+        at=2026-12-13T10:19:57.198Z broker_ack=yes
+
+        published S06-X05 event_id=2ca19ed1-08da-45c8-8883-a9160603c3a2 topic=128-354/s06/p18-9427ec3d63404dea-c05/telemetry/SITE-01
+        at=2026-12-13T10:19:57.495Z broker_ack=yes
+
+        WARNING MQTT disconnected: Normal disconnection
+
+        WARNING MQTT disconnected: Normal disconnection
+
+        observed event_id=2ca19ed1-08da-45c8-8883-a9160603c3a2 topic=128-354/s06/p18-9427ec3d63404dea-c05/telemetry/SITE-01
+        copies=1 first_at=2026-12-13T10:19:57.495Z
+
+        observed event_id=69f261e3-1060-4b74-a316-1ec80aa5473d topic=128-354/s06/p18-9427ec3d63404dea-c05/telemetry/SITE-01
+        copies=1 first_at=2026-12-13T10:19:57.198Z
+
+        result=pass captured=2 storage_check=absent
+
+        '
+      output_truncated: false
+    mqtt:
+    - observed_at: '2026-12-13T10:19:57.198Z'
+      topic: 128-354/s06/p18-9427ec3d63404dea-c05/telemetry/SITE-01
+      qos: 1
+      retain: false
+      event_id: 69f261e3-1060-4b74-a316-1ec80aa5473d
+      payload:
+        event_id: 69f261e3-1060-4b74-a316-1ec80aa5473d
+        run_id: p18-9427ec3d63404dea-c05
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:05:00Z'
+        sensor_field: room_temperature
+        value: 31
+        unit: deg C
+        supplier: SUP-A
+        source_id: SUPA-SITE-01-TEMP
+        source_payload:
+          supplier: SUP-A
+          sensor_id: SUPA-SITE-01-TEMP
+          site: SITE-01
+          field: room_temperature
+          reading: 31
+          uom: deg C
+          read_at: '2026-11-25T12:05:00Z'
+    - observed_at: '2026-12-13T10:19:57.495Z'
+      topic: 128-354/s06/p18-9427ec3d63404dea-c05/telemetry/SITE-01
+      qos: 1
+      retain: false
+      event_id: 2ca19ed1-08da-45c8-8883-a9160603c3a2
+      payload:
+        event_id: 2ca19ed1-08da-45c8-8883-a9160603c3a2
+        run_id: p18-9427ec3d63404dea-c05
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:05:00Z'
+        sensor_field: room_temperature
+        value: 31
+        unit: deg C
+        supplier: SUP-B
+        source_id: SUPB-SITE-01-TEMP
+        source_payload:
+          vendor: SUP-B
+          ref: SUPB-SITE-01-TEMP
+          loc:
+            site: SITE-01
+          data:
+            type: TEMP
+            val: 31
+            unit: C
+          epoch: 1795608300
+  telemetry:
+  - event_id: 2ca19ed1-08da-45c8-8883-a9160603c3a2
+    raw:
+      run_id: p18-9427ec3d63404dea-c05
+      event_id: 2ca19ed1-08da-45c8-8883-a9160603c3a2
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:05:00+00:00'
+      received_at: '2026-12-13T10:19:57.499387+00:00'
+      payload:
+        event_id: 2ca19ed1-08da-45c8-8883-a9160603c3a2
+        run_id: p18-9427ec3d63404dea-c05
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:05:00Z'
+        sensor_field: room_temperature
+        value: 31
+        unit: deg C
+        supplier: SUP-B
+        source_id: SUPB-SITE-01-TEMP
+        source_payload:
+          vendor: SUP-B
+          ref: SUPB-SITE-01-TEMP
+          loc:
+            site: SITE-01
+          data:
+            type: TEMP
+            val: 31
+            unit: C
+          epoch: 1795608300
+    processed:
+      run_id: p18-9427ec3d63404dea-c05
+      event_id: 2ca19ed1-08da-45c8-8883-a9160603c3a2
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:05:00+00:00'
+      processed_at: '2026-12-13T10:19:57.512303+00:00'
+      sensor_field: room_temperature
+      numeric_value: '31'
+      boolean_value: null
+      unit: deg C
+      status: accepted
+      supplier: SUP-B
+      source_id: SUPB-SITE-01-TEMP
+      source_status: null
+  - event_id: 69f261e3-1060-4b74-a316-1ec80aa5473d
+    raw:
+      run_id: p18-9427ec3d63404dea-c05
+      event_id: 69f261e3-1060-4b74-a316-1ec80aa5473d
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:05:00+00:00'
+      received_at: '2026-12-13T10:19:57.201843+00:00'
+      payload:
+        event_id: 69f261e3-1060-4b74-a316-1ec80aa5473d
+        run_id: p18-9427ec3d63404dea-c05
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:05:00Z'
+        sensor_field: room_temperature
+        value: 31
+        unit: deg C
+        supplier: SUP-A
+        source_id: SUPA-SITE-01-TEMP
+        source_payload:
+          supplier: SUP-A
+          sensor_id: SUPA-SITE-01-TEMP
+          site: SITE-01
+          field: room_temperature
+          reading: 31
+          uom: deg C
+          read_at: '2026-11-25T12:05:00Z'
+    processed:
+      run_id: p18-9427ec3d63404dea-c05
+      event_id: 69f261e3-1060-4b74-a316-1ec80aa5473d
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:05:00+00:00'
+      processed_at: '2026-12-13T10:19:57.216952+00:00'
+      sensor_field: room_temperature
+      numeric_value: '31'
+      boolean_value: null
+      unit: deg C
+      status: accepted
+      supplier: SUP-A
+      source_id: SUPA-SITE-01-TEMP
+      source_status: null
+  decisions: []
+  permission_denial_http_status: 403
+  browser:
+  - status: pass
+    case_id: S06-C05
+    run_id: p18-9427ec3d63404dea-c05
+    observed_at: '2026-12-13T10:19:57.803Z'
+    readings:
+    - event_id: 2ca19ed1-08da-45c8-8883-a9160603c3a2
+      http_status: 200
+      displayed_text: 'FACILITIES WORKSPACE
+
+
+        Monitoring
+
+
+        Original sensor readings and their source details.
+
+
+        Run ID
+
+        Device / site
+
+        All sites
+
+        SITE-01
+
+        SITE-02
+
+        Sensor field
+
+        All fields
+
+        Room temperature
+
+        Room humidity
+
+        Motion status
+
+        Electricity consumption
+
+        Event ID (optional)
+
+        Retrieve readings
+
+        Event lookup
+
+        1 record
+
+
+        Telemetry acceptance is separate from device state.
+
+
+        Room temperature
+
+        Telemetry accepted
+
+
+        31 deg C
+
+
+        Original reading
+
+
+        Device / site
+
+        SITE-01
+
+        Event ID
+
+        2ca19ed1-08da-45c8-8883-a9160603c3a2
+
+        Run ID
+
+        p18-9427ec3d63404dea-c05
+
+        Observed at (UTC)
+
+        2026-11-25T12:05:00Z
+
+        Supplier
+
+        SUP-B
+
+        Source ID
+
+        SUPB-SITE-01-TEMP
+
+        Source status
+
+        Not supplied
+
+        Fictional teaching data · S06 MacroController'
+    - event_id: 69f261e3-1060-4b74-a316-1ec80aa5473d
+      http_status: 200
+      displayed_text: 'FACILITIES WORKSPACE
+
+
+        Monitoring
+
+
+        Original sensor readings and their source details.
+
+
+        Run ID
+
+        Device / site
+
+        All sites
+
+        SITE-01
+
+        SITE-02
+
+        Sensor field
+
+        All fields
+
+        Room temperature
+
+        Room humidity
+
+        Motion status
+
+        Electricity consumption
+
+        Event ID (optional)
+
+        Retrieve readings
+
+        Event lookup
+
+        1 record
+
+
+        Telemetry acceptance is separate from device state.
+
+
+        Room temperature
+
+        Telemetry accepted
+
+
+        31 deg C
+
+
+        Original reading
+
+
+        Device / site
+
+        SITE-01
+
+        Event ID
+
+        69f261e3-1060-4b74-a316-1ec80aa5473d
+
+        Run ID
+
+        p18-9427ec3d63404dea-c05
+
+        Observed at (UTC)
+
+        2026-11-25T12:05:00Z
+
+        Supplier
+
+        SUP-A
+
+        Source ID
+
+        SUPA-SITE-01-TEMP
+
+        Source status
+
+        Not supplied
+
+        Fictional teaching data · S06 MacroController'
+    screenshot: docs/pr18/acceptance-03/S06-C05-68d8eaf4-390.png
+  independent_mqtt:
+  - observed_at: '2026-12-13T10:19:57.199Z'
+    topic: 128-354/s06/p18-9427ec3d63404dea-c05/telemetry/SITE-01
+    qos: 1
+    retain: false
+    event_id: 69f261e3-1060-4b74-a316-1ec80aa5473d
+    payload:
+      event_id: 69f261e3-1060-4b74-a316-1ec80aa5473d
+      run_id: p18-9427ec3d63404dea-c05
+      device_id: SITE-01
+      timestamp: '2026-11-25T12:05:00Z'
+      sensor_field: room_temperature
+      value: 31
+      unit: deg C
+      supplier: SUP-A
+      source_id: SUPA-SITE-01-TEMP
+      source_payload:
+        supplier: SUP-A
+        sensor_id: SUPA-SITE-01-TEMP
+        site: SITE-01
+        field: room_temperature
+        reading: 31
+        uom: deg C
+        read_at: '2026-11-25T12:05:00Z'
+  - observed_at: '2026-12-13T10:19:57.497Z'
+    topic: 128-354/s06/p18-9427ec3d63404dea-c05/telemetry/SITE-01
+    qos: 1
+    retain: false
+    event_id: 2ca19ed1-08da-45c8-8883-a9160603c3a2
+    payload:
+      event_id: 2ca19ed1-08da-45c8-8883-a9160603c3a2
+      run_id: p18-9427ec3d63404dea-c05
+      device_id: SITE-01
+      timestamp: '2026-11-25T12:05:00Z'
+      sensor_field: room_temperature
+      value: 31
+      unit: deg C
+      supplier: SUP-B
+      source_id: SUPB-SITE-01-TEMP
+      source_payload:
+        vendor: SUP-B
+        ref: SUPB-SITE-01-TEMP
+        loc:
+          site: SITE-01
+        data:
+          type: TEMP
+          val: 31
+          unit: C
+        epoch: 1795608300
+service_logs:
+  ingestion.s06_main.log: 'connecting run=p18-9427ec3d63404dea-c05
+
+    subscribed run=p18-9427ec3d63404dea-c05 qos=1
+
+    stored run=p18-9427ec3d63404dea-c05 event=69f261e3-1060-4b74-a316-1ec80aa5473d
+
+    stored run=p18-9427ec3d63404dea-c05 event=2ca19ed1-08da-45c8-8883-a9160603c3a2
+
+    '
+  ingestion.s06_state_main.log: 'connecting run=p18-9427ec3d63404dea-c05
+
+    subscribed run=p18-9427ec3d63404dea-c05 qos=1
+
+    '
+  s06_simulator.device.log: '2026-12-13 10:19:51,198 INFO s06.device starting run=p18-9427ec3d63404dea-c05
+    broker=test.mosquitto.org:1883
+
+    2026-12-13 10:19:52,087 INFO s06.device subscribed to 128-354/s06/p18-9427ec3d63404dea-c05/command/+
+    on test.mosquitto.org:1883 as s06-p18-9427ec3d63404dea-c05-device granted_qos=[1]
+
+    '
+  independent-observer.log: 'subscribed to 128-354/s06/p18-9427ec3d63404dea-c05/telemetry/+,
+    128-354/s06/p18-9427ec3d63404dea-c05/command/+, 128-354/s06/p18-9427ec3d63404dea-c05/state/+
+    on test.mosquitto.org:1883 as s06-p18-9427ec3d63404dea-c05-observer granted_qos=[1,
+    1, 1]
+
+    {"observed_at": "2026-12-13T10:19:57.199Z", "topic": "128-354/s06/p18-9427ec3d63404dea-c05/telemetry/SITE-01",
+    "qos": 1, "retain": false, "event_id": "69f261e3-1060-4b74-a316-1ec80aa5473d",
+    "payload": {"event_id": "69f261e3-1060-4b74-a316-1ec80aa5473d", "run_id": "p18-9427ec3d63404dea-c05",
+    "device_id": "SITE-01", "timestamp": "2026-11-25T12:05:00Z", "sensor_field": "room_temperature",
+    "value": 31, "unit": "deg C", "supplier": "SUP-A", "source_id": "SUPA-SITE-01-TEMP",
+    "source_payload": {"supplier": "SUP-A", "sensor_id": "SUPA-SITE-01-TEMP", "site":
+    "SITE-01", "field": "room_temperature", "reading": 31, "uom": "deg C", "read_at":
+    "2026-11-25T12:05:00Z"}}}
+
+    {"observed_at": "2026-12-13T10:19:57.497Z", "topic": "128-354/s06/p18-9427ec3d63404dea-c05/telemetry/SITE-01",
+    "qos": 1, "retain": false, "event_id": "2ca19ed1-08da-45c8-8883-a9160603c3a2",
+    "payload": {"event_id": "2ca19ed1-08da-45c8-8883-a9160603c3a2", "run_id": "p18-9427ec3d63404dea-c05",
+    "device_id": "SITE-01", "timestamp": "2026-11-25T12:05:00Z", "sensor_field": "room_temperature",
+    "value": 31, "unit": "deg C", "supplier": "SUP-B", "source_id": "SUPB-SITE-01-TEMP",
+    "source_payload": {"vendor": "SUP-B", "ref": "SUPB-SITE-01-TEMP", "loc": {"site":
+    "SITE-01"}, "data": {"type": "TEMP", "val": 31, "unit": "C"}, "epoch": 1795608300}}}
+
+    '
+finished_at_utc: '2026-12-13T10:19:58.626099Z'
+final_counts:
+  s06_processed_readings: 2
+  s06_raw_events: 2
+  s06_state_reports: 0
+  s06_commands: 0

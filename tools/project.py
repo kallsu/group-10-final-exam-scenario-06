@@ -22,11 +22,15 @@ from validate import GENERATED, load, require, validate, validate_group, validat
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPOSE_TIMEOUT = 600
-SOURCE_SUFFIXES = {".css", ".conf", ".html", ".js", ".json", ".md", ".mjs", ".py",
+SOURCE_SUFFIXES = {".cjs", ".css", ".conf", ".html", ".js", ".json", ".md", ".mjs", ".py",
                    ".sh", ".sql", ".toml", ".txt", ".yaml", ".yml"}
 SOURCE_NAMES = {"Dockerfile", ".dockerignore", ".gitignore", ".gitattributes"}
 PRIVATE = {"internals", "staff", "approval", "submission-resources", "evidence-private",
            "peer-review", "secrets", "private", "node_modules", "vendor", "dist", "build"}
+INVESTIGATION_CAPTURES = {f"evidence/f{number:02d}-investigation.yml" for number in (2, 3, 4)}
+APPROVED_SCREENSHOTS = {f"evidence/f04/{phase}-{view}-390.png"
+                        for phase in ("initial", "clean-rerun")
+                        for view in ("before", "outage", "restored", "trace")}
 
 
 def settings():
@@ -212,17 +216,21 @@ def run_runtime(group):
 def includable(name):
     parts = PurePosixPath(name).parts
     filename = parts[-1].lower()
+    if (any(part.lower() in PRIVATE or (part.startswith(".") and part not in SOURCE_NAMES)
+            or part == "__pycache__" for part in parts)
+            or filename.startswith((".env", "credential", "secrets", "peer-review", "viva"))):
+        return False
+    if name in INVESTIGATION_CAPTURES or name in APPROVED_SCREENSHOTS:
+        return True
     if parts[0] == "evidence":
         if len(parts) == 2:
             return filename in {"group-answer.yml", "cost-benefit.yml", "debugging.yml"}
-        return (len(parts) == 3 and parts[1] in {"ai-use", "individual-reflections"}
-                and re.fullmatch(r"[0-9]{4,20}\.yml", filename) is not None)
-    return (
-        not any(part.lower() in PRIVATE or (part.startswith(".") and part not in SOURCE_NAMES)
-                or part == "__pycache__" for part in parts)
-        and not filename.startswith((".env", "credential", "secrets", "peer-review", "viva"))
-        and (parts[-1] in SOURCE_NAMES or PurePosixPath(filename).suffix in SOURCE_SUFFIXES)
-    )
+        return (len(parts) == 3 and
+                ((parts[1] in {"ai-use", "individual-reflections"}
+                  and re.fullmatch(r"[0-9]{4,20}\.yml", filename) is not None)
+                 or (parts[1] == "pr18" and PurePosixPath(filename).suffix == '.yml')))
+    return (parts[-1] in SOURCE_NAMES or PurePosixPath(filename).suffix in SOURCE_SUFFIXES
+            or (parts[:2] == ('docs', 'pr18') and PurePosixPath(filename).suffix == '.png'))
 
 
 def frozen_files(sha, root=ROOT):
