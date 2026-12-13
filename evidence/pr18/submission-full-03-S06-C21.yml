@@ -1,0 +1,188 @@
+case_id: S06-C21
+run_id: p18-5b29ad83638248a6-c21
+namespace: 128-354/s06/p18-5b29ad83638248a6-c21
+started_at_utc: '2026-12-13T14:31:08.945673Z'
+status: pass
+observations:
+  known_state:
+    s06_processed_readings: 0
+    s06_raw_events: 0
+    s06_state_reports: 0
+    s06_commands: 0
+  injections:
+  - native:
+      command:
+      - /tmp/live-env/bin/python
+      - -m
+      - s06_simulator.runner
+      - --case
+      - S06-C21
+      - --run-id
+      - p18-5b29ad83638248a6-c21
+      - --timeout
+      - '30'
+      - --output
+      - /tmp/tmpp6b6cr9c/fc61c58cf2644f1b87bdbd14723dd8d6.jsonl
+      - --fresh
+      started_at_utc: '2026-12-13T14:31:21.647831Z'
+      finished_at_utc: '2026-12-13T14:31:25.026466Z'
+      elapsed_seconds: 3.379
+      exit_code: 0
+      status: pass
+      tests_run: null
+      tests_skipped: null
+      output: 'run_id=p18-5b29ad83638248a6-c21 target=S06-C21 events=239024af-1153-436e-95f2-1c521c2c2929
+        deliveries=1
+
+        known state: raw journal: 0 stored
+
+        known state: postgres s06_raw_events: 0 stored
+
+        known state: postgres s06_processed_readings: 0 stored
+
+        capturing 128-354/s06/p18-5b29ad83638248a6-c21/telemetry/+, 128-354/s06/p18-5b29ad83638248a6-c21/command/+,
+        128-354/s06/p18-5b29ad83638248a6-c21/state/+ as s06-p18-5b29ad83638248a6-c21-runner
+
+        published S06-X21 event_id=239024af-1153-436e-95f2-1c521c2c2929 topic=128-354/s06/p18-5b29ad83638248a6-c21/telemetry/SITE-01
+        at=2026-12-13T14:31:24.968Z broker_ack=yes
+
+        WARNING MQTT disconnected: Normal disconnection
+
+        WARNING MQTT disconnected: Normal disconnection
+
+        observed event_id=239024af-1153-436e-95f2-1c521c2c2929 topic=128-354/s06/p18-5b29ad83638248a6-c21/telemetry/SITE-01
+        copies=1 first_at=2026-12-13T14:31:24.965Z
+
+        result=pass captured=1 storage_check=absent
+
+        '
+      output_truncated: false
+    mqtt:
+    - observed_at: '2026-12-13T14:31:24.965Z'
+      topic: 128-354/s06/p18-5b29ad83638248a6-c21/telemetry/SITE-01
+      qos: 1
+      retain: false
+      event_id: 239024af-1153-436e-95f2-1c521c2c2929
+      payload:
+        event_id: 239024af-1153-436e-95f2-1c521c2c2929
+        run_id: p18-5b29ad83638248a6-c21
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:02:00Z'
+        value: bad
+        unit: scenario-unit
+  telemetry:
+  - event_id: 239024af-1153-436e-95f2-1c521c2c2929
+    raw: null
+    processed: null
+  decisions: []
+  permission_denial_http_status: 403
+  browser:
+  - status: pass
+    case_id: S06-C21
+    run_id: p18-5b29ad83638248a6-c21
+    observed_at: '2026-12-13T14:31:26.518Z'
+    readings:
+    - event_id: 239024af-1153-436e-95f2-1c521c2c2929
+      http_status: 200
+      displayed_text: 'FACILITIES WORKSPACE
+
+
+        Monitoring
+
+
+        Original sensor readings and their source details.
+
+
+        Run ID
+
+        Device / site
+
+        All sites
+
+        SITE-01
+
+        SITE-02
+
+        Sensor field
+
+        All fields
+
+        Room temperature
+
+        Room humidity
+
+        Motion status
+
+        Electricity consumption
+
+        Event ID (optional)
+
+        Retrieve readings
+
+        Event lookup
+
+        0 records
+
+
+        Telemetry acceptance is separate from device state.
+
+
+        No matching readings
+
+
+        No record matches this run and the selected filters.
+
+
+        Fictional teaching data · S06 MacroController'
+    screenshot: docs/pr18/submission-full-03/S06-C21-fd1846aa-390.png
+  independent_mqtt:
+  - observed_at: '2026-12-13T14:31:24.963Z'
+    topic: 128-354/s06/p18-5b29ad83638248a6-c21/telemetry/SITE-01
+    qos: 1
+    retain: false
+    event_id: 239024af-1153-436e-95f2-1c521c2c2929
+    payload:
+      event_id: 239024af-1153-436e-95f2-1c521c2c2929
+      run_id: p18-5b29ad83638248a6-c21
+      device_id: SITE-01
+      timestamp: '2026-11-25T12:02:00Z'
+      value: bad
+      unit: scenario-unit
+service_logs:
+  ingestion.s06_main.log: 'connecting run=p18-5b29ad83638248a6-c21
+
+    subscribed run=p18-5b29ad83638248a6-c21 qos=1
+
+    rejected run=p18-5b29ad83638248a6-c21 reason=missing_or_invalid_sensor_field
+
+    '
+  ingestion.s06_state_main.log: 'connecting run=p18-5b29ad83638248a6-c21
+
+    subscribed run=p18-5b29ad83638248a6-c21 qos=1
+
+    '
+  s06_simulator.device.log: '2026-12-13 14:31:15,969 INFO s06.device starting run=p18-5b29ad83638248a6-c21
+    broker=test.mosquitto.org:1883
+
+    2026-12-13 14:31:18,718 INFO s06.device subscribed to 128-354/s06/p18-5b29ad83638248a6-c21/command/+
+    on test.mosquitto.org:1883 as s06-p18-5b29ad83638248a6-c21-device granted_qos=[1]
+
+    '
+  independent-observer.log: 'subscribed to 128-354/s06/p18-5b29ad83638248a6-c21/telemetry/+,
+    128-354/s06/p18-5b29ad83638248a6-c21/command/+, 128-354/s06/p18-5b29ad83638248a6-c21/state/+
+    on test.mosquitto.org:1883 as s06-p18-5b29ad83638248a6-c21-observer granted_qos=[1,
+    1, 1]
+
+    {"observed_at": "2026-12-13T14:31:24.963Z", "topic": "128-354/s06/p18-5b29ad83638248a6-c21/telemetry/SITE-01",
+    "qos": 1, "retain": false, "event_id": "239024af-1153-436e-95f2-1c521c2c2929",
+    "payload": {"event_id": "239024af-1153-436e-95f2-1c521c2c2929", "run_id": "p18-5b29ad83638248a6-c21",
+    "device_id": "SITE-01", "timestamp": "2026-11-25T12:02:00Z", "value": "bad", "unit":
+    "scenario-unit"}}
+
+    '
+finished_at_utc: '2026-12-13T14:31:27.549595Z'
+final_counts:
+  s06_processed_readings: 0
+  s06_raw_events: 0
+  s06_state_reports: 0
+  s06_commands: 0

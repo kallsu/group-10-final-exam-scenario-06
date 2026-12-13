@@ -1,9 +1,10 @@
-# Estimated economic development cost
+# Calculated economic development cost
 
-The team-provided estimate is **22,500 THB**. This values prototype development
+The calculated economic labour cost is **22,500 THB**. This values prototype development
 labour economically; it is not a claim of salaries paid or measured expenditure.
-All five members are assumed to contribute 24 hours each. These are hypothetical
-estimates pending each member's confirmation, not verified timesheets.
+The team lead confirmed actual contributions of 24 hours per member,
+120 person-hours total, on 13 December 2026. This is a team-provided hours
+record; independent timesheets were not supplied.
 
 | Activity | Hours per member | Five-member total |
 | --- | ---: | ---: |
@@ -15,14 +16,14 @@ estimates pending each member's confirmation, not verified timesheets.
 
 The [Adecco Thailand Salary Guide 2026, page 53](https://www.adecco.com/-/jssmedia/Project/Adecco/AdeccoTH/adeccothailand_salaryguide2026#page=53)
 lists 30,000–60,000 THB for full-stack developers with 0–3 years of experience.
-This estimate selects the lower monthly benchmark of 30,000 THB. The conversion
+This calculation selects the lower monthly benchmark of 30,000 THB. The conversion
 assumes 160 working hours per month; that assumption is supplied by the team,
 not attributed to the salary guide.
 
-- Estimated hourly value: 30,000 / 160 = 187.50 THB.
-- Estimated labour: 5 × 24 × 187.50 = 22,500 THB.
+- Calculated hourly value: 30,000 / 160 = 187.50 THB.
+- Calculated labour: 5 × 24 × 187.50 = 22,500 THB.
 - Assumed additional initial purchases: 0 THB.
-- Estimated one-time total: 22,500 THB.
+- Calculated one-time total: 22,500 THB.
 
 ## Initial setup assumptions supplied by the team
 
@@ -43,5 +44,5 @@ establish zero annual electricity, hosting, maintenance or other operating costs
 Annual operating cost remains null in the [cost record](../evidence/cost-benefit.yml).
 
 Both C30 prototype timings exceeded their paired baselines. No time savings,
-annual monetary benefit or payback is claimed. Actual hours, annual operating
-inputs, owner reviews and individual records remain pending or deferred.
+annual monetary benefit or payback is claimed. Annual operating inputs, owner reviews and individual records remain pending
+or deferred. The 160-hour monthly conversion remains an explicit assumption.

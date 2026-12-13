@@ -1,0 +1,547 @@
+case_id: S06-C02
+run_id: p18-175e36f25e2d44b3-c02
+namespace: 128-354/s06/p18-175e36f25e2d44b3-c02
+started_at_utc: '2026-12-13T14:25:42.683471Z'
+status: pass
+observations:
+  known_state:
+    s06_processed_readings: 0
+    s06_raw_events: 0
+    s06_state_reports: 0
+    s06_commands: 0
+  injections:
+  - native:
+      command:
+      - /tmp/live-env/bin/python
+      - -m
+      - s06_simulator.runner
+      - --case
+      - S06-C02
+      - --run-id
+      - p18-175e36f25e2d44b3-c02
+      - --timeout
+      - '30'
+      - --output
+      - /tmp/tmp2gjf99bz/4ed5f440e16f4d93afab6bf200d5c098.jsonl
+      - --fresh
+      started_at_utc: '2026-12-13T14:25:55.355164Z'
+      finished_at_utc: '2026-12-13T14:26:00.799843Z'
+      elapsed_seconds: 5.445
+      exit_code: 0
+      status: pass
+      tests_run: null
+      tests_skipped: null
+      output: 'run_id=p18-175e36f25e2d44b3-c02 target=S06-C02 events=06f60c4c-03c4-422f-a50e-b2e4d45fa438
+        deliveries=1
+
+        known state: raw journal: 0 stored
+
+        known state: postgres s06_raw_events: 0 stored
+
+        known state: postgres s06_processed_readings: 0 stored
+
+        capturing 128-354/s06/p18-175e36f25e2d44b3-c02/telemetry/+, 128-354/s06/p18-175e36f25e2d44b3-c02/command/+,
+        128-354/s06/p18-175e36f25e2d44b3-c02/state/+ as s06-p18-175e36f25e2d44b3-c02-runner
+
+        published S06-X02 event_id=06f60c4c-03c4-422f-a50e-b2e4d45fa438 topic=128-354/s06/p18-175e36f25e2d44b3-c02/telemetry/SITE-01
+        at=2026-12-13T14:26:00.709Z broker_ack=yes
+
+        WARNING MQTT disconnected: Normal disconnection
+
+        WARNING MQTT disconnected: Normal disconnection
+
+        observed event_id=06f60c4c-03c4-422f-a50e-b2e4d45fa438 topic=128-354/s06/p18-175e36f25e2d44b3-c02/telemetry/SITE-01
+        copies=1 first_at=2026-12-13T14:26:00.710Z
+
+        result=pass captured=1 storage_check=absent
+
+        '
+      output_truncated: false
+    mqtt:
+    - observed_at: '2026-12-13T14:26:00.710Z'
+      topic: 128-354/s06/p18-175e36f25e2d44b3-c02/telemetry/SITE-01
+      qos: 1
+      retain: false
+      event_id: 06f60c4c-03c4-422f-a50e-b2e4d45fa438
+      payload:
+        event_id: 06f60c4c-03c4-422f-a50e-b2e4d45fa438
+        run_id: p18-175e36f25e2d44b3-c02
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:00:00Z'
+        sensor_type: room_humidity %RH
+        value: 75
+        unit: '%RH'
+        command: ventilate
+        sensor_field: room_humidity
+  telemetry:
+  - event_id: 06f60c4c-03c4-422f-a50e-b2e4d45fa438
+    raw:
+      run_id: p18-175e36f25e2d44b3-c02
+      event_id: 06f60c4c-03c4-422f-a50e-b2e4d45fa438
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:00:00+00:00'
+      received_at: '2026-12-13T14:26:00.707871+00:00'
+      payload:
+        event_id: 06f60c4c-03c4-422f-a50e-b2e4d45fa438
+        run_id: p18-175e36f25e2d44b3-c02
+        device_id: SITE-01
+        timestamp: '2026-11-25T12:00:00Z'
+        sensor_type: room_humidity %RH
+        value: 75
+        unit: '%RH'
+        command: ventilate
+        sensor_field: room_humidity
+    processed:
+      run_id: p18-175e36f25e2d44b3-c02
+      event_id: 06f60c4c-03c4-422f-a50e-b2e4d45fa438
+      device_id: SITE-01
+      observed_at: '2026-11-25T12:00:00+00:00'
+      processed_at: '2026-12-13T14:26:00.822602+00:00'
+      sensor_field: room_humidity
+      numeric_value: '75'
+      boolean_value: null
+      unit: '%RH'
+      status: accepted
+      supplier: null
+      source_id: null
+      source_status: null
+  decisions:
+  - run_id: p18-175e36f25e2d44b3-c02
+    group_id: GROUP-01
+    tick_id: accept-529d6f16a84a48b0994180f3cc36c493
+    devices:
+    - device_id: SITE-01
+      candidates:
+      - command_event_id: 152c58c4-a13d-4bfd-b789-794bff3d5328
+        command: ventilate
+        source: automatic
+        reason: humidity_above_70
+        selected: false
+      - command_event_id: 3021d6f6-40f8-468b-b800-b8f67cc01563
+        command: ventilate
+        source: manual
+        reason: manual_request
+        selected: true
+        dispatch_status: acknowledged
+      selected_commands:
+      - command: ventilate
+        reason: manual_request
+  commands_and_reports:
+  - run_id: p18-175e36f25e2d44b3-c02
+    device_id: SITE-01
+    command_event_id: 152c58c4-a13d-4bfd-b789-794bff3d5328
+    command: ventilate
+    recorded_at: '2026-12-13T14:26:01.003735+00:00'
+    payload:
+      run_id: p18-175e36f25e2d44b3-c02
+      command: ventilate
+      event_id: 152c58c4-a13d-4bfd-b789-794bff3d5328
+      device_id: SITE-01
+    metadata:
+      source: automatic
+      actor_id: 13000000-0000-4000-8000-000000000001
+      group_id: GROUP-01
+      selected: false
+      target_id: GROUP-01
+      automation:
+        tick_id: accept-529d6f16a84a48b0994180f3cc36c493
+        selected_command: ventilate
+        selection_reason: manual_request
+        candidate_commands:
+        - ventilate
+        - ventilate
+      target_type: group
+      candidate_reason: humidity_above_70
+    report_count: 0
+    latest_report: null
+    latest_report_hash: null
+    report_status: awaiting_report
+  - run_id: p18-175e36f25e2d44b3-c02
+    device_id: SITE-01
+    command_event_id: 3021d6f6-40f8-468b-b800-b8f67cc01563
+    command: ventilate
+    recorded_at: '2026-12-13T14:26:01.003735+00:00'
+    payload:
+      run_id: p18-175e36f25e2d44b3-c02
+      command: ventilate
+      event_id: 3021d6f6-40f8-468b-b800-b8f67cc01563
+      device_id: SITE-01
+    metadata:
+      source: manual
+      actor_id: 13000000-0000-4000-8000-000000000001
+      group_id: GROUP-01
+      selected: true
+      target_id: GROUP-01
+      automation:
+        tick_id: accept-529d6f16a84a48b0994180f3cc36c493
+        selected_command: ventilate
+        selection_reason: manual_request
+        candidate_commands:
+        - ventilate
+        - ventilate
+      target_type: group
+      candidate_reason: manual_request
+    report_count: 1
+    latest_report:
+      effect:
+        unit: '%RH'
+        field: room_humidity
+        value: 70
+      reason: null
+      run_id: p18-175e36f25e2d44b3-c02
+      status: applied
+      command: ventilate
+      actuator: ventilation_fan
+      event_id: 3021d6f6-40f8-468b-b800-b8f67cc01563-state-SITE-01
+      actuators:
+        lighting: 'off'
+        air_conditioner: 'off'
+        ventilation_fan: 'on'
+        smart_power_switch: 'on'
+      device_id: SITE-01
+      reported_at: '2026-12-13T14:26:01.437697Z'
+      reported_state: 'on'
+      command_event_id: 3021d6f6-40f8-468b-b800-b8f67cc01563
+    latest_report_hash: 9e8038f00b42a4c877da8765d389808261388a01d9d2696b13ce1d4b4f84af01
+    report_status: applied
+  permission_denial_http_status: 403
+  browser:
+  - status: pass
+    case_id: S06-C02
+    run_id: p18-175e36f25e2d44b3-c02
+    observed_at: '2026-12-13T14:26:02.392Z'
+    readings:
+    - event_id: 06f60c4c-03c4-422f-a50e-b2e4d45fa438
+      http_status: 200
+      displayed_text: 'FACILITIES WORKSPACE
+
+
+        Monitoring
+
+
+        Original sensor readings and their source details.
+
+
+        Run ID
+
+        Device / site
+
+        All sites
+
+        SITE-01
+
+        SITE-02
+
+        Sensor field
+
+        All fields
+
+        Room temperature
+
+        Room humidity
+
+        Motion status
+
+        Electricity consumption
+
+        Event ID (optional)
+
+        Retrieve readings
+
+        Event lookup
+
+        1 record
+
+
+        Telemetry acceptance is separate from device state.
+
+
+        Room humidity
+
+        Telemetry accepted
+
+
+        75 %RH
+
+
+        Original reading
+
+
+        Device / site
+
+        SITE-01
+
+        Event ID
+
+        06f60c4c-03c4-422f-a50e-b2e4d45fa438
+
+        Run ID
+
+        p18-175e36f25e2d44b3-c02
+
+        Observed at (UTC)
+
+        2026-11-25T12:00:00Z
+
+        Supplier
+
+        Not supplied
+
+        Source ID
+
+        Not supplied
+
+        Source status
+
+        Not supplied
+
+        Fictional teaching data · S06 MacroController'
+    history_text: 'SITE-01 · ventilate
+
+      Run ID
+
+      p18-175e36f25e2d44b3-c02
+
+      Command ID
+
+      152c58c4-a13d-4bfd-b789-794bff3d5328
+
+      Recorded at (UTC)
+
+      2026-12-13T14:26:01.003735+00:00
+
+      Source
+
+      automatic
+
+      Decision window
+
+      accept-529d6f16a84a48b0994180f3cc36c493
+
+      Decision
+
+      Not selected — not dispatched
+
+      Winning command
+
+      ventilate
+
+      Selection reason
+
+      manual_request
+
+
+      Same-window candidates: ventilate / ventilate
+
+
+      This candidate was not dispatched; no effect is expected for it.
+
+
+      SITE-01 · ventilate
+
+      Run ID
+
+      p18-175e36f25e2d44b3-c02
+
+      Command ID
+
+      3021d6f6-40f8-468b-b800-b8f67cc01563
+
+      Recorded at (UTC)
+
+      2026-12-13T14:26:01.003735+00:00
+
+      Source
+
+      manual
+
+      Decision window
+
+      accept-529d6f16a84a48b0994180f3cc36c493
+
+      Decision
+
+      Selected
+
+      Winning command
+
+      ventilate
+
+      Selection reason
+
+      manual_request
+
+
+      Same-window candidates: ventilate / ventilate
+
+
+      Report status
+
+      applied
+
+      Report count
+
+      1
+
+      State report ID
+
+      3021d6f6-40f8-468b-b800-b8f67cc01563-state-SITE-01
+
+      Answers command ID
+
+      3021d6f6-40f8-468b-b800-b8f67cc01563
+
+      Device result
+
+      applied
+
+      Reported state
+
+      on
+
+      Reported at (UTC)
+
+      2026-12-13T14:26:01.437697Z
+
+      Device reason
+
+      Not supplied
+
+      Simulated effect from device report
+
+
+      room_humidity: 70 %RH
+
+
+      Reported actuator snapshot
+
+      lighting
+
+      off
+
+      air_conditioner
+
+      off
+
+      ventilation_fan
+
+      on
+
+      smart_power_switch
+
+      on'
+    screenshot: docs/pr18/submission-full-02/S06-C02-da20f9e7-390.png
+  independent_mqtt:
+  - observed_at: '2026-12-13T14:26:00.712Z'
+    topic: 128-354/s06/p18-175e36f25e2d44b3-c02/telemetry/SITE-01
+    qos: 1
+    retain: false
+    event_id: 06f60c4c-03c4-422f-a50e-b2e4d45fa438
+    payload:
+      event_id: 06f60c4c-03c4-422f-a50e-b2e4d45fa438
+      run_id: p18-175e36f25e2d44b3-c02
+      device_id: SITE-01
+      timestamp: '2026-11-25T12:00:00Z'
+      sensor_type: room_humidity %RH
+      value: 75
+      unit: '%RH'
+      command: ventilate
+      sensor_field: room_humidity
+  - observed_at: '2026-12-13T14:26:01.437Z'
+    topic: 128-354/s06/p18-175e36f25e2d44b3-c02/command/SITE-01
+    qos: 1
+    retain: false
+    event_id: 3021d6f6-40f8-468b-b800-b8f67cc01563
+    payload:
+      event_id: 3021d6f6-40f8-468b-b800-b8f67cc01563
+      run_id: p18-175e36f25e2d44b3-c02
+      device_id: SITE-01
+      command: ventilate
+  - observed_at: '2026-12-13T14:26:01.785Z'
+    topic: 128-354/s06/p18-175e36f25e2d44b3-c02/state/SITE-01
+    qos: 1
+    retain: false
+    event_id: 3021d6f6-40f8-468b-b800-b8f67cc01563-state-SITE-01
+    payload:
+      event_id: 3021d6f6-40f8-468b-b800-b8f67cc01563-state-SITE-01
+      run_id: p18-175e36f25e2d44b3-c02
+      device_id: SITE-01
+      command_event_id: 3021d6f6-40f8-468b-b800-b8f67cc01563
+      command: ventilate
+      status: applied
+      reason: null
+      actuator: ventilation_fan
+      reported_state: 'on'
+      effect:
+        field: room_humidity
+        value: 70
+        unit: '%RH'
+      actuators:
+        air_conditioner: 'off'
+        ventilation_fan: 'on'
+        lighting: 'off'
+        smart_power_switch: 'on'
+      reported_at: '2026-12-13T14:26:01.437697Z'
+service_logs:
+  ingestion.s06_main.log: 'connecting run=p18-175e36f25e2d44b3-c02
+
+    subscribed run=p18-175e36f25e2d44b3-c02 qos=1
+
+    stored run=p18-175e36f25e2d44b3-c02 event=06f60c4c-03c4-422f-a50e-b2e4d45fa438
+
+    '
+  ingestion.s06_state_main.log: 'connecting run=p18-175e36f25e2d44b3-c02
+
+    subscribed run=p18-175e36f25e2d44b3-c02 qos=1
+
+    stored run=p18-175e36f25e2d44b3-c02 report=3021d6f6-40f8-468b-b800-b8f67cc01563-state-SITE-01
+
+    '
+  s06_simulator.device.log: '2026-12-13 14:25:48,256 INFO s06.device starting run=p18-175e36f25e2d44b3-c02
+    broker=test.mosquitto.org:1883
+
+    2026-12-13 14:25:49,116 INFO s06.device subscribed to 128-354/s06/p18-175e36f25e2d44b3-c02/command/+
+    on test.mosquitto.org:1883 as s06-p18-175e36f25e2d44b3-c02-device granted_qos=[1]
+
+    2026-12-13 14:26:01,437 INFO s06.device applied run=p18-175e36f25e2d44b3-c02 device=SITE-01
+    command_event_id=3021d6f6-40f8-468b-b800-b8f67cc01563 command=''ventilate'' actuator=ventilation_fan
+    state=on effect=room_humidity=70 %RH
+
+    2026-12-13 14:26:01,437 INFO s06.device reported run=p18-175e36f25e2d44b3-c02
+    device=SITE-01 event_id=3021d6f6-40f8-468b-b800-b8f67cc01563-state-SITE-01 command_event_id=3021d6f6-40f8-468b-b800-b8f67cc01563
+    status=applied rc=0
+
+    '
+  independent-observer.log: 'subscribed to 128-354/s06/p18-175e36f25e2d44b3-c02/telemetry/+,
+    128-354/s06/p18-175e36f25e2d44b3-c02/command/+, 128-354/s06/p18-175e36f25e2d44b3-c02/state/+
+    on test.mosquitto.org:1883 as s06-p18-175e36f25e2d44b3-c02-observer granted_qos=[1,
+    1, 1]
+
+    {"observed_at": "2026-12-13T14:26:00.712Z", "topic": "128-354/s06/p18-175e36f25e2d44b3-c02/telemetry/SITE-01",
+    "qos": 1, "retain": false, "event_id": "06f60c4c-03c4-422f-a50e-b2e4d45fa438",
+    "payload": {"event_id": "06f60c4c-03c4-422f-a50e-b2e4d45fa438", "run_id": "p18-175e36f25e2d44b3-c02",
+    "device_id": "SITE-01", "timestamp": "2026-11-25T12:00:00Z", "sensor_type": "room_humidity
+    %RH", "value": 75, "unit": "%RH", "command": "ventilate", "sensor_field": "room_humidity"}}
+
+    {"observed_at": "2026-12-13T14:26:01.437Z", "topic": "128-354/s06/p18-175e36f25e2d44b3-c02/command/SITE-01",
+    "qos": 1, "retain": false, "event_id": "3021d6f6-40f8-468b-b800-b8f67cc01563",
+    "payload": {"event_id": "3021d6f6-40f8-468b-b800-b8f67cc01563", "run_id": "p18-175e36f25e2d44b3-c02",
+    "device_id": "SITE-01", "command": "ventilate"}}
+
+    {"observed_at": "2026-12-13T14:26:01.785Z", "topic": "128-354/s06/p18-175e36f25e2d44b3-c02/state/SITE-01",
+    "qos": 1, "retain": false, "event_id": "3021d6f6-40f8-468b-b800-b8f67cc01563-state-SITE-01",
+    "payload": {"event_id": "3021d6f6-40f8-468b-b800-b8f67cc01563-state-SITE-01",
+    "run_id": "p18-175e36f25e2d44b3-c02", "device_id": "SITE-01", "command_event_id":
+    "3021d6f6-40f8-468b-b800-b8f67cc01563", "command": "ventilate", "status": "applied",
+    "reason": null, "actuator": "ventilation_fan", "reported_state": "on", "effect":
+    {"field": "room_humidity", "value": 70, "unit": "%RH"}, "actuators": {"air_conditioner":
+    "off", "ventilation_fan": "on", "lighting": "off", "smart_power_switch": "on"},
+    "reported_at": "2026-12-13T14:26:01.437697Z"}}
+
+    '
+finished_at_utc: '2026-12-13T14:26:03.670964Z'
+final_counts:
+  s06_processed_readings: 1
+  s06_raw_events: 1
+  s06_state_reports: 1
+  s06_commands: 2

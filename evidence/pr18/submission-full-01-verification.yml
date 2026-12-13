@@ -1,0 +1,50 @@
+phase: submission-full-01
+checked_at_utc: '2026-12-13T14:27:00.315360Z'
+complete_clean_acceptance_run: false
+cases_passed: 3
+cases_blocked: 0
+cases_failed: 2
+cases:
+- case_id: S06-C01
+  run_id: p18-edcf369cf94a442b-c01
+  technical_status: pass
+  acceptance_status: pass
+  blockers: []
+  capture: evidence/pr18/submission-full-01-S06-C01.yml
+  sha256: 9038b972d7e654d20db7681e51613768e160ea21a5d5702fffa5419a00e860db
+- case_id: S06-C02
+  run_id: p18-b676d2b03a0f4c70-c02
+  technical_status: fail
+  acceptance_status: fail
+  blockers:
+  - MQTT report does not match persisted report
+  capture: evidence/pr18/submission-full-01-S06-C02.yml
+  sha256: 3de8e7eba8c29f4e53ba43b238e3d19d5a50d51028e84b77e6bc7b6ece02262f
+- case_id: S06-C03
+  run_id: p18-26a1d7dc32784715-c03
+  technical_status: pass
+  acceptance_status: pass
+  blockers: []
+  capture: evidence/pr18/submission-full-01-S06-C03.yml
+  sha256: d82c5961be7d7d2476f1352de40c0ac2cb390d545bdc94ff568e6b37b6cba87d
+- case_id: S06-C04
+  run_id: p18-87a433a3d6ef4531-c04
+  technical_status: pass
+  acceptance_status: pass
+  blockers: []
+  capture: evidence/pr18/submission-full-01-S06-C04.yml
+  sha256: 365d95dbad766c2ddb83d7805cd48cbfa60014a14cfe15dca76120683c6a839c
+- case_id: S06-C05
+  run_id: p18-08081c4f4fbd4b52-c05
+  technical_status: fail
+  acceptance_status: fail
+  blockers:
+  - Coordinator did not complete this case successfully
+  - Known SQL state not empty
+  - Independent MQTT observations missing
+  - Telemetry/raw/SQL observations missing
+  - Two supplier readings are not typed-equivalent
+  - Browser observation missing
+  - Permission denial not captured
+  capture: evidence/pr18/submission-full-01-S06-C05.yml
+  sha256: 32c50d48d562d2c45c89398396d8cefbfad3bce4686103cf0666876720f3f14e

@@ -1,7 +1,12 @@
 # PR 18 reproducibility and submission preparation
 
-Current cost update: [the development estimate](development-cost-estimate.md) records
-22,500 THB using hypothetical hours, pending member confirmation. Annual operating
+Current technical status: two fresh complete 17-case runs and clean-environment
+checks now pass. See [the verification continuation](submission-verification.md).
+Earlier pending-run statements below are historical; final release validation,
+individual records and owner reviews remain pending.
+
+Current cost update: [the development cost calculation](development-cost-estimate.md) records
+22,500 THB using team-confirmed actual hours and a researched salary basis. Annual operating
 costs remain unknown. Earlier statements about deferred costs describe the prior
 state; owner reviews and individual records remain deferred.
 
@@ -117,14 +122,15 @@ of Lesson 11 and S06 in the group answer.
 
 ## Submission checklist and current blockers
 
-- [ ] External-broker fixture/control/recovery observations, all 17 cases and two
-  full clean runs. Local investigation results and regressions remain separately
-  labeled.
+- [x] Two fresh complete external-broker batches each pass all 17 cases, including
+  human C30; see [the verification continuation](submission-verification.md).
+  Historical and local investigation captures remain separately labeled.
 - [x] Two later paired human C30 observations, sources, kinds and arithmetic are
   retained in [the measurement record](c30-measurements.md). Each pair matched its
   viewport; viewport width differed between pairs. Run 1 supplies the primary
   timing pair; Run 2 remains separate. No time savings are claimed.
-- [ ] Actual development hours and sourced cost inputs/currency remain deferred.
+- [x] Team lead confirmed 24 actual hours per member; calculated labour cost is 22,500 THB.
+- [ ] Annual operating inputs remain unfilled; no supported annual calculation is available.
 - [x] Group 10 and all five roster IDs are confirmed in `group.yml`; the assembled
   F-03 entry contains Ponha's confirmed student ID.
 - [ ] Owner confirmation of assembled investigation records remains deferred.
@@ -187,13 +193,15 @@ from technical observations; inspect its `complete_clean_acceptance_run` field.
 Historically, corrected batches `acceptance-02` and `acceptance-03` each independently verified
 16 technical cases with MQTT/raw/SQL/browser artifacts. C30's prepared dataset
 was verified, but no paired human stopwatch submissions were received. The user
-requested retaining nulls. Thus **zero complete 17-case clean runs** are claimed.
+requested retaining nulls. At that historical point, **zero complete 17-case clean runs** were claimed.
 See `evidence/pr18/live-continuation-summary.yml` and both `*-verification-final.yml`
 records. The failed preliminary batch remains available with its routing error.
 Those captures remain historical. Later [operator recovery](pr18-operator-recovery.md)
 passed twice using a fresh authorized tick; automatic offline delivery remains
 unsupported. Later [human C30 sessions](c30-measurements.md) supply two measured
-pairs without rewriting the earlier batches. Full-run evidence consolidation and
-final validation remain pending. Group/roster/F-03 identity are confirmed; hours,
-sourced costs, owner reviews and personal records remain deferred. No final release
-artifact is claimed. Use `evidence/pr18/readiness-c30.yml` for current readiness.
+pairs without rewriting the earlier batches. The subsequent
+[verification continuation](submission-verification.md) independently completed two
+new full 17-case runs. Group/roster/F-03 identity and actual contribution hours are
+confirmed; the labour cost is calculated from the researched benchmark. Annual
+operating inputs, owner reviews, personal records and final release validation
+remain pending. No final release artifact is claimed. Use `evidence/pr18/readiness-c30.yml` for current readiness.

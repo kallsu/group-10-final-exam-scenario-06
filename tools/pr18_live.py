@@ -80,6 +80,27 @@ def serve(app, port, stack):
     wait_for(lambda: server.started, 'HTTP service startup')
 
 
+def reports_observed(path, rows):
+    """Wait for independent evidence, not merely the SQL consumer's delivery."""
+    expected = {row['latest_report']['event_id']: row['latest_report']
+                for row in rows if row['metadata']['selected'] and row.get('latest_report')}
+    if not expected:
+        return True
+    if not path.exists():
+        return False
+    observed = {}
+    for line in path.read_text().splitlines():
+        try:
+            packet = json.loads(line)
+        except json.JSONDecodeError:
+            # The observer may still be appending its last JSONL record.
+            continue
+        if '/state/' in packet.get('topic', ''):
+            payload = packet.get('payload', {})
+            observed[payload.get('event_id')] = payload
+    return all(observed.get(event_id) == report for event_id, report in expected.items())
+
+
 def browser(work, phase, case_id, run_id, *, events=(), history=False, outage=False):
     token = uuid4().hex
     request = work / (token + '.json')
@@ -341,6 +362,8 @@ def run_case(case_id, phase, direct, work, output, *, human=False):
                         observed['difference_seconds']=human_readings['prototype']['seconds']-human_readings['baseline']['seconds']
                     else:
                         result['status']='blocked'; observed['human_stopwatch']=None
+                wait_for(lambda: reports_observed(observer_file, observed.get('commands_and_reports', [])),
+                         'Independent MQTT report capture', timeout=60)
                 if case_id!='S06-C30' or human_done.is_set(): result['status']='pass'
         except Exception as error:
             result['error']=redact(type(error).__name__+': '+str(error))

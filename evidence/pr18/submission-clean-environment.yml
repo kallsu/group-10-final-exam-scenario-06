@@ -1,0 +1,66 @@
+{
+  "source_main_commit": "bf749d5f111f33cb8e54cce09b3dc9a3aa349030",
+  "scope": "Clean declared dependencies and tests; not final submission validation",
+  "python_image": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "node_image": "node@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070",
+  "python_tests": {
+    "total": 309,
+    "passed": 260,
+    "skipped": 49,
+    "failed": 0
+  },
+  "frontend_tests": {
+    "total": 10,
+    "passed": 10,
+    "failed": 0
+  },
+  "pip_check": "pass",
+  "declared_compilation": "pass",
+  "compose_config": "pass",
+  "logs": [
+    {
+      "name": "linux-install.log",
+      "sha256": "6736a3444cc51aa1616ddd8e2048d71827770d5915e9ae1f453c3f251cf75733",
+      "retention": "Local verification workspace; not part of final submission artifact"
+    },
+    {
+      "name": "linux-pip-check.log",
+      "sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+      "retention": "Local verification workspace; not part of final submission artifact"
+    },
+    {
+      "name": "linux-python-tests-verified.log",
+      "sha256": "335b9b9846bbf58230efa9c6995eeafa6b5757c53798935c8aa38bd3a929fe66",
+      "retention": "Local verification workspace; not part of final submission artifact"
+    },
+    {
+      "name": "node22-tests.log",
+      "sha256": "7aaebc1ce673b60b98be8b51f8d374e8fbba50c140936c4157f3e539c312ad64",
+      "retention": "Local verification workspace; not part of final submission artifact"
+    }
+  ],
+  "evidence_refs": [
+    "docs/submission-verification.md",
+    "group.yml",
+    "tests/test_submission_contract.py",
+    "tests/test_pr18_live.py"
+  ],
+  "changed_verification_sources": [
+    {
+      "path": "group.yml",
+      "sha256": "001a066816a7c00a361c5bae3c95da7e749c2f46e3ee4a5192dc64060179953a"
+    },
+    {
+      "path": "tools/pr18_live.py",
+      "sha256": "bac982888ba8d647dd24d446c7ad21b1d59d8e6092b9edf14db1604cdad6bb8f"
+    },
+    {
+      "path": "tests/test_pr18_live.py",
+      "sha256": "878f245eb5dbe56c2a8f97a6b7ee49cb842f40f36b947cb32a2ad4e716831e18"
+    },
+    {
+      "path": "tests/test_submission_contract.py",
+      "sha256": "7417ee8ea839954a12aa9804d266f7dec518a767274685cd5353ebf3c284fff6"
+    }
+  ]
+}

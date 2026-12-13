@@ -18,7 +18,7 @@ requirements:
       handoff records local-broker trace and recovery observations. These are owner
       observations. PR 18 now independently verified external C20 MQTT, raw/SQL and 390 px
       browser trace in both corrected technical batches. Later human C30 pairs are
-      recorded separately; full-run evidence consolidation remains pending.
+      recorded separately. Two subsequent complete batches each verified all 17 cases.
     evidence_refs: [docs/f04-investigation.md, evidence/f04-investigation.yml, dashboard/monitoring.py, docs/pr18-verification.md]
   - id: US-02
     implementation: >-
@@ -72,10 +72,13 @@ requirements:
       operator and matching viewport; viewport width changed between sessions.
       Correct selections and actual OFF reports are retained; the operator supplied
       the power-rule explanation after both timed pairs. Run 1 is the primary cost
-      timing pair, with Run 2 retained separately. One-time development cost is estimated at 22500 THB using hypothetical
-      hours; actual hours remain unconfirmed. Annual costs and projections remain
-      unfilled; no savings or final submission acceptance is claimed.
-    evidence_refs: [docs/c30-measurements.md, evidence/pr18/c30-measurements.yml, evidence/cost-benefit.yml, evidence/pr18/acceptance.yml]
+      timing pair, with Run 2 retained separately. One-time development cost is calculated at 22500 THB using team-confirmed
+      actual hours and a researched salary benchmark. Annual costs and projections remain
+      unfilled; no savings or final submission acceptance is claimed. Two subsequent
+      complete acceptance batches include new C30 pairs: 23.5555/20.31919999999553 s
+      and 7.28470000000298/21.10379999999702 s. These repeat observations remain
+      separate; the original primary timing pair is unchanged.
+    evidence_refs: [docs/c30-measurements.md, evidence/pr18/c30-measurements.yml, evidence/pr18/submission-full-runs.yml, evidence/cost-benefit.yml, evidence/pr18/acceptance.yml]
 baseline_differences: >-
   Code inspection of the retained Lesson 11 baseline shows device registration,
   home telemetry, raw/typed fields on a PostgreSQL telemetry row and manual
@@ -106,8 +109,9 @@ limitations: >-
   external broker without claiming automatic delivery of the old command. Group 10,
   the roster and F-03 identity are confirmed. Two historical external batches each
   verified 16 cases; two later human C30 pairs now pass individually. The original
-  batches are not rewritten as complete; full-run evidence consolidation remains
-  pending. One-time development cost is estimated in THB; actual member hours,
+  batches are not rewritten as complete. Fresh submission-full-02 and
+  submission-full-03 each independently verified all 17 cases, resolving the two-run
+  requirement. One-time development cost is calculated in THB from team-confirmed hours;
   annual operating costs, owner reviews and individual records remain deferred;
   draft validation does not waive final requirements. Supporting-file ZIP inclusion
   is addressed. No final generated records or release ZIP is claimed.

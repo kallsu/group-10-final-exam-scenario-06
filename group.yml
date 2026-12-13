@@ -30,7 +30,8 @@
       "requirements.txt",
       "backend-api/requirements.txt",
       "ingestion/requirements.txt",
-      "requirements-ci.txt"
+      "requirements-ci.txt",
+      "dashboard/requirements.txt"
     ],
     "sources": [
       "actuators",
@@ -44,6 +45,8 @@
       "ingestion",
       "sensors",
       "tools",
+      "dashboard",
+      "s06_simulator",
       "mqtt_connection.py",
       "registration_client.py"
     ],
