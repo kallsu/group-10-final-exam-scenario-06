@@ -1,117 +1,217 @@
 architecture: >-
-  S06 retains the Lesson 11 baseline and adds the existing supplier adapters and
-  SITE-01/SITE-02 registry. Ryuu's simulator publishes fictional telemetry through
-  MQTT; James's ingestion validates it, commits the durable SQLite raw journal,
-  then writes raw-mirror and processed PostgreSQL records. Kai's Python monitoring
-  page reads original SQL values. Kass's control page delegates to Ponha's
-  authorized controller and deterministic tick arbitration. Device commands travel
-  through MQTT; the separate device process reports state/effects and James's state
-  subscriber persists correlation. The PR 18 runner only coordinates the existing
-  fixture runner and tests; it neither publishes commands directly nor fabricates
-  reports. Current investigation handoffs use local MQTT; final external-broker
-  acceptance is not established by this record.
+  S06 retains the Lesson 11 starter and extends it with fictional SUP-A/SUP-B
+  supplier adapters, SITE-01/SITE-02 and GROUP-01. Ryuu's simulator publishes
+  normalized telemetry through MQTT at QoS 1. James's ingestion validates events,
+  commits the durable SQLite raw journal and writes raw-mirror and processed
+  PostgreSQL records. Kai's Python monitoring dashboard reads original SQL values
+  through a read-only adapter. Kass's control dashboard submits requests to Ponha's
+  authorized controller, which collects and resolves logical ticks before dispatch.
+  Devices publish separate correlated state reports and simulated effects through
+  MQTT; James's state subscriber persists those reports. The PR 18 runner coordinates
+  existing fixture tools and verification while application decisions and device
+  reports remain with their respective runtime services. Two complete acceptance runs, submission-full-02 and
+  submission-full-03, used test.mosquitto.org:1883 at QoS 1 and independently
+  verified all 17 cases in each run.
 requirements:
   - id: US-01
     implementation: >-
-      S06-C20 / R20 / X20: the SQL-backed monitoring page supports run/site/event
-      lookup and original source ID/value/unit/status/time at 390 px. Kai's F-04
-      handoff records local-broker trace and recovery observations. These are owner
-      observations. PR 18 now independently verified external C20 MQTT, raw/SQL and 390 px
-      browser trace in both corrected technical batches. Later human C30 pairs are
-      recorded separately. Two subsequent complete batches each verified all 17 cases.
-    evidence_refs: [docs/f04-investigation.md, evidence/f04-investigation.yml, dashboard/monitoring.py, docs/pr18-verification.md]
+      S06-C20 / S06-R20 / S06-X20: the SQL-backed monitoring page supports run,
+      site, sensor-field and event lookup and displays original source metadata,
+      value, unit, status and observation timestamp at a 390 px viewport. Kai's
+      F-04 investigation traced s06-trace-01 through an independent MQTT observer,
+      the raw journal, SQL raw mirror, processed SQL and browser in the initial
+      and clean local-broker runs. Later external-broker acceptance batches
+      submission-full-02 and submission-full-03 both passed C20 using isolated
+      run namespaces and recorded MQTT, storage and browser agreement.
+    evidence_refs:
+      - dashboard/monitoring.py
+      - dashboard/sql_reader.py
+      - dashboard/README.md
+      - docs/f04-investigation.md
+      - evidence/f04-investigation.yml
+      - evidence/pr18/submission-full-02-S06-C20.yml
+      - evidence/pr18/submission-full-03-S06-C20.yml
   - id: US-02
     implementation: >-
-      S06-C05/R05/X05 uses SUP-A/SUP-B normalization. S06-C06/R06/X06 uses GROUP-01
-      across both sites, controller candidates and actual per-device reports. The
-      native supplier/device/control tests and control browser suite exercise these
-      interfaces. PR 18 recorded two public-broker control browser passes, but
-      these are not two complete clean scenario acceptance runs.
-    evidence_refs: [docs/device-gateway.md, docs/control-dashboard-11.md, tests/test_s06_simulator.py, tests/test_control_dashboard_browser.cjs, docs/pr18-verification.md]
+      S06-C05 / S06-R05 / S06-X05 normalizes SUP-A and SUP-B input into a common
+      typed event contract while retaining source information. S06-C06 / S06-R06 /
+      S06-X06 targets GROUP-01 across both registered sites and presents individual
+      device reports through the authorized controller and control dashboard.
+      Supplier, device and control tests exercise these contracts. The control
+      browser verification passed at 390 px and 1440 px, and both complete
+      external-broker acceptance batches passed C05 and C06.
+    evidence_refs:
+      - docs/device-gateway.md
+      - docs/control-dashboard-11.md
+      - tests/test_s06_simulator.py
+      - tests/test_control_dashboard_browser.cjs
+      - evidence/pr18/browser-02.yml
+      - evidence/pr18/submission-full-02-S06-C05.yml
+      - evidence/pr18/submission-full-02-S06-C06.yml
+      - evidence/pr18/submission-full-03-S06-C05.yml
+      - evidence/pr18/submission-full-03-S06-C06.yml
   - id: US-03
     implementation: >-
-      C01-C04/R01-R04/X01-X04 retain original 31 deg C, 75 percent RH, Boolean
-      motion and 1200 W separately from actual device effects of 29 deg C,
-      70 percent RH, lighting state and 900 W. C07/R07/X07 and C08/R08/X08 use
-      backend UTC schedule and the 59/60-second vacancy boundary. PR 18 delegates
-      those checks to unchanged owner interfaces and verified both corrected external
-      technical batches; no backend rule logic is reimplemented.
-    evidence_refs: [docs/controller-10.md, tests/test_s06_device.py, tests/test_s06_automation.py, tests/test_dashboard_sql.py]
+      S06-C01-C04 / S06-R01-R04 / S06-X01-X04 retain the original readings of
+      31 deg C, 75 percent RH, Boolean motion and 1200 W separately from the
+      simulated device effects of 29 deg C, 70 percent RH, lighting state and
+      900 W. S06-C07 / S06-R07 / S06-X07 checks the UTC schedule, including the
+      OFF action at 18:00 UTC. S06-C08 / S06-R08 / S06-X08 checks vacancy lighting
+      at the 59/60-second boundary. Automation decisions remain in the controller,
+      device effects in the simulator and original readings in SQL. Both complete
+      external-broker acceptance batches passed all six cases.
+    evidence_refs:
+      - docs/controller-10.md
+      - docs/device-gateway.md
+      - tests/test_s06_device.py
+      - tests/test_s06_automation.py
+      - tests/test_dashboard_sql.py
+      - evidence/pr18/submission-full-02-S06-C01.yml
+      - evidence/pr18/submission-full-02-S06-C02.yml
+      - evidence/pr18/submission-full-02-S06-C03.yml
+      - evidence/pr18/submission-full-02-S06-C04.yml
+      - evidence/pr18/submission-full-02-S06-C07.yml
+      - evidence/pr18/submission-full-02-S06-C08.yml
+      - evidence/pr18/submission-full-03-verification.yml
   - id: US-04
     implementation: >-
-      S06-C09/R09/X09: the backend collects a complete logical tick, records both
-      candidates and dispatches the selected safety OFF. Control and history views
-      display backend selection/reason and actual correlated state. Regression
-      checks verify both arrival orders. PR 18's public-broker control browser
-      observations are recorded separately from full final acceptance.
-    evidence_refs: [docs/controller-10.md, docs/control-dashboard-11.md, tests/test_s06_tick_regressions.py, tests/test_control_dashboard_browser.cjs, docs/pr18-verification.md]
+      S06-C09 / S06-R09 / S06-X09 collects all candidates within a logical tick,
+      records both the automatic safety OFF and manual ON requests, and dispatches
+      only the selected safety OFF action. The control dashboard presents both
+      candidates, the selected command, its reason and the actual correlated
+      device reports. Regression tests cover both arrival orders. Browser checks
+      and both complete external-broker acceptance batches passed C09.
+    evidence_refs:
+      - docs/controller-10.md
+      - docs/control-dashboard-11.md
+      - tests/test_s06_tick_regressions.py
+      - tests/test_control_dashboard_browser.cjs
+      - evidence/pr18/browser-02.yml
+      - evidence/pr18/submission-full-02-S06-C09.yml
+      - evidence/pr18/submission-full-03-S06-C09.yml
   - id: US-05
     implementation: >-
-      S06-C22/R22/X22: the application server checks demo identity/group permission
-      before accepting control. The UI distinguishes collection, dispatch/PUBACK,
-      awaiting reports and actual reported state/effect; denial dispatches nothing.
+      S06-C22 / S06-R22 / S06-X22 uses server-side identity and group authorization
+      before control dispatch. Denied requests dispatch nothing. The control page
+      distinguishes accepted collection, dispatch acknowledgement, awaiting reports
+      and actual reported state/effect; command acceptance is not device confirmation.
       Identity changes clear old results and invalidate pending work. Production
-      presentation never generates state reports.
-    evidence_refs: [docs/controller-09.md, tests/test_dashboard_control.py, tests/test_control_identity_browser.cjs, docs/control-dashboard-11.md, docs/pr18-verification.md]
+      presentation does not create reports or make authorization decisions.
+      Control and identity browser checks passed, and C22 passed in both complete
+      external-broker acceptance batches.
+    evidence_refs:
+      - docs/controller-09.md
+      - docs/control-dashboard-11.md
+      - tests/test_dashboard_control.py
+      - tests/test_control_identity_browser.cjs
+      - evidence/pr18/browser-02.yml
+      - evidence/pr18/submission-full-02-S06-C22.yml
+      - evidence/pr18/submission-full-03-S06-C22.yml
   - id: US-06
     implementation: >-
-      S06-C21/R21/X21 rejects missing numerics before writes. Existing W1-W4
-      handoffs document C23-C26/R23-R26/X23-X26, including one stored duplicate,
-      raw survival and missed SQL after write failure, invalid-number rejection,
-      and safe read 503 with same-event recovery. Debugging assembly preserves
-      each owner's text and local-broker limitations. The roster and assembled F-03
-      identity are confirmed; deferred release inputs remain unfilled.
-    evidence_refs: [evidence/debugging.yml, docs/f01-investigation.md, docs/f02-investigation.md, docs/f03-investigation.md, docs/f04-investigation.md]
+      S06-C21 / S06-R21 / S06-X21 rejects missing numeric values before storage.
+      The four investigations cover S06-C23-C26 / S06-R23-R26 / S06-X23-X26:
+      F-01 (Ryuu) verifies duplicate delivery produces one stored reading and one
+      effect; F-02 (James) verifies raw retention during SQL write interruption,
+      the original event remaining missed after restoration without replay, and
+      successful processing of a fresh event; F-03 (Ponha) verifies invalid numeric
+      rejection before raw or SQL writes; F-04 (Kai) verifies safe HTTP 503 and
+      recovery of the same event after SQL read restoration. The original owner
+      investigations retain their local-broker conditions and scoped recovery
+      records. The updated debugging record links subsequent external-broker
+      acceptance evidence. Both complete acceptance batches passed C21 and C23-C26.
+    evidence_refs:
+      - evidence/debugging.yml
+      - docs/f01-investigation.md
+      - evidence/f02-investigation.yml
+      - evidence/f03-investigation.yml
+      - evidence/f04-investigation.yml
+      - evidence/pr18/submission-full-02-S06-C21.yml
+      - evidence/pr18/submission-full-02-S06-C23.yml
+      - evidence/pr18/submission-full-02-S06-C24.yml
+      - evidence/pr18/submission-full-02-S06-C25.yml
+      - evidence/pr18/submission-full-02-S06-C26.yml
+      - evidence/pr18/submission-full-03-verification.yml
   - id: US-07
     implementation: >-
-      S06-C30/R30/X30/X31 requires the same human operator and conditions, timing
-      task presentation to the correct safety-OFF/final-OFF answer. Kai completed
-      two later paired human stopwatch sessions. Baseline/prototype were
-      132.14280000000446/141.40469999999553 s and 17.9575/26.20229999999702 s;
-      prototype-minus-baseline was positive in both. Each pair used the same
-      operator and matching viewport; viewport width changed between sessions.
-      Correct selections and actual OFF reports are retained; the operator supplied
-      the power-rule explanation after both timed pairs. Run 1 is the primary cost
-      timing pair, with Run 2 retained separately. One-time development cost is calculated at 22500 THB using team-confirmed
-      actual hours and a researched salary benchmark. Annual costs and projections remain
-      unfilled; no savings or final submission acceptance is claimed. Two subsequent
-      complete acceptance batches include new C30 pairs: 23.5555/20.31919999999553 s
-      and 7.28470000000298/21.10379999999702 s. These repeat observations remain
-      separate; the original primary timing pair is unchanged.
-    evidence_refs: [docs/c30-measurements.md, evidence/pr18/c30-measurements.yml, evidence/pr18/submission-full-runs.yml, evidence/cost-benefit.yml, evidence/pr18/acceptance.yml]
+      S06-C30 / S06-R30 / S06-X30 / S06-X31 compares manual backend-record lookup
+      with prototype dashboard-history lookup on the same conflict/report dataset
+      within each pair. Kai operated both methods, identifying safety OFF as the
+      winning command and OFF as the actual final state at both sites. The primary
+      baseline/prototype times were 132.14280000000446 and 141.40469999999553 s,
+      giving prototype minus baseline of 9.261899999991073 s. The separate repeat
+      recorded 17.9575 and 26.20229999999702 s. The two subsequent complete acceptance
+      batches recorded additional pairs of 23.5555/20.31919999999553 s and
+      7.28470000000298/21.10379999999702 s. All pairs remain separate; the primary
+      cost comparison is unchanged and no general savings claim is made. The
+      economic development cost is 22500 THB, calculated from 120 team-lead-confirmed
+      person-hours at 187.50 THB/hour using the documented salary benchmark and
+      160-hour monthly conversion assumption. Annual operating costs and financial
+      projections are not quantified because supporting inputs are unavailable.
+      The two complete acceptance batches each passed all 17 cases with distinct
+      namespaces. All five AI-use files and five individual reflections are committed.
+    evidence_refs:
+      - docs/c30-measurements.md
+      - docs/development-cost-estimate.md
+      - evidence/cost-benefit.yml
+      - evidence/pr18/c30-measurements.yml
+      - evidence/pr18/human-c30-run1-S06-C30.yml
+      - evidence/pr18/human-c30-run2-S06-C30.yml
+      - evidence/pr18/submission-full-02-S06-C30.yml
+      - evidence/pr18/submission-full-03-S06-C30.yml
+      - evidence/pr18/submission-full-runs.yml
+      - evidence/pr18/submission-full-02-verification.yml
+      - evidence/pr18/submission-full-03-verification.yml
 baseline_differences: >-
-  Code inspection of the retained Lesson 11 baseline shows device registration,
-  home telemetry, raw/typed fields on a PostgreSQL telemetry row and manual
-  actuator controls. S06 adds supplier normalization, multi-site grouping,
-  separate durable raw journaling, authorized ticks, schedule/vacancy/power
-  arbitration, separate device reports and the Python dashboard. A same-input
-  baseline/prototype end-to-end starter comparison has not been supplied. The
-  separate C30 measurements compare manual backend-record lookup with dashboard
-  history lookup on the same input within each pair. They do not time the entire
-  Lesson 11 application. Neither code inspection nor those timings claim savings.
-startup_refs: [evidence/pr18/live-continuation-summary.yml, README.md, docs/pr18-reproducibility.md, docs/recovery-13.md, docs/pr18-verification.md]
+  Code inspection of the retained Lesson 11 baseline identifies device registration,
+  home telemetry, raw and typed fields on a PostgreSQL telemetry row and manual
+  actuator controls. S06 adds supplier normalization, multi-site grouping, separate
+  durable raw journaling, authorized ticks, schedule/vacancy/power arbitration,
+  separate correlated device reports and a SQL-backed Python dashboard. The S06
+  extension was demonstrated through the recorded acceptance cases. An executed
+  end-to-end comparison of the unmodified Lesson 11 starter and S06 using the same
+  fixture has not been identified in the inspected evidence. The measured C30
+  comparison instead evaluates manual backend-record lookup and dashboard-history
+  lookup on the same conflict/report dataset within each pair. It does not measure
+  the complete Lesson 11 application or establish general performance savings.
+startup_refs:
+  - README.md
+  - docs/runtime-foundation.md
+  - dashboard/README.md
+  - docs/control-dashboard-11.md
+  - docs/recovery-13.md
+  - docs/pr18-reproducibility.md
+  - docs/pr18-verification.md
+  - docs/submission-verification.md
+  - evidence/pr18/submission-clean-environment.yml
+  - evidence/pr18/submission-full-runs.yml
 responsible_data_handling: >-
-  Use only fictional sites, suppliers, demo actors and readings. The public MQTT
-  broker is unauthenticated test transport: publish no real identities, credentials
-  or protected information. Credentials stay in server configuration or control
-  authorization headers, not captured URLs/payloads. Command permission is enforced
-  at the backend; read-only services and the teaching dashboard are loopback
-  interfaces, not a new authenticated public deployment. Readings, source IDs,
-  timestamps, command IDs, demo actor references and reported effects are retained
-  for traceability. Run-scoped reset deletes only the selected run's journal/SQL
-  records; retention has no automatic expiry. Dispose of isolated runtime data
-  when reviewed and no longer needed. Real PDPA access/correction/deletion requests
-  and a real retention period require a designated human process before any real
-  deployment; this prototype does not implement or claim that process.
+  Use only fictional sites, suppliers, demo actors and readings. The unauthenticated
+  public MQTT broker is test transport; no real identities, credentials or protected
+  information are published. Credentials remain in server configuration or control
+  authorization headers and are excluded from captured URLs, payloads and logs.
+  Command permission is enforced at the backend. Read-only services and the teaching
+  dashboard use loopback interfaces rather than a public authenticated deployment.
+  Readings, source IDs, timestamps, command IDs, demo actor references and actual
+  reports are retained for traceability. Run-scoped reset deletes only the selected
+  run's journal and SQL records. Retention has no automatic expiry; isolated runtime
+  data should be disposed of when no longer needed. A real deployment would require
+  a defined retention period and designated human process for applicable PDPA access,
+  correction and deletion requests; these are not implemented in this synthetic
+  prototype.
 limitations: >-
-  Submission readiness remains blocked. The automatic offline-session regression
-  still fails; the approved explicit operator-recovery path passed twice on the
-  external broker without claiming automatic delivery of the old command. Group 10,
-  the roster and F-03 identity are confirmed. Two historical external batches each
-  verified 16 cases; two later human C30 pairs now pass individually. The original
-  batches are not rewritten as complete. Fresh submission-full-02 and
-  submission-full-03 each independently verified all 17 cases, resolving the two-run
-  requirement. One-time development cost is calculated in THB from team-confirmed hours;
-  annual operating costs, owner reviews and individual records remain deferred;
-  draft validation does not waive final requirements. Supporting-file ZIP inclusion
-  is addressed. No final generated records or release ZIP is claimed.
+  The original local investigations and incomplete historical acceptance attempts
+  remain preserved. Subsequent external-broker batches submission-full-02 and
+  submission-full-03 each verified all 17 cases with zero failed or blocked cases.
+  The automatic offline-session regression remains a documented limitation; explicit
+  fresh authorized operator recovery passed twice on the external broker without
+  claiming automatic delivery or replay of the old command. The same-input executed
+  Lesson 11 starter comparison is not established by the inspected evidence. The
+  C30 timings retain prior familiarity, baseline-first ordering and viewport context;
+  the operator explanation was supplied after timed submissions. Development hours
+  are team-lead-confirmed rather than independently timesheeted. Annual operating
+  costs, benefits and payback remain unquantified. The team manually reviews
+  implementation changes, test outputs and supporting evidence, including work
+  assisted by AI. Individual AI-use records and reflections are maintained
+  separately from this group technical record. Final packaging is tracked through
+  the repository submission workflow.
