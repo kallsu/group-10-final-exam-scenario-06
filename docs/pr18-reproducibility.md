@@ -1,5 +1,10 @@
 # PR 18 reproducibility and submission preparation
 
+Current cost update: [the development estimate](development-cost-estimate.md) records
+22,500 THB using hypothetical hours, pending member confirmation. Annual operating
+costs remain unknown. Earlier statements about deferred costs describe the prior
+state; owner reviews and individual records remain deferred.
+
 This is Kass's evidence coordination layer. It consumes the PR 12 runner/reset,
 PR 13 recovery tool, PR 14-17 investigation records, and each owner's native
 tests. Backend schemas, policies, decisions, publishing, fixtures and fault logic

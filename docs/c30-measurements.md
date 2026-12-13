@@ -78,10 +78,11 @@ work before final acceptance.
 
 Group 10's roster and F-03 identity are confirmed. Explicit operator recovery
 is verified in its separate investigation; automatic offline broker delivery
-is still not claimed fixed. Development hours, sourced costs/currency, owner
-reviews and individual records remain deferred. The final cost schema still
-requires cost-input fields, so adding these timings alone does not make strict
-submission validation pass. Do not substitute zero or invent sources.
+is still not claimed fixed. The [development cost estimate](development-cost-estimate.md) records 22,500 THB
+as an economic estimate using hypothetical hours. Actual member hours, annual
+operating costs, owner reviews and individual records remain unconfirmed or deferred.
+Cost objects now distinguish the estimate from unknown annual costs; schema
+validation does not establish final submission readiness.
 
 See [the current readiness summary](../evidence/pr18/readiness-c30.yml). Final
 generated records and the release ZIP must come from an approved merged revision

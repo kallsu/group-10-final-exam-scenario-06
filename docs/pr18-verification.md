@@ -1,5 +1,10 @@
 # PR 18 observed verification and remaining gates
 
+Current cost update: [the development estimate](development-cost-estimate.md) records
+22,500 THB using hypothetical hours, pending member confirmation. Annual operating
+costs remain unknown. Earlier statements about deferred costs describe the prior
+state; owner reviews and individual records remain deferred.
+
 ## Current C30 measurements after merge
 
 PR #24 was merged as `15faa1d`. Kai subsequently completed two paired human C30

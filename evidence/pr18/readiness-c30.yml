@@ -7,6 +7,7 @@ completed:
   - Raw captures and 390 px automated screenshots match the isolated session byte-for-byte.
   - Run 1 timings populate the primary cost-benefit comparison; Run 2 remains separate.
   - Both differences are positive; no time savings or monetary benefit is claimed.
+  - Estimated one-time economic development cost is 22500 THB; no cash payment is claimed.
   - Group roster and assembled F-03 identity are confirmed in merged main.
   - Explicit operator recovery is separately verified; automatic offline delivery is not claimed fixed.
 validation:
@@ -15,13 +16,11 @@ validation:
   draft_cost_schema_and_arithmetic: pass
   group_answer_schema_and_references: pass
   debugging_schema_and_references: pass
-  strict_cost_schema: blocked
-  strict_cost_errors:
-    - "'one_time_cost' is a required property"
-    - "'annual_operating_cost' is a required property"
+  strict_cost_schema: pass
+  strict_cost_errors: []
 deferred:
-  - Development hours
-  - Sourced one-time and operating costs, currency, and monetary projection inputs
+  - Member confirmation of actual development hours; 120 person-hours are hypothetical
+  - Sourced annual operating costs and monetary projection inputs
   - Owner reviews
   - Individual submission records
 remaining_release_work:
@@ -39,4 +38,5 @@ evidence_refs:
   - evidence/pr18/c30-verification.yml
   - evidence/pr18/acceptance.yml
   - evidence/cost-benefit.yml
+  - docs/development-cost-estimate.md
   - docs/pr18-operator-recovery.md
