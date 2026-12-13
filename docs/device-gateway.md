@@ -1,10 +1,8 @@
 # Device and gateway (W1)
 
-Planned PR 02, PR 07 and PR 12. Owner: Ryuu (Thu Ya Aung). This document is the contract between the device simulator (Ryuu), ingestion (James), the controller (Ponha) and the dashboards (Kai, Kass). Please review it, especially the points in the last section.
+Planned PR 02, PR 07, PR 12 and PR 14. Owner: Ryuu (Thu Ya Aung). This document is the contract between the device simulator (Ryuu), ingestion (James), the controller (Ponha) and the dashboards (Kai, Kass). Please review it, especially the points in the last section.
 
-PR 02 added the fictional registry, the SUP-A and SUP-B adapters, the S06 MQTT transport, a fixture injection command and an independent observer. PR 07 added the simulated devices: command subscription, the four device effects, separate state reports and duplicate command protection. PR 12 adds a repeatable fixture runner with its own independent capture, and a scoped reset that deletes one run's stored data. None of them changes a Lesson 11 starter file, Compose, a Dockerfile or `group.yml`. Later W1 work:
-
-- PR 14: F-01 duplicate investigation (S06-C23).
+PR 02 added the fictional registry, the SUP-A and SUP-B adapters, the S06 MQTT transport, a fixture injection command and an independent observer. PR 07 added the simulated devices: command subscription, the four device effects, separate state reports and duplicate command protection. PR 12 added a repeatable fixture runner with its own independent capture, and a scoped reset that deletes one run's stored data. None of them changes a Lesson 11 starter file, Compose, a Dockerfile or `group.yml`. PR 14 records the F-01 duplicate investigation (S06-C23) in [f01-investigation.md](f01-investigation.md) and changes no code.
 
 ## Files
 
