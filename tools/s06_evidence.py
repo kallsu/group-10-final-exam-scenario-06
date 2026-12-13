@@ -80,8 +80,9 @@ def execute(args, *, cwd=ROOT, timeout=240):
         output, code, status = type(error).__name__, None, 'blocked'
     output = redact(output)
     tests = re.search(r'Ran (\d+) tests?', output)
-    skips = re.search(r'OK \(skipped=(\d+)\)', output)
-    if status == 'pass' and skips:
+    skips = re.search(r'^(?:OK|FAILED) \([^\r\n)]*\bskipped=(\d+)[^\r\n)]*\)\s*$',
+                      output, re.MULTILINE)
+    if status == 'pass' and skips and int(skips[1]) > 0:
         status = 'pass_with_skips'
     return {'command': [redact(str(item)) for item in args], 'started_at_utc': started,
             'finished_at_utc': utcnow(), 'elapsed_seconds': round(time.monotonic() - clock, 3),
@@ -190,15 +191,34 @@ def broker_probe(timeout):
     ready = threading.Event()
     run_id = 'pr18-probe-' + uuid4().hex
     host, port = transport.broker()
+    topics = transport.observer_topics(run_id)
     result = {'record_type': 'PR 18 broker subscription probe, not scenario evidence',
               'run_id': run_id, 'host': host, 'port': port, 'started_at_utc': utcnow(),
-              'fixture_published': False, 'status': 'blocked', 'error_type': None}
+              'fixture_published': False, 'status': 'blocked', 'error_type': None,
+              'granted_qos': None, 'subscription_diagnostic': 'No SUBACK received before the deadline.'}
+
+    def subscribed(client, userdata, mid, reason_codes, properties):
+        # Paho v2 supplies ReasonCode objects; older representations use integers.
+        # Never include broker-supplied strings/properties in the diagnostic.
+        codes = reason_codes if isinstance(reason_codes, (list, tuple)) else []
+        values = [getattr(code, 'value', code) for code in codes]
+        result['granted_qos'] = [value if type(value) is int else None for value in values]
+        if len(values) != len(topics):
+            result['subscription_diagnostic'] = (
+                f'Expected {len(topics)} QoS 1 subscription grants; received {len(values)}.')
+        elif any(type(value) is not int or value != 1 for value in values):
+            result['subscription_diagnostic'] = 'SUBACK did not grant QoS 1 for every requested subscription.'
+        else:
+            result['subscription_diagnostic'] = None
+        ready.set()
+
     connection = None
     try:
         connection = transport.connect(run_id, 'pr18-probe', timeout=timeout,
-            on_connect=lambda client: client.subscribe([(topic, 1) for topic in transport.observer_topics(run_id)]),
-            on_subscribe=lambda *_: ready.set())
-        result['status'] = 'pass' if ready.wait(timeout) else 'blocked'
+            on_connect=lambda client: client.subscribe([(topic, 1) for topic in topics]),
+            on_subscribe=subscribed)
+        if ready.wait(timeout) and result['subscription_diagnostic'] is None:
+            result['status'] = 'pass'
     except (OSError, ValueError) as error:
         result['error_type'] = type(error).__name__
     finally:

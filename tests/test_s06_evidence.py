@@ -64,6 +64,23 @@ class EvidenceTests(unittest.TestCase):
         missing=evidence.execute(['nonexistent-s06-evidence-test-executable'])
         self.assertEqual(missing['status'],'blocked')
 
+    def test_failed_unittest_summaries_preserve_skips_and_failure_status(self):
+        for failure in ('self.fail("synthetic failure")', 'raise RuntimeError("synthetic error")'):
+            with self.subTest(failure=failure):
+                script = ('import unittest\n'
+                    'class Cases(unittest.TestCase):\n'
+                    '    def test_failure(self):\n'
+                    f'        {failure}\n'
+                    '    @unittest.skip("synthetic skip")\n'
+                    '    def test_skip(self): pass\n'
+                    'unittest.main()\n')
+                record = evidence.execute([sys.executable, '-c', script])
+                self.assertEqual(record['exit_code'], 1)
+                self.assertEqual(record['status'], 'fail')
+                self.assertEqual(record['tests_run'], 2)
+                self.assertEqual(record['tests_skipped'], 1)
+                self.assertIn('FAILED (', record['output'])
+
     def test_cost_difference_retains_both_signs_and_unknowns(self):
         self.assertEqual(evidence.timing_difference(60,40),-20)
         self.assertEqual(evidence.timing_difference(40,60),20)
@@ -99,6 +116,63 @@ class EvidenceTests(unittest.TestCase):
         blockers='\n'.join(report['blockers'])
         for phrase in ('cost-benefit.yml','debugging.yml','starter roster','external-broker','ZIP policy'):
             self.assertIn(phrase,blockers)
+
+
+class BrokerProbeTests(unittest.TestCase):
+    def probe(self, grants, *, notify=True):
+        from s06_simulator import transport
+        connection = Mock()
+        def connect(*args, **kwargs):
+            kwargs['on_connect'](connection.client)
+            if notify:
+                kwargs['on_subscribe'](connection.client, None, 1, grants, None)
+            return connection
+        with patch.object(transport, 'connect', side_effect=connect), patch.object(
+                transport, 'broker', return_value=('synthetic-broker', 1883)):
+            result = evidence.broker_probe(.01)
+        connection.client.subscribe.assert_called_once_with(
+            [(topic, 1) for topic in transport.observer_topics(result['run_id'])])
+        connection.stop.assert_called_once_with()
+        connection.client.publish.assert_not_called()
+        self.assertFalse(result['fixture_published'])
+        return result
+
+    def test_pass_requires_all_expected_qos_one_grants(self):
+        from paho.mqtt.packettypes import PacketTypes
+        from paho.mqtt.reasoncodes import ReasonCode
+        for grants in ([1, 1, 1], [ReasonCode(PacketTypes.SUBACK, identifier=1) for _ in range(3)]):
+            with self.subTest(grants=grants):
+                result = self.probe(grants)
+                self.assertEqual(result['status'], 'pass')
+                self.assertEqual(result['granted_qos'], [1, 1, 1])
+                self.assertIsNone(result['subscription_diagnostic'])
+
+    def test_rejected_or_unexpected_grants_stay_blocked(self):
+        from paho.mqtt.packettypes import PacketTypes
+        from paho.mqtt.reasoncodes import ReasonCode
+        for grants in ([1, 128, 1], [ReasonCode(PacketTypes.SUBACK, identifier=128)] * 3,
+                       [1, 0, 1], [1, 2, 1], [1, 1, 1, 1], [True, 1, 1], [1, '1', 1]):
+            with self.subTest(grants=grants):
+                result = self.probe(grants)
+                self.assertEqual(result['status'], 'blocked')
+                self.assertTrue(result['subscription_diagnostic'])
+
+    def test_partial_or_missing_grants_stay_blocked(self):
+        for grants in ([1, 1], [], None):
+            with self.subTest(grants=grants):
+                result = self.probe(grants)
+                self.assertEqual(result['status'], 'blocked')
+                self.assertIn('Expected 3', result['subscription_diagnostic'])
+        missing = self.probe(None, notify=False)
+        self.assertEqual(missing['status'], 'blocked')
+        self.assertIsNone(missing['granted_qos'])
+        self.assertIn('No SUBACK', missing['subscription_diagnostic'])
+
+    def test_malformed_broker_values_do_not_leak_into_diagnostics(self):
+        result = self.probe([1, 'Bearer private-token', 1])
+        self.assertEqual(result['status'], 'blocked')
+        self.assertEqual(result['granted_qos'], [1, None, 1])
+        self.assertNotIn('private-token', str(result))
 
 
 if __name__=='__main__': unittest.main()
