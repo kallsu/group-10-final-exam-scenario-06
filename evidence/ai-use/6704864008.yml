@@ -1,0 +1,338 @@
+student_id: "6704864008"
+entries:
+
+  - id: AI-PR03
+    date_utc: "2026-12-10T02:52:24Z"
+    task_ref: |-
+      Planned PR 03 / GitHub PR #4 — raw and processed SQL schemas, migrations, typed data
+      interfaces and fixtures
+    tool: Codex desktop coding agent with terminal and browser tools
+    purpose: |-
+      Summary of AI assistance for this PR: planning, implementation or investigation,
+      debugging, tests and documentation.
+
+      AI-generated schema, migration, typed contracts, fixtures, tests and documentation,
+      followed by SQL verification.
+    prompt_excerpt: |-
+      Initial task request (shortened):
+      only complete PR 03, which is my (James's) assigned task at the current stage.
+
+      Pull the latest code from main and implement only the raw and processed SQL schemas,
+      migrations, data interfaces and typed fixtures required for PR 03. Follow the existing
+      project structure and acceptance criteria.
+
+      Do not complete my other assigned PRs, modify my teammates' contributions or add any
+      evidence files yet.
+
+      Use feature/ingestion-storage-03 as my branch.
+
+      Run the relevant tests before committing. Ask for my approval before any major action,
+      such as naming, branch creation, committing, pushing or creating a PR. Never merge the
+      PR yourself.
+
+      Implementation/investigation approval (shortened):
+      Approved. Create the clean checkout and feature/ingestion-storage-03 branch from latest
+      main, then implement only PR 03 and run the relevant tests. Ask me before committing,
+      pushing or creating the PR.
+      Never push to main
+    response_excerpt: |-
+      The migration and typed contracts are in place. They preserve the four original reading
+      types, supplier payloads and IDs, timestamps, and acceptance status, with separate raw
+      and processed records.
+    decision: adopted
+    reason: |-
+      I accepted the bounded implementation after the reported checks and separately approved
+      its commit and publication. Separate raw and processed transactions allow a processed
+      rollback without deleting accepted raw data.
+    output_used: |-
+      Six new files in https://github.com/kallsu/group-10-final-exam-scenario-06/pull/4;
+      commit https://github.com/kallsu/group-10-final-exam-scenario-06/commit/57f0ff9.
+
+      Commit 57f0ff9 on feature/ingestion-storage-03; actual GitHub PR #4.
+    verification_method: |-
+      The coding agent applied the migration to disposable PostgreSQL 18.6 and checked repeat
+      initialization, existing-schema upgrade, original-value round trips, supplier metadata,
+      duplicate/run isolation and SQL constraints. The documented command is python -m
+      unittest tests.test_s06_storage -v with S06_STORAGE_TEST_DATABASE_URL set for SQL
+      checks.
+    verification_result: |-
+      Historical record: 9 PR 03 tests passed; full Python suite 150 run, 3 skipped; frontend
+      10 passed. The retained pr03-python-tests.log independently records 150 run, OK (3
+      skipped). No new application tests were run to write this evidence.
+    evidence_refs:
+      - database/s06_003_storage.sql
+      - ingestion/s06_data.py
+      - ingestion/s06_schema.py
+      - ingestion/s06_fixtures.py
+      - tests/test_s06_storage.py
+      - docs/ingestion-storage-03.md
+    limitations: |-
+      This entry groups the available planning, implementation/investigation, clarification
+      and publishing records for planned PR 03. It is a summary of multiple interactions, not
+      one complete prompt/response exchange. date_utc is the recorded
+      implementation/investigation turn start in UTC, not the time of every edit, reply or
+      test. Excerpts are shortened and whitespace-normalized. The exact historical model was
+      not independently established. The coding agent generated the implementation/evidence
+      and executed the recorded commands; I supplied the documented scope decisions and
+      approvals.
+
+      The SQL/contract result is a historical chat-reported result. pr03-python-tests.log is a
+      retained local development log, not a committed evidence reference. Temporary typed
+      fixtures do not establish end-to-end acceptance.
+
+  - id: AI-PR05
+    date_utc: "2026-12-10T08:41:10Z"
+    task_ref: |-
+      Planned PR 05 / GitHub PR #6 — MQTT ingestion, UTF-8 JSON validation, durable raw
+      storage, deduplication and SQL processing
+    tool: Codex desktop coding agent with terminal and browser tools
+    purpose: |-
+      Summary of AI assistance for this PR: planning, implementation or investigation,
+      debugging, tests and documentation.
+
+      AI-generated subscriber, strict UTF-8 JSON validation, durable journal, deduplication,
+      SQL sink, tests and operational documentation.
+    prompt_excerpt: |-
+      Initial task request (shortened):
+      Implement only the requirements for PR 05: MQTT ingestion, UTF-8 JSON parsing, event
+      validation, durable raw storage, event-ID deduplication and processing accepted events
+      into SQL. Ensure invalid events are rejected before storage, original event IDs and
+      values are preserved, duplicate records are prevented, and raw data remains available if
+      SQL writes fail.
+
+      Do not complete my other assigned PRs (08 and 15), modify my teammates' contributions or
+      add any evidence files yet.
+
+      Run the relevant tests, especially C21, before committing. Ask for my approval before
+      any major action, such as naming, branch creation, committing, pushing or creating a PR.
+      Never merge the PR yourself.
+
+      Implementation/investigation approval (shortened):
+      Approved. Create feature/ingestion-storage-05 from latest main and implement only PR 05
+      as proposed, including the SQLite raw journal. Run the relevant tests, especially C21.
+      Ask me before committing, pushing or creating the PR. Never push to main.
+    response_excerpt: |-
+      The pipeline now validates each message before writing, commits accepted JSON to SQLite,
+      then writes the raw and processed PostgreSQL rows in separate transactions. Duplicate
+      run/event IDs are logged and skipped.
+    decision: adopted
+    reason: |-
+      I accepted the implementation and explicitly approved committing after the test report.
+      The original run/event identity is retained; exact redelivery must not overwrite the
+      first accepted payload or create a second SQL record.
+    output_used: |-
+      Seven new files in https://github.com/kallsu/group-10-final-exam-scenario-06/pull/6;
+      commit https://github.com/kallsu/group-10-final-exam-scenario-06/commit/1f1458d.
+
+      Commit 1f1458d on feature/ingestion-storage-05; actual GitHub PR #6.
+    verification_method: |-
+      The coding agent ran python -m unittest tests.test_s06_ingestion tests.test_s06_storage
+      -v against a disposable SQL service and local MQTT broker, including the opt-in live
+      subscriber test. Tests cover malformed input, C21/no raw or SQL rows, Boolean/numeric
+      distinction, decimal precision, duplicates across restart, concurrent acceptance and SQL
+      failures.
+    verification_result: |-
+      Historical final integration log: 32 tests run, OK. Full regression log: 179 run, OK (4
+      skipped). Frontend: 10 passed in the recorded handoff. Public-broker connection attempts
+      failed before subscription; successful live MQTT assertions used the isolated local
+      broker.
+    evidence_refs:
+      - ingestion/s06_validation.py
+      - ingestion/s06_raw_store.py
+      - ingestion/s06_pipeline.py
+      - ingestion/s06_sql_store.py
+      - ingestion/s06_main.py
+      - tests/test_s06_ingestion.py
+      - docs/ingestion-storage-05.md
+    limitations: |-
+      This entry groups the available planning, implementation/investigation, clarification
+      and publishing records for planned PR 05. It is a summary of multiple interactions, not
+      one complete prompt/response exchange. date_utc is the recorded
+      implementation/investigation turn start in UTC, not the time of every edit, reply or
+      test. Excerpts are shortened and whitespace-normalized. The exact historical model was
+      not independently established. The coding agent generated the implementation/evidence
+      and executed the recorded commands; I supplied the documented scope decisions and
+      approvals.
+
+      Successful live MQTT checks used a local broker; public-broker delivery remained
+      unverified. Already-journaled raw-only events have no automatic SQL replay.
+
+  - id: AI-PR08
+    date_utc: "2026-12-11T06:38:47Z"
+    task_ref: |-
+      Planned PR 08 / GitHub PR #10 — actual device-state ingestion, persistence, command
+      correlation/history, read adapters and safe HTTP 503
+    tool: Codex desktop coding agent with terminal and browser tools
+    purpose: |-
+      Summary of AI assistance for this PR: planning, implementation or investigation,
+      debugging, tests and documentation.
+
+      AI-generated state migrations, report validation/subscriber, history/read adapters, API,
+      tests and documentation; explicit adaptation to reused report IDs.
+    prompt_excerpt: |-
+      Initial task request (shortened):
+      Implement only the requirements for PR 08:
+
+      - Ingestion of actual device state reports.
+      - State persistence and command-to-state-report correlation.
+      - Command history and per-device read interfaces.
+      - Read adapters for the monitoring and control dashboards.
+      - Safe HTTP 503 responses when SQL reads are interrupted.
+
+      Ensure actual device reports are correctly correlated, original readings remain separate
+      from simulated effects, and the read interfaces work correctly after SQL service
+      restoration.
+
+      Do not implement PR 15, modify my teammates' contributions, implement dashboard
+      presentation or add any evidence files yet.
+
+      Run the relevant tests, particularly state correlation, command history, SQL persistence
+      and HTTP 503 error handling.
+
+      Implementation/investigation approval (shortened):
+      Approved. Create feature/ingestion-storage-08 from latest main and implement only PR 08
+      as proposed. Run the relevant tests, then ask me before committing, pushing or creating
+      the PR. Never push to main or merge.
+
+      My answer to the report-version clarification:
+      Yes, retain distinct versions (Recommended)
+    response_excerpt: |-
+      The schema and read service are in place. Command records and received reports are
+      stored separately; reads distinguish matched, unmatched, and mismatched reports.
+      Rejected reports do not replace the latest applied actuator snapshot.
+    decision: adapted
+    reason: |-
+      I approved the persistence/read-service scope and, after the agent raised reused
+      rejection/applied report IDs, explicitly chose distinct immutable report versions. Exact
+      redeliveries remain deduplicated; later applied payloads must not be suppressed by
+      earlier rejected payloads. Authorization, dispatch and dashboard presentation stayed
+      with their owners.
+    output_used: |-
+      Twelve new files in https://github.com/kallsu/group-10-final-exam-scenario-06/pull/10;
+      commit https://github.com/kallsu/group-10-final-exam-scenario-06/commit/c2919a3. The
+      stored report ID remains unchanged; payload_hash separates versions.
+
+      Commit c2919a3 on feature/ingestion-storage-08; actual GitHub PR #10.
+    verification_method: |-
+      The coding agent ran python -m unittest tests.test_s06_state -v with SQL, actual device
+      MQTT and dedicated SQL restart opt-ins enabled. Checks cover pending/mismatched
+      correlation, immutable versions, history metadata, concurrent duplicates, original
+      readings versus effects, API filtering and same-record recovery after SQL service
+      restart.
+    verification_result: |-
+      Retained final state log: 18 tests run, OK, including actual PR 07 device reports and
+      SQL stop/start recovery. Full regression: 223 run, OK (9 skipped); frontend 10 passed in
+      the handoff. Public broker timed out before subscription. These were agent-executed
+      checks; I do not claim manual browser/device testing.
+    evidence_refs:
+      - database/s06_008_state.sql
+      - ingestion/s06_state_store.py
+      - ingestion/s06_state_validation.py
+      - ingestion/s06_state_main.py
+      - ingestion/s06_read_store.py
+      - ingestion/s06_read_api.py
+      - tests/test_s06_state.py
+      - docs/ingestion-storage-08.md
+    limitations: |-
+      This entry groups the available planning, implementation/investigation, clarification
+      and publishing records for planned PR 08. It is a summary of multiple interactions, not
+      one complete prompt/response exchange. date_utc is the recorded
+      implementation/investigation turn start in UTC, not the time of every edit, reply or
+      test. Excerpts are shortened and whitespace-normalized. The exact historical model was
+      not independently established. The coding agent generated the implementation/evidence
+      and executed the recorded commands; I supplied the documented scope decisions and
+      approvals.
+
+      Actual-device MQTT and SQL stop/start checks passed locally; public-broker subscription
+      remained unverified. These checks do not claim the later F-04 final phone/browser
+      evidence.
+
+  - id: AI-PR15
+    date_utc: "2026-12-13T05:39:12Z"
+    task_ref: |-
+      Planned PR 15 / GitHub PR #21 — W2 F-02 SQL write-failure investigation, recovery and
+      C24 / AC14 evidence
+    tool: Codex desktop coding agent with terminal and browser tools
+    purpose: |-
+      Summary of AI assistance for this PR: planning, implementation or investigation,
+      debugging, tests and documentation.
+
+      AI-operated fault/recovery exercise, diagnosis, evidence capture, clean rerun, test
+      execution and investigation documentation.
+    prompt_excerpt: |-
+      Initial task request (shortened):
+      Only complete PR 15 — W2: F-02 SQL Write Failure Investigation (C24 / AC14).
+
+      - Trigger SQL write failure using the existing fault and recovery tools.
+      - Verify that the raw event survives while the processed SQL record is absent.
+      - Capture actual MQTT observations, SQL queries, error logs and failure diagnosis.
+      - Restore SQL writes and requery the original failed event ID.
+      - Record the failed event as missed unless a documented retry or replay successfully
+      recovers it.
+      - Inject a fresh event with a new ID and verify successful processing.
+      - Record both event IDs, run namespace, recovery steps and actual results.
+      - Perform a clean rerun, restore affected services and reset only the isolated synthetic
+      run.
+      - Prepare the required investigation evidence and GitHub issue/PR documentation for C24.
+
+      Ask for my approval before any major action, such as naming, branch creation, triggering
+      SQL failures, committing, pushing or creating a PR. Never merge the PR yourself.
+
+      Implementation/investigation approval (shortened):
+      Approved. Proceed with C24 and the clean rerun on feature/ingestion-storage-15. I’ll
+      provide my student ID separately. Ask before creating the issue, committing, pushing or
+      opening the PR. Never push to main. Provide PR link after done.
+    response_excerpt: |-
+      Both C24 passes completed successfully. In each pass, `s06-failure-02` remained in the
+      SQLite raw journal with no processed SQL row, including after writes were restored. It
+      was therefore recorded as **missed**, with no replay attempted. The fresh ID processed
+      successfully.
+    decision: adopted
+    reason: |-
+      I approved recording the failed event honestly as missed and later approved publication
+      of the reviewed evidence. The fresh-event success demonstrates resumed SQL processing,
+      not recovery of the original event.
+    output_used: |-
+      docs/f02-investigation.md and evidence/f02-investigation.yml in
+      https://github.com/kallsu/group-10-final-exam-scenario-06/pull/21; commit
+      https://github.com/kallsu/group-10-final-exam-scenario-06/commit/2deae8f; issue
+      https://github.com/kallsu/group-10-final-exam-scenario-06/issues/20.
+
+      Issue #20; commit 2deae8f on feature/ingestion-storage-15; actual GitHub PR #21
+      targeting main.
+    verification_method: |-
+      The coding agent interrupted only the disposable write proxy before the failed
+      publication, independently observed MQTT, queried SQLite and PostgreSQL during/after
+      failure, restored and checked the gates, injected a fresh ID, then scoped-reset and
+      repeated. It
+      compared an unrelated sentinel run before/after reset, and validated the capture against
+      actual snapshots.
+    verification_result: |-
+      Run f02-95d148be5a4a43e1, namespace 128-354/s06/f02-95d148be5a4a43e1. In both passes
+      failed ID s06-failure-02 had SQLite raw 1 / SQL raw 0 / processed 0 even after restore;
+      fresh s06-failure-02-fresh had 1 / 1 / 1 with accepted value 31 deg C. Focused tests 50
+      run, OK (3 skipped); full Python 285 run, OK (11 skipped); frontend 10 passed. Scoped
+      reset preserved the separate control run. Owned processes/containers were cleaned up.
+    evidence_refs:
+      - evidence/f02-investigation.yml
+      - docs/f02-investigation.md
+      - tools/s06_fault_proxy.py
+      - s06_simulator/runner.py
+      - s06_simulator/observe.py
+      - s06_simulator/reset.py
+      - tests/test_s06_fault_proxy.py
+      - tests/test_s06_runner.py
+    limitations: |-
+      This entry groups the available planning, implementation/investigation, clarification
+      and publishing records for planned PR 15. It is a summary of multiple interactions, not
+      one complete prompt/response exchange. date_utc is the recorded
+      implementation/investigation turn start in UTC, not the time of every edit, reply or
+      test. Excerpts are shortened and whitespace-normalized. The exact historical model was
+      not independently established. The coding agent generated the implementation/evidence
+      and executed the recorded commands; I supplied the documented scope decisions and
+      approvals.
+
+      The public-broker attempt timed out, so both passes used local Mosquitto. The repeated
+      pass reused the same namespace and fixed IDs after explicit reset, unlike the student
+      guide’s fresh-UUID guidance. The original failed event remained missed in SQL; no replay
+      or full final-submission compliance is claimed.
