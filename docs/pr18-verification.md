@@ -6,7 +6,7 @@ before this branch was created. `evidence/pr18/prerequisites.yml` retains the
 planned/actual PR mapping. All current PR 18 captures are development-tree
 observations; they are not generated records for an approved merge SHA.
 
-## Actual checks
+## Earlier checks (historical captures)
 
 On 13 December 2026 the external broker accepted a subscription probe, and Ryuu's
 runner published/independently observed `s06-trace-01` at QoS 1, retain false, in
@@ -69,12 +69,68 @@ projections remain null. No personal reflection or AI-use record is authored for
 another member. F-03's missing student ID is not inferred.
 
 The seven-story group answer is structurally valid, but the partial cost/debugging
-records cannot pass the supplied schema as they stand. The supplied validator
-and ZIP inclusion policy remain unchanged. Supporting capture/PNG/CJS references
-are currently excluded by that ZIP policy, which the audit reports explicitly.
+records cannot pass the supplied schema as they stand. At the time of those earlier captures, supporting capture/PNG/CJS references
+were excluded. The approved continuation below resolves that packaging gap and
+adds draft-only validation; default release validation stays strict.
 The public offline-session regression also remains unresolved. All 17 cases and
 two complete clean external-broker acceptance runs have **not** been certified.
 
 See `evidence/pr18/readiness-final.yml` and the checklist in
 `docs/pr18-reproducibility.md`. No release ZIP, generated merge evidence,
 commit/push or PR creation is implied by these working-tree verification records.
+
+## Continuation on 13 December 2026
+
+Corrected external-broker batches `acceptance-02` and `acceptance-03` used separate
+disposable databases (`pr18_run2` and `pr18_run3`), fresh empty namespace state per
+case and 34 distinct case namespaces. Both independently verified C01-C09 and
+C20-C26: **16 passed, 1 blocked, 0 failed** per batch. Actual original readings,
+raw/processed SQL, independent QoS-1 non-retained MQTT packets, correlated device
+reports, browser history and 390 px PNGs are retained. This continuation uses the
+real personal-access repository/service with public teaching identities; it is
+separate from the earlier test-only browser identity fixture.
+
+C08 includes both 59/60 boundaries, C09 both arrival orders, C23 one duplicate
+storage/effect, C24 missed original SQL plus fresh recovery, and C26 safe 503 plus
+same-event browser recovery. The verifier cross-checks selected command packets,
+SQL report IDs/state/effects, fixture readings and screenshot references/width.
+See `evidence/pr18/acceptance-02-verification-final.yml`,
+`evidence/pr18/acceptance-03-verification-final.yml` and
+`evidence/pr18/live-continuation-summary.yml`.
+
+The preliminary `acceptance-01` captures are retained. A coordinator single-device
+request incorrectly targeted GROUP-01, discovered at C23; this coordinator routing
+was corrected and regression-tested without changing owner implementations. That
+batch is not counted as clean. C30 prepared the real conflict/report dataset in
+both corrected batches, but received no paired stopwatch readings. The user
+requested nulls. **Neither batch is a complete 17-case clean acceptance run.**
+
+The unchanged offline-device recovery test failed again on the public broker.
+A separate protocol diagnostic restored the persistent session and received QoS-1
+grants, but received no queued message within 15 seconds. These observations do
+not establish the cause. Both captures are preserved in
+`evidence/pr18/external-recovery-03.yml` and
+`evidence/pr18/external-session-diagnostic.yml`. Ryuu was asked to investigate and
+reverify; no owner implementation was edited. Owner requests and links are in the
+continuation summary. Owner review of assembled investigations and each member's
+own required personal evidence remain pending.
+
+Approved shared changes add a separate nullable **draft** cost schema and an
+explicit `--draft` validator, plus supporting-file ZIP inclusion with private-file
+exclusions retained. The supplied final cost schema is unchanged. Default final
+validation remains blocked by truthful unknowns and missing required identity/
+personal records. The synthetic frozen/extracted ZIP test checks references; no
+release ZIP or generated merge evidence has been produced. Final artifacts must
+come from approved merged main. PR #24 remains draft.
+
+Final local checks for this continuation: 36 coordinator, independent-verifier,
+submission-contract and evidence-runner tests passed. Draft cost validation and
+supplied example validation passed. All 73 current PR18/canonical YAML records
+parsed; all 67 declared canonical/supporting references existed and were allowed
+by the approved ZIP policy. The frozen/extracted synthetic ZIP test passed.
+There are 56 actual retained 390 px PNGs across preliminary/corrected batches.
+Default final validation and the release-readiness audit remain blocked, as
+recorded in `evidence/pr18/readiness-continuation.yml`. The owned browser worker
+and disposable SQL container were stopped after capture. These continuation checks precede the approved commit/push. CI for the prior
+commit does not cover them; the PR status update records the pushed revision
+and its actual CI result separately.

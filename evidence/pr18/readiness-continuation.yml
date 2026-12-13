@@ -1,0 +1,21 @@
+record_type: PR 18 release-readiness audit
+checked_at_utc: '2026-12-13T10:28:19.130479Z'
+status: blocked
+blockers:
+- Individual ai-use records require each member; not authored on their behalf
+- Individual individual-reflections records require each member; not authored on their
+  behalf
+- 'Supplied submission validator: C:\Users\Kassandra\Documents\Codex\2026-12-12\working-repository-https-github-com-kallsu\work\repository\evidence\cost-benefit.yml:baseline.value:
+  None is not of type ''number'''
+- Two complete external-broker acceptance runs and C30 remain unverified
+- 'evidence\cost-benefit.yml:<root>: ''annual_operating_cost'' is a required property'
+- 'evidence\cost-benefit.yml:<root>: ''one_time_cost'' is a required property'
+- 'evidence\cost-benefit.yml:baseline.value: None is not of type ''number'''
+- 'evidence\cost-benefit.yml:baseline: ''kind'' is a required property'
+- 'evidence\cost-benefit.yml:baseline: ''source'' is a required property'
+- 'evidence\cost-benefit.yml:difference: None is not of type ''number'''
+- 'evidence\cost-benefit.yml:prototype.value: None is not of type ''number'''
+- 'evidence\cost-benefit.yml:prototype: ''kind'' is a required property'
+- 'evidence\cost-benefit.yml:prototype: ''source'' is a required property'
+- 'evidence\debugging.yml:cases.2: ''student_id'' is a required property'
+- group.yml still contains the starter roster; confirmed inputs were deferred

@@ -1,0 +1,33 @@
+record_type: MQTT session diagnostic only; no device effect or acceptance claim
+run_id: p18-session-f2a0e7b226064a14
+broker: test.mosquitto.org:1883
+started_at_utc: '2026-12-13T10:12:53.988894Z'
+connections:
+- clean_session: false
+  messages: []
+  session_present: false
+  connect_reason: 0
+  peer:
+  - 54.36.178.49
+  - 1883
+  grants:
+  - 1
+- clean_session: false
+  messages: []
+  session_present: true
+  connect_reason: 0
+  peer:
+  - 54.36.178.49
+  - 1883
+  grants:
+  - 1
+offline_publication:
+  at_utc: '2026-12-13T10:12:56.627975Z'
+  broker_ack: true
+  payload:
+    event_id: 175640b1-fdb8-4d5f-8f94-5d460025106f
+    run_id: p18-session-f2a0e7b226064a14
+    device_id: SITE-01
+    command: ventilate
+queued_message_received: false
+finished_at_utc: '2026-12-13T10:13:13.562253Z'

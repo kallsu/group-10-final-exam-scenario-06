@@ -114,8 +114,9 @@ class EvidenceTests(unittest.TestCase):
             report=evidence.audit(root)
         self.assertEqual(report['status'],'blocked')
         blockers='\n'.join(report['blockers'])
-        for phrase in ('cost-benefit.yml','debugging.yml','starter roster','external-broker','ZIP policy'):
+        for phrase in ('cost-benefit.yml','debugging.yml','starter roster','external-broker'):
             self.assertIn(phrase,blockers)
+        self.assertNotIn('ZIP policy excludes referenced file: tests/check.cjs', blockers)
 
 
 class BrokerProbeTests(unittest.TestCase):

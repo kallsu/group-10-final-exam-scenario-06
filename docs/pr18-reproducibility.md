@@ -4,8 +4,8 @@ This is Kass's evidence coordination layer. It consumes the PR 12 runner/reset,
 PR 13 recovery tool, PR 14-17 investigation records, and each owner's native
 tests. Backend schemas, policies, decisions, publishing, fixtures and fault logic
 remain with their owners. No final acceptance, savings or release ZIP is inferred
-from a unit-test exit code. The supplied assessment schemas and packager are
-unchanged.
+from a unit-test exit code. The final assessment schema stays strict. Approved changes add explicit draft-only
+cost validation and narrowly scoped supporting-file ZIP inclusion.
 
 ## Evidence commands
 
@@ -107,7 +107,8 @@ of Lesson 11 and S06 in the group answer.
   null when either reading is missing; it never measures a human task itself.
 - Until measured, leave values/difference null. Do not label a null reading as
   measured, simulated or estimated merely to satisfy the schema. The current
-  assessment schema rejects null timings; report that blocker without weakening it.
+  assessment schema rejects null timings; report that final-release blocker. Explicit
+  draft validation permits unknowns without making them final acceptance evidence.
 
 ## Submission checklist and current blockers
 
@@ -123,13 +124,13 @@ of Lesson 11 and S06 in the group answer.
 - [ ] Each member supplies their own attributable AI-use and reflection YAML.
   Do not author personal declarations on teammates' behalf or substitute this
   desktop transcript for required verified WebChat evidence.
-- [ ] Course-approved resolution of the supplied null-timing schema mismatch.
-  `python tools/validate.py` is expected to fail until real inputs or an approved
-  schema resolution exist; the examples remain valid.
-- [ ] Review supporting-file inclusion: `tools/project.py` currently excludes
-  auxiliary `evidence/` captures and screenshots. Canonical records referring to
-  those files would fail extracted-ZIP reference checks. No ZIP policy is changed
-  here. Kai's existing screenshot placement is preserved as received.
+- [x] Approved draft-only cost validation: `python tools/validate.py --draft`
+  checks the incomplete cost record and references. Default validation and release
+  still require real measurements, costs and all other required records.
+- [x] Approved ZIP/reference policy includes supporting CJS, named owner investigation
+  YAML/PNGs, `evidence/pr18/*.yml` and `docs/pr18/**/*.png`. Private-file exclusions
+  still apply first. Synthetic frozen/extracted ZIP reference tests cover this;
+  no final release ZIP was produced. Kai's existing files are unchanged.
 - [ ] Owner-review privacy/access/retention text. Use fictional payloads and keep
   credentials, private peer reviews and viva notes out of evidence and the ZIP.
 - [ ] After approval/merge by the team leader only, run the supplied workflow for
@@ -141,3 +142,47 @@ of Lesson 11 and S06 in the group answer.
 
 `python -m tools.s06_evidence audit` reports blockers and returns nonzero. The
 runner's audit is a preparation aid, not an alternative submission validator.
+
+## Live continuation tooling and observed scope
+
+`tools/pr18_live.py` coordinates unchanged owner services against a dedicated
+loopback PostgreSQL instance (port 5432), the external broker and a host Edge
+worker. Apply this only to a disposable database, never a shared team runtime.
+Install the declared dependencies above, including the existing Playwright test
+module, and set `S06_PLAYWRIGHT_MODULE` to that installed module. From the checkout:
+
+```sh
+node tools/pr18_browser_worker.cjs <shared-browser-work-directory>
+# In the Linux runtime, sharing the checkout and browser-work directory:
+export S06_ACCEPTANCE_DATABASE_URL='<dedicated-loopback-PostgreSQL-URL>'
+python -m tools.pr18_live --phase <new-phase> --browser-work <shared-browser-work-directory>
+python -m tools.pr18_verify --phase <new-phase> --output evidence/pr18/<new-verification>.yml
+```
+
+Expose dashboard port 18218 only on loopback for the host worker. The Linux runtime
+must reach its dedicated SQL server on loopback:5432; the private read/write fault
+proxy uses 25434/25435. Ports 18219/18220 are the internal control/read services.
+The coordinator applies unchanged migrations and seeds only public teaching
+identities through the real personal-access repository/service. Each case uses a
+fresh namespace, empty SQL/raw state, fresh subprocesses and an independent MQTT
+observer. It snapshots actual raw/SQL rows, commands/reports and service logs
+before temporary journals/logs are cleaned up. Edge checks original readings,
+history and overflow at 390 x 844 and retains PNGs. The worker does not operate
+the human stopwatch UI. Create a `stop` file in its work directory to close it.
+Stop the dedicated SQL container after capture; preserve YAML/PNGs for review.
+Do not overwrite a failed capture. Use a new phase and output path for reruns.
+
+Use `--human` only when an actual operator is available to complete both tasks at
+`http://127.0.0.1:18218/pr18/c30`; otherwise C30 stays blocked and the coordinator
+returns nonzero. The independent verifier records per-case acceptance separately
+from technical observations; inspect its `complete_clean_acceptance_run` field.
+
+Corrected batches `acceptance-02` and `acceptance-03` each independently verified
+16 technical cases with MQTT/raw/SQL/browser artifacts. C30's prepared dataset
+was verified, but no paired human stopwatch submissions were received. The user
+requested retaining nulls. Thus **zero complete 17-case clean runs** are claimed.
+See `evidence/pr18/live-continuation-summary.yml` and both `*-verification-final.yml`
+records. The failed preliminary batch remains available with its routing error.
+Offline-device recovery is separately unresolved with Ryuu; owner review and
+personal records remain pending. Deferred roster, hours and sourced costs remain
+unfilled. These are development-tree records, not approved merged-main artifacts.

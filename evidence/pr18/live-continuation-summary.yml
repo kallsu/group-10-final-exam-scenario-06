@@ -1,0 +1,26 @@
+record_type: Live continuation; not complete 17-case clean-run acceptance
+recorded_at_utc: '2026-12-13T10:25:08.315327Z'
+technical_case_passes_per_corrected_batch: 16
+c30_status: blocked; user requested nulls after no paired stopwatch readings were
+  received
+complete_clean_acceptance_runs: 0
+distinct_case_namespaces: 34
+isolation:
+  acceptance-02_database: pr18_run2
+  acceptance-03_database: pr18_run3
+  container: s06-pr18-acceptance-sql
+  known_state: all S06 tables empty for each fresh namespace before case
+preliminary_capture: acceptance-01 retained; coordinator group-target error discovered
+  at C23, not counted as clean
+recovery: Unchanged external owner test failed again; protocol-only diagnostic restored
+  session but saw no queued message. Owner response pending.
+owner_coordination:
+- https://github.com/kallsu/group-10-final-exam-scenario-06/pull/24#issuecomment-7670108085
+- https://github.com/kallsu/group-10-final-exam-scenario-06/pull/24#issuecomment-7670378716
+owner_reviews: pending; no owner confirmations observed
+deferred_inputs:
+- roster/student IDs
+- development hours
+- sourced cost inputs/currency
+- C30 readings
+release_status: blocked; draft remains required
