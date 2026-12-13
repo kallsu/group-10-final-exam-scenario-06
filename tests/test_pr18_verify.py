@@ -46,6 +46,54 @@ class CaptureVerificationTests(unittest.TestCase):
         self.assertEqual(result['technical_status'],'fail')
         self.assertIn('MQTT report does not match persisted report',result['blockers'])
 
+    def measured_record(self, baseline, prototype, difference):
+        record=deepcopy(self.record)
+        record['observations']['human_stopwatch']={
+            mode:{'operator':'synthetic operator','same_operator':True,
+                  'winner':'safety_off','state':'off','seconds':seconds}
+            for mode,seconds in (('baseline',baseline),('prototype',prototype))}
+        record['observations']['difference_seconds']=difference
+        return record
+
+    def test_null_or_missing_readings_remain_blocked(self):
+        for baseline,prototype in ((None,None),(None,20),(20,None)):
+            with self.subTest(baseline=baseline,prototype=prototype):
+                record=self.measured_record(baseline,prototype,None)
+                result=verify_case(record,self.root)
+                self.assertEqual(result['technical_status'],'pass')
+                self.assertEqual(result['acceptance_status'],'blocked')
+                self.assertIn('Actual C30 stopwatch readings unavailable; preserve nulls',result['blockers'])
+        record=self.measured_record(20,10,-10)
+        del record['observations']['human_stopwatch']['baseline']['seconds']
+        self.assertEqual(verify_case(record,self.root)['acceptance_status'],'blocked')
+
+    def test_invalid_readings_fail_without_crashing(self):
+        for seconds in (True,'20',-1,float('nan'),float('inf')):
+            for mode in ('baseline','prototype'):
+                with self.subTest(seconds=seconds,mode=mode):
+                    record=self.measured_record(20,10,-10)
+                    record['observations']['human_stopwatch'][mode]['seconds']=seconds
+                    result=verify_case(record,self.root)
+                    self.assertEqual(result['acceptance_status'],'fail')
+                    self.assertIn('Stopwatch readings must be finite, nonnegative numbers',result['blockers'])
+
+    def test_measured_pair_requires_numeric_correct_difference(self):
+        for difference in (None,True,'-10',0,float('nan'),float('inf')):
+            with self.subTest(difference=difference):
+                result=verify_case(self.measured_record(20,10,difference),self.root)
+                self.assertEqual(result['acceptance_status'],'fail')
+                self.assertIn('Stopwatch difference mismatch',result['blockers'])
+        record=self.measured_record(20,10,-10)
+        del record['observations']['difference_seconds']
+        self.assertEqual(verify_case(record,self.root)['acceptance_status'],'fail')
+
+    def test_valid_measured_pairs_preserve_both_signs_and_zero(self):
+        for baseline,prototype,difference in ((20,10,-10),(10,20,10),(0,0,0)):
+            with self.subTest(difference=difference):
+                result=verify_case(self.measured_record(baseline,prototype,difference),self.root)
+                self.assertEqual(result['acceptance_status'],'pass')
+                self.assertEqual(result['blockers'],[])
+
     def test_missing_selected_commands_invalidates_declared_pass(self):
         self.record['observations']['commands_and_reports']=[]
         result=verify_case(self.record,self.root)

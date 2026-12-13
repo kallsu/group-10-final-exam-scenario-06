@@ -2,6 +2,7 @@
 from decimal import Decimal
 import hashlib
 import json
+import math
 from pathlib import Path
 import struct
 import sys
@@ -131,13 +132,23 @@ def verify_case(record, root=ROOT):
     human_pending=False
     if case=='S06-C30':
         human=observed.get('human_stopwatch')
-        human_pending=not human or set(human)!={'baseline','prototype'}
+        human_pending=(not isinstance(human,dict) or set(human)!={'baseline','prototype'}
+                       or any(not isinstance(human[name],dict) or human[name].get('seconds') is None
+                              for name in ('baseline','prototype')))
         if not human_pending:
             values=[human[name] for name in ('baseline','prototype')]
-            check(values[0]['operator']==values[1]['operator'] and all(value['same_operator'] is True for value in values),
+            check(bool(values[0].get('operator')) and values[0].get('operator')==values[1].get('operator')
+                  and all(value.get('same_operator') is True for value in values),
                   'Same-operator confirmation missing')
-            check(all(value['winner']=='safety_off' and value['state']=='off' for value in values),'Human answer incorrect')
-            check(timing_difference(values[0]['seconds'],values[1]['seconds'])==observed['difference_seconds'],'Stopwatch difference mismatch')
+            check(all(value.get('winner')=='safety_off' and value.get('state')=='off' for value in values),'Human answer incorrect')
+            try:
+                expected_difference=timing_difference(values[0]['seconds'],values[1]['seconds'])
+            except ValueError:
+                problems.append('Stopwatch readings must be finite, nonnegative numbers')
+            else:
+                difference=observed.get('difference_seconds')
+                check(type(difference) in (int,float) and math.isfinite(difference)
+                      and expected_difference==difference,'Stopwatch difference mismatch')
     return {'case_id':case,'run_id':run,'technical_status':'fail' if problems else 'pass',
             'acceptance_status':'fail' if problems else 'blocked' if human_pending else 'pass',
             'blockers':problems+(['Actual C30 stopwatch readings unavailable; preserve nulls'] if human_pending else [])}
